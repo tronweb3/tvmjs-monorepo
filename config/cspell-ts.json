@@ -18,6 +18,10 @@
       "ignoreWords": ["edbfbf"]
     },
     {
+      "filename": "**/packages/client/test/unit/protobufWire.spec.ts",
+      "ignoreWords": ["aabb"]
+    },
+    {
       "filename": "**/packages/devp2p/**",
       "ignoreWords": [
         "pirl",
@@ -219,6 +223,7 @@
         "txids",
         "undelegate",
         "undelegateresource",
+        "undelegates",
         "undelegation",
         "unfreezeasset",
         "unfreezebalance",
@@ -264,6 +269,9 @@
     }
   ],
   "words": [
+    "discardable",
+    "noncanonical",
+    "unflushed",
     "holderless",
     "unmetered",
     "VOTEWITNESS",
