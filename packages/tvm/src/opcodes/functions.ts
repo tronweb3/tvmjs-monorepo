@@ -1637,11 +1637,7 @@ export const handlers: Map<number, OpHandler> = new Map([
         trap(TVMError.errorMessages.VALUE_OVERFLOW)
       }
 
-      if (tokenId !== BIGINT_0 && !isValidTronTokenId(tokenId)) {
-        trap(TVMError.errorMessages.INVALID_TOKENID)
-      }
-
-      if (tokenId === BIGINT_0 && value > BIGINT_0) {
+      if (!isValidTronTokenId(tokenId)) {
         trap(TVMError.errorMessages.INVALID_TOKENID)
       }
 
