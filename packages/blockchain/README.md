@@ -108,6 +108,8 @@ Canonical `delBlock()` and `resetCanonicalHead()` restore Clique votes, authoriz
 
 Each consensus instance is initialized once per blockchain instance. Head-based hardfork checks reuse that initialization, so extending the same consensus chain does not reload its snapshot history or issue setup writes outside the block batch.
 
+`checkAndTransitionHardForkByNumber()` acquires the chain mutex before updating `Common` and holds it through any required `setup()` and `genesisInit()` calls. In an iterator callback that holds the mutex, pass the callback context as the third argument to `blockchain.checkAndTransitionHardForkByNumber(number, timestamp, context)` when `AsyncLocalStorage` is unavailable.
+
 Public Clique `setup()` tolerates initialization before genesis or heads have been loaded. Once heads are available, startup replay and migration commit all consensus writes in a single atomic batch; a failed read or batch restores the prior in-memory state and propagates the error.
 
 ## Custom Genesis State

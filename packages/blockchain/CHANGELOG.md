@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 - Add explicit iterator lock contexts for callback mutations without AsyncLocalStorage, preserving mutual exclusion for external concurrent writes.
 - Persist Clique snapshots by block hash and atomically update them with block imports and canonical rewinds. Restore votes after restart/reorg, initialize consensus once, and persist the canonical head when deleting blocks.
 - Propagate ancestor header lookup errors in Clique recent-signer checks instead of failing open, serialize Clique consensus state updates under a consistent chain-before-consensus lock order so `setup()` and `putBlock()` cannot deadlock, and deduplicate concurrent consensus initialization calls.
+- Serialize public hardfork checks with chain writes through `genesisInit()` to prevent deadlocks when a writer and a concurrent check initialize the same Clique adapter.
 
 ### Clique recovery behavior
 

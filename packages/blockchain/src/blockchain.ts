@@ -1497,13 +1497,19 @@ export class Blockchain implements BlockchainInterface {
     timestamp?: BigIntLike,
     lockContext?: unknown,
   ): Promise<void> {
-    this.common.setHardforkBy({
-      blockNumber: number,
-      timestamp,
-    })
-
-    this._consensusCheck()
-    await this._initializeConsensus(lockContext)
+    // Take the chain lock before publishing an initialization promise. Otherwise a
+    // writer holding the lock could await setup while setup waits for that writer.
+    await this.runWithLock(async () => {
+      const previousHardfork = this.common.hardfork()
+      this.common.setHardforkBy({ blockNumber: number, timestamp })
+      try {
+        this._consensusCheck()
+        await this._initializeConsensus(this._lockState.owner)
+      } catch (error) {
+        this.common.setHardfork(previousHardfork)
+        throw error
+      }
+    }, lockContext)
   }
 
   /**

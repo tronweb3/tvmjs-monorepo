@@ -13,7 +13,7 @@ import {
 } from '@tvmjs/util'
 import { assert, describe, expect, it, vi } from 'vitest'
 
-import { Blockchain } from '../src/blockchain.ts'
+import { Blockchain, setBlockchainAsyncLocalStorageForTesting } from '../src/blockchain.ts'
 import { CLIQUE_NONCE_AUTH, CLIQUE_NONCE_DROP, CliqueConsensus } from '../src/consensus/clique.ts'
 import { createBlockchain } from '../src/index.ts'
 
@@ -160,7 +160,90 @@ const reload = async (blockchain: Blockchain) =>
     consensusDict: { [ConsensusAlgorithm.Clique]: new CliqueConsensus() },
   })
 
+// Resume the first operation as soon as its competitor requests the chain lock.
+function pauseUntilNextLockRequest(blockchain: Blockchain) {
+  let signal!: () => void
+  const paused = new Promise<void>((resolve) => {
+    signal = resolve
+  })
+  const pause = () =>
+    new Promise<void>((resume) => {
+      const lock = blockchain['_lock']
+      const acquire = lock.acquire.bind(lock)
+      vi.spyOn(lock, 'acquire').mockImplementationOnce(() => {
+        const acquired = acquire()
+        resume()
+        return acquired
+      })
+      signal()
+    })
+  return { paused, pause }
+}
+
 describe('Clique: Initialization', () => {
+  it.each([false, true])(
+    'queues public hardfork checks behind putBlock before starting setup, disableALS=%s',
+    async (disableALS) => {
+      setBlockchainAsyncLocalStorageForTesting(disableALS)
+      try {
+        const common = cliqueCommon()
+        const { blockchain, blocks } = await initWithSigners([SIGNER_A], common)
+        blockchain['_hardforkByHeadBlockNumber'] = true
+        const block = getBlock(blockchain, blocks[0], SIGNER_A, undefined, undefined, common)
+        const consensus = new CliqueConsensus()
+        const setup = vi.spyOn(consensus, 'setup')
+        const genesis = vi.spyOn(consensus, 'genesisInit')
+        const setHardfork = vi.spyOn(common, 'setHardforkBy')
+        const gate = pauseUntilNextLockRequest(blockchain)
+        const getParentTD = blockchain.getParentTD.bind(blockchain)
+        vi.spyOn(blockchain, 'getParentTD').mockImplementationOnce(async (header) => {
+          const td = await getParentTD(header)
+          await gate.pause()
+          expect(setHardfork).not.toHaveBeenCalled()
+          expect(setup).not.toHaveBeenCalled()
+          return td
+        })
+
+        const write = blockchain.putBlock(block)
+        await gate.paused
+        // Model a transition to a new adapter after validation by the previous one.
+        blockchain['_consensusDict'][ConsensusAlgorithm.Clique] = consensus
+        const check = blockchain.checkAndTransitionHardForkByNumber(1n, block.header.timestamp)
+        await Promise.all([write, check])
+
+        expect(setup).toHaveBeenCalledTimes(1)
+        expect(genesis).toHaveBeenCalledTimes(1)
+        assert.deepEqual((await blockchain.getCanonicalHeadBlock()).hash(), block.hash())
+      } finally {
+        setBlockchainAsyncLocalStorageForTesting(false)
+      }
+    },
+  )
+
+  it('holds the public hardfork check lock through Clique genesis initialization', async () => {
+    const common = cliqueCommon()
+    const { blockchain, blocks } = await initWithSigners([SIGNER_A], common)
+    const block = getBlock(blockchain, blocks[0], SIGNER_A, undefined, undefined, common)
+    const consensus = new CliqueConsensus()
+    blockchain['_consensusDict'][ConsensusAlgorithm.Clique] = consensus
+    const setup = vi.spyOn(consensus, 'setup')
+    const gate = pauseUntilNextLockRequest(blockchain)
+    const genesisInit = consensus.genesisInit.bind(consensus)
+    vi.spyOn(consensus, 'genesisInit').mockImplementationOnce(async (genesis) => {
+      const owner = blockchain['_lockState'].owner
+      await gate.pause()
+      assert.isDefined(owner)
+      assert.strictEqual(setup.mock.calls[0][0].lockContext, owner)
+      assert.strictEqual(blockchain['_lockState'].owner, owner)
+      await genesisInit(genesis)
+    })
+
+    const check = blockchain.checkAndTransitionHardForkByNumber(1n, block.header.timestamp)
+    await gate.paused
+    await Promise.all([check, blockchain.putBlock(block)])
+    assert.deepEqual((await blockchain.getCanonicalHeadBlock()).hash(), block.hash())
+  })
+
   it.each([false, true])(
     'allows public setup before heads are loaded, genesis loaded=%s',
     async (hasGenesis) => {
