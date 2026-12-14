@@ -11,6 +11,7 @@ import { assert, afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { nodeCore } from '../../src/core/nodeAccess.ts'
 import * as diagnosticErrors from '../../src/development/diagnosticErrors.ts'
+import { TraceBudget } from '../../src/development/traceBudget.ts'
 import {
   DIAGNOSTIC_SCHEMA_VERSION,
   TronNode,
@@ -130,6 +131,28 @@ describe('debug_traceTransaction diagnostic tracer', () => {
     assert.isTrue(broadcast.result)
     return { txid: tx.txID, contract }
   }
+
+  it('reuses the reserved tail slots across loop iterations after a failed call', async () => {
+    const child = TronWeb.address.toHex(utils.accounts.generateAccount().address.base58) as string
+    await node.tre.setAccountCode(child, '60006000fd')
+    // Branch on CALL failure, then count down to zero with a JUMPI at the end of each iteration.
+    const reservations = vi.spyOn(TraceBudget.prototype, 'tryReserve')
+    try {
+      const counts: number[] = []
+      for (const count of ['01', 'ff']) {
+        const suffix = `15602857005b60${count}5b6001900380602b575060006000fd`
+        const { txid } = await runContract(callChildCode(child, suffix))
+        reservations.mockClear()
+        const trace = await node.debug.traceTransaction(txid, { tracer: 'diagnostic' })
+        assert.strictEqual(trace.failure?.scope, 'propagated_internal_call')
+        counts.push(reservations.mock.calls.length)
+      }
+      assert.isAbove(counts[0], 0)
+      assert.strictEqual(counts[1], counts[0])
+    } finally {
+      reservations.mockRestore()
+    }
+  })
 
   it('budgets non-REVERT CREATE failure fingerprints before copying their payload', async () => {
     const tightNode = await TronNode.create({ runtime: { maxTraceBytes: 65536 } })

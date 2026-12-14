@@ -61,7 +61,10 @@ const knownOptions = ['timeout', 'tracer', 'tracerConfig', 'limit', ...captureFl
 
 function checkOptionKeys(input: object, allowed: readonly string[], scope: string) {
   for (const key of Object.keys(input)) {
-    if (!allowed.includes(key)) throw new InvalidParamsError(`unknown ${scope} option: ${key}`)
+    if (!allowed.includes(key)) {
+      const shownKey = key.length > 64 ? `${key.slice(0, 63)}…` : key
+      throw new InvalidParamsError(`unknown ${scope} option: ${shownKey}`)
+    }
   }
 }
 

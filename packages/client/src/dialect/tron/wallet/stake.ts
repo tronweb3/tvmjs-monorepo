@@ -144,23 +144,21 @@ function usageAsSun(node: NodeCore, usage: number | bigint, resource: Delegatabl
     resource === 'BANDWIDTH'
       ? { limit: node.config.chainParameters.totalNetLimit, weight: node.totalNetWeightTrx }
       : {
-          limit: Number(node.totalEnergyCurrentLimit),
+          limit: node.totalEnergyCurrentLimit,
           weight: node.totalEnergyWeightTrx,
         }
   if (totals.weight === 0n || usage <= 0) return 0n
-  // A zero global limit leaves the usage share unbounded, and the chain carries
+  // A non-positive global limit leaves the usage share unbounded, and the chain carries
   // that share as a signed 64-bit integer, so it lands on the ceiling: any use
   // of the resource then occupies every sun of V2 stake.
-  if (totals.limit === 0) return INT64_MAX
-  if (node.common.isActivatedProposal(97)) {
-    // DelegateResourceActuator still multiplies long × TRX_PRECISION before
-    // entering double arithmetic. FreezeV2Util's P97 VM conversion is separate.
-    return resourceDoubleToLong(
-      Number(BigInt.asIntN(64, BigInt(usage) * 1_000_000n)) *
-        (Number(totals.weight) / totals.limit),
-    )
-  }
-  return BigInt(Math.trunc(Number(usage) * 1e6 * (Number(totals.weight) / totals.limit)))
+  const limit = BigInt(totals.limit)
+  if (limit <= 0n) return INT64_MAX
+  // DelegateResourceActuator multiplies long × TRX_PRECISION before entering
+  // double arithmetic and narrows the result to signed int64 in both modes.
+  // FreezeV2Util's P97 VM conversion is separate.
+  return resourceDoubleToLong(
+    Number(BigInt.asIntN(64, BigInt(usage) * 1_000_000n)) * (Number(totals.weight) / Number(limit)),
+  )
 }
 
 /**
@@ -180,9 +178,7 @@ function delegatableSun(
     resource === 'BANDWIDTH' ? node.stakedNetUsedOf(owner) : node.stakedEnergyUsedOf(owner)
   if (withEstimate && resource === 'BANDWIDTH') {
     const estimate = estimateDelegateTxSize(node, frozen.bandwidth)
-    usage = node.common.isActivatedProposal(97)
-      ? BigInt(usage) + BigInt(estimate)
-      : Number(usage) + estimate
+    usage = BigInt(usage) + BigInt(estimate)
   }
   const usageSun = usageAsSun(node, usage, resource)
   const acquired = node.acquiredDelegatedOf(owner)

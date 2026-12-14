@@ -178,6 +178,8 @@ interface ChildOutcome {
   oppositeIsJump: boolean
   oppositeEntry?: Pick<StepSummary, 'stackLength' | 'gasLeft' | 'memoryWordCount'>
   visitedTailAfterLastJumpi: Set<number>
+  /** Reuse the same budgeted slots when a later JUMPI clears the current tail. */
+  reservedTailSlots: number
   tailTrackingExhausted: boolean
   mutatedAfterExit: boolean
 }
@@ -508,7 +510,9 @@ function updateChildTaint(
     !child.tailTrackingExhausted &&
     !child.visitedTailAfterLastJumpi.has(step.pc)
   ) {
-    if (child.visitedTailAfterLastJumpi.size < MAX_TAIL_PC_ENTRIES && reserveTailPc()) {
+    const size = child.visitedTailAfterLastJumpi.size
+    if (size < MAX_TAIL_PC_ENTRIES && (size < child.reservedTailSlots || reserveTailPc())) {
+      child.reservedTailSlots = Math.max(child.reservedTailSlots, size + 1)
       child.visitedTailAfterLastJumpi.add(step.pc)
     } else {
       child.tailTrackingExhausted = true
@@ -789,13 +793,17 @@ export class DiagnosticTracer {
     const frame = this.activeStack[this.activeStack.length - 1]
     if (frame !== undefined) {
       frame.steps++
-      frame.expandedMemoryWords = step.expandedMemoryWordCount ?? step.memoryWordCount
+      const opcodeCost = step.opcode.dynamicFee ?? BigInt(step.opcode.fee)
+      frame.expandedMemoryWords =
+        step.expandedMemoryWordCount !== undefined && step.gasLeft >= opcodeCost
+          ? step.expandedMemoryWordCount
+          : step.memoryWordCount
       frame.lastStep = {
         pc: step.pc,
         opcode: step.opcode.name,
         opcodeCode: step.opcode.code,
         gasLeft: step.gasLeft,
-        opcodeCost: step.opcode.dynamicFee ?? BigInt(step.opcode.fee),
+        opcodeCost,
         ...(step.memOffset === undefined ? {} : { memOffset: step.memOffset }),
         ...(step.memLength === undefined ? {} : { memLength: step.memLength }),
       }
@@ -973,6 +981,7 @@ export class DiagnosticTracer {
           branchedOnResult: false,
           oppositeIsJump: false,
           visitedTailAfterLastJumpi: new Set<number>(),
+          reservedTailSlots: 0,
           tailTrackingExhausted: false,
           mutatedAfterExit: false,
         }
@@ -996,6 +1005,7 @@ export class DiagnosticTracer {
         branchedOnResult: false,
         oppositeIsJump: false,
         visitedTailAfterLastJumpi: new Set<number>(),
+        reservedTailSlots: 0,
         tailTrackingExhausted: false,
         mutatedAfterExit: false,
       }

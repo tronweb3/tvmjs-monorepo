@@ -112,7 +112,7 @@ export interface AccountResource {
   latest_consume_time_for_energy?: number
   acquired_delegated_frozen_balance_for_energy?: bigint
   delegated_frozen_balance_for_energy?: bigint
-  energy_window_size?: number
+  energy_window_size?: number | bigint
   delegated_frozenV2_balance_for_energy?: bigint
   acquired_delegated_frozenV2_balance_for_energy?: bigint
   energy_window_optimized?: boolean
@@ -145,7 +145,7 @@ export interface TronAccount {
   free_net_usage?: number | bigint
   latest_consume_time?: number
   latest_consume_free_time?: number
-  net_window_size?: number
+  net_window_size?: number | bigint
   net_window_optimized?: boolean
   account_resource?: AccountResource
   owner_permission?: AccountPermission

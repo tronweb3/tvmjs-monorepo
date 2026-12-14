@@ -1,4 +1,4 @@
-import { bytesToHex, concatBytes, hexToBytes } from '@tvmjs/util'
+import { bytesToHex, concatBytes, hexToBytes, utf8ToBytes } from '@tvmjs/util'
 import { TronWeb, utils } from 'tronweb'
 import { assert, describe, expect, it } from 'vitest'
 
@@ -10,6 +10,7 @@ import { ProtobufParseError } from '../../src/dialect/tron/wallet/types.ts'
 import { TronNode } from '../../src/node.ts'
 import { TronProvider } from '../../src/provider.ts'
 import { field } from '../contractPacket.ts'
+import { probeState } from '../stateProbe.ts'
 
 import type { SignedTronTx } from '../../src/dialect/tron/wallet/types.ts'
 
@@ -32,6 +33,74 @@ async function fixture() {
 }
 
 describe('broadcast signature and protobuf validation', () => {
+  it('rejects an overflowing create-account bandwidth charge under P97', async () => {
+    const node = await TronNode.create({
+      chainParameters: {
+        createNewAccountBandwidthRate: Number.MAX_SAFE_INTEGER,
+        maxCreateAccountTxSize: 10_000,
+      },
+      runtime: { common: { activatedProposals: [97] } },
+    })
+    const provider = new TronProvider(node)
+    const [key] = (await node.admin.accounts()).privateKeys
+    const recipient = utils.accounts.generateAccount().address.base58
+    const draft = await provider.request({
+      method: 'wallet/createtransaction',
+      params: {
+        owner_address: TronWeb.address.fromPrivateKey(key) as string,
+        to_address: recipient,
+        amount: 1,
+        extra_data: 'aa'.repeat(1200),
+      },
+    })
+    if ('Error' in draft) throw new Error(draft.Error)
+    const signed = utils.crypto.signTransaction(key, draft) as unknown as SignedTronTx
+    const reply = await provider.request({ method: 'wallet/broadcasttransaction', params: signed })
+    assert.isFalse(reply.result)
+    if (!('code' in reply) || !('message' in reply)) {
+      throw new Error('Expected a broadcast rejection')
+    }
+    assert.strictEqual(reply.code, 'CONTRACT_EXE_ERROR')
+    assert.include(TronWeb.toUtf8(String(reply.message)), 'P97 resource calculation exceeds int64')
+  })
+
+  it('rejects malformed protobuf strings before admission without changing state', async () => {
+    const node = await TronNode.create()
+    const provider = new TronProvider(node)
+    const before = await probeState(node)
+    const invalid = Uint8Array.of(0xff)
+    const duplicate = (id: number) => concatBytes(field(id, invalid), field(id, utf8ToBytes('ok')))
+    const packet = (type: string, value: Uint8Array) => {
+      const url = utf8ToBytes(`type.googleapis.com/protocol.${type}`)
+      const parameter = concatBytes(field(1, url), field(2, value))
+      const contract = concatBytes(Uint8Array.of(8, CONTRACT_TYPE[type]), field(2, parameter))
+      return field(1, field(11, contract))
+    }
+    const reject = async (bytes: Uint8Array) => {
+      await expect(
+        provider.request({
+          method: 'wallet/broadcasthex',
+          params: { transaction: bytesToHex(bytes) },
+        }),
+      ).rejects.toThrow('Protocol message had invalid UTF-8.')
+    }
+    await reject(field(1, field(11, field(2, field(1, invalid))))) // Any.type_url
+    await reject(field(5, field(14, invalid))) // Transaction.Result.assetIssueID
+    await reject(packet('AssetIssueContract', duplicate(41)))
+    for (const permission of [2, 3, 4]) {
+      await reject(packet('AccountPermissionUpdateContract', field(permission, duplicate(3))))
+    }
+    const entries = [duplicate(3)]
+    for (const param of [4, 5]) {
+      entries.push(field(param, duplicate(2)), field(param, duplicate(3)))
+    }
+    for (const entry of entries) {
+      const abi = field(1, entry)
+      await reject(packet('CreateSmartContract', field(2, field(3, abi))))
+    }
+    assert.deepEqual(await probeState(node), before)
+  })
+
   for (const prefix of ['0x', '0X']) {
     it.each([0, 1, 2, 3])(
       `canonicalizes ${prefix} signatures with %s trailing bytes`,
@@ -274,13 +343,16 @@ describe('broadcast signature and protobuf validation', () => {
     const raw = packet.getRawData()
     const param = raw.getContractList()[0].getParameter()
     // Build AccountPermissionUpdateContract with owner (field 2) split across two fragments:
-    // fragment 1 sets permission_name ("owner") and threshold (2); fragment 2 sets keys.
+    // The second fragment supplies keys and explicitly resets type and parent_id
+    // to their defaults. Other fields from the first fragment still apply.
     const keyMsg = concatBytes(field(1, ownerBytes), concatBytes(Uint8Array.of(0x10), varint(2n)))
     const ownerFrag1 = concatBytes(
+      Uint8Array.of(0x08, 1),
       field(3, new TextEncoder().encode('owner')),
       concatBytes(Uint8Array.of(0x20), varint(2n)),
+      Uint8Array.of(0x28, 1),
     )
-    const ownerFrag2 = field(7, keyMsg)
+    const ownerFrag2 = concatBytes(Uint8Array.of(0x08, 0, 0x28, 0), field(7, keyMsg))
     const activeMsg = concatBytes(
       concatBytes(Uint8Array.of(0x08), varint(2n)),
       concatBytes(Uint8Array.of(0x10), varint(2n)),
@@ -453,5 +525,118 @@ describe('broadcast signature and protobuf validation', () => {
       params: validEmoji,
     })
     assert.isTrue(ok.result, JSON.stringify(ok))
+  })
+
+  it('truncates wire enum fields to int32 and rejects unknown ResourceCode values on broadcasthex', async () => {
+    const { provider, key, owner } = await fixture()
+    const ownerHex = TronWeb.address.toHex(owner)
+    const ownerBytes = hexToBytes(`0x${ownerHex}`)
+    const draft = await provider.request({
+      method: 'wallet/freezebalancev2',
+      params: {
+        owner_address: owner,
+        frozen_balance: 1_000_000,
+        resource: 'BANDWIDTH',
+        visible: true,
+      },
+    })
+    if ('Error' in draft) throw new Error(draft.Error)
+
+    const broadcastFreezeWithRawResource = async (rawResource: bigint) => {
+      const packet = transactionToPb(draft as unknown as SignedTronTx) as unknown as {
+        getRawData(): {
+          getContractList(): {
+            getParameter(): { getValue_asU8(): Uint8Array; setValue(value: Uint8Array): void }
+          }[]
+          serializeBinary(): Uint8Array
+        }
+        addSignature(value: Uint8Array): void
+        serializeBinary(): Uint8Array
+      }
+      const raw = packet.getRawData()
+      const param = raw.getContractList()[0].getParameter()
+      // FreezeBalanceV2Contract: field 1 owner_address, field 2 frozen_balance, field 3 resource
+      param.setValue(
+        concatBytes(
+          field(1, ownerBytes),
+          Uint8Array.of(0x10),
+          varint(1_000_000n),
+          Uint8Array.of(0x18),
+          varint(rawResource),
+        ),
+      )
+      const rawBytes = raw.serializeBinary()
+      const txID = utils.ethersUtils.sha256(rawBytes).slice(2)
+      packet.addSignature(
+        hexToBytes(`0x${utils.crypto.signTransaction(key, { txID }).signature![0]}`),
+      )
+      return provider.request({
+        method: 'wallet/broadcasthex',
+        params: { transaction: bytesToHex(packet.serializeBinary()) },
+      })
+    }
+
+    // Unknown ResourceCode values (3 and int32 -1) must be rejected, not coerced to BANDWIDTH.
+    for (const invalidCode of [3n, 0xffffffffn]) {
+      const rejected = await broadcastFreezeWithRawResource(invalidCode)
+      assert.isFalse(rejected.result, JSON.stringify(rejected))
+      assert.strictEqual(rejected.code, 'CONTRACT_VALIDATE_ERROR')
+      assert.include(String(rejected.message), 'ResourceCode error')
+    }
+
+    // Wide varint 0x100000001 truncates to int32 1 (ENERGY), not BANDWIDTH.
+    const energyReply = await broadcastFreezeWithRawResource(0x1_0000_0001n)
+    assert.isTrue(energyReply.result, JSON.stringify(energyReply))
+    const account = await provider.request({
+      method: 'wallet/getaccount',
+      params: { address: ownerHex },
+    })
+    assert.isTrue(
+      (account.frozenV2 ?? []).some(
+        (entry) => entry.type === 'ENERGY' && BigInt(entry.amount ?? 0) === 1_000_000n,
+      ),
+    )
+
+    // AccountCreateContract.type (field 3) also truncates wide varint values to int32: 0x100000002 -> Contract (2).
+    const fresh = utils.accounts.generateAccount()
+    const freshHex = fresh.address.hex
+    const createDraft = await provider.request({
+      method: 'wallet/createaccount',
+      params: {
+        owner_address: owner,
+        account_address: fresh.address.base58,
+        visible: true,
+      },
+    })
+    if ('Error' in createDraft) throw new Error(createDraft.Error)
+    const createPacket = transactionToPb(createDraft as unknown as SignedTronTx) as unknown as {
+      getRawData(): {
+        getContractList(): {
+          getParameter(): { getValue_asU8(): Uint8Array; setValue(value: Uint8Array): void }
+        }[]
+        serializeBinary(): Uint8Array
+      }
+      addSignature(value: Uint8Array): void
+      serializeBinary(): Uint8Array
+    }
+    const createRaw = createPacket.getRawData()
+    const createParam = createRaw.getContractList()[0].getParameter()
+    createParam.setValue(
+      concatBytes(createParam.getValue_asU8(), Uint8Array.of(0x18), varint(0x1_0000_0002n)),
+    )
+    const createTxId = utils.ethersUtils.sha256(createRaw.serializeBinary()).slice(2)
+    createPacket.addSignature(
+      hexToBytes(`0x${utils.crypto.signTransaction(key, { txID: createTxId }).signature![0]}`),
+    )
+    const createReply = await provider.request({
+      method: 'wallet/broadcasthex',
+      params: { transaction: bytesToHex(createPacket.serializeBinary()) },
+    })
+    assert.isTrue(createReply.result, JSON.stringify(createReply))
+    const createdAccount = await provider.request({
+      method: 'wallet/getaccount',
+      params: { address: freshHex },
+    })
+    assert.strictEqual(createdAccount.type, 'Contract')
   })
 })

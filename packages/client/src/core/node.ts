@@ -49,6 +49,7 @@ import {
   recoverResource,
   resourceDoubleToLong,
   resourceGlobalLimit,
+  subtractResource,
 } from './resourceMath.ts'
 import { rawHeaderHash, transactionMerkleRoot } from './tronBlock.ts'
 import { MAX_BLOCK_TIME_SECONDS, MAX_MINE_BLOCKS, requireInteger } from './validation.ts'
@@ -2784,13 +2785,17 @@ export class NodeCore {
               weight: this.totalNetWeightTrx,
             }
           : {
-              limit: Number(this.totalEnergyCurrentLimit),
+              limit: this.totalEnergyCurrentLimit,
               weight: this.totalEnergyWeightTrx,
             }
+      // A corrupt/non-positive global quota must never turn into a negative
+      // delegated usage transfer. Check the exact integer value before any
+      // conversion to Number (which could otherwise round a large int64).
+      const totalLimit = BigInt(totals.limit)
       const maxUsage =
-        totals.weight === 0n && !hardened
+        totalLimit <= 0n || (totals.weight === 0n && !hardened)
           ? 0
-          : Math.trunc((Number(amountSun) / 1e6) * (totals.limit / Number(totals.weight)))
+          : Math.trunc((Number(amountSun) / 1e6) * (Number(totalLimit) / Number(totals.weight)))
       let allFrozen = this.frozenV2Of(receiver)[field] + acquired[field]
       allFrozen +=
         (this.legacyFrozenOf(receiver)[field]?.amount ?? 0n) +
@@ -2802,16 +2807,22 @@ export class NodeCore {
         const proportional = resourceDoubleToLong(ratioUsage)
         transferUsage = compactResource(maximum < proportional ? maximum : proportional)
       } else {
-        transferUsage = Math.min(maxUsage, allFrozen === 0n ? 0 : Math.trunc(ratioUsage))
+        // Java narrows the selected double to long. Keep the result exact even
+        // when it exceeds Number.MAX_SAFE_INTEGER, and match long saturation.
+        transferUsage = compactResource(
+          resourceDoubleToLong(Math.min(maxUsage, allFrozen === 0n ? 0 : ratioUsage)),
+        )
       }
       const receiverUsage = BigInt(receiverUpdated.usage)
-      if (receiverUsage >= 0n && BigInt(transferUsage) > receiverUsage) {
+      if (receiverUsage <= 0n || BigInt(transferUsage) < 0n) {
+        transferUsage = 0
+      } else if (BigInt(transferUsage) > receiverUsage) {
         transferUsage = compactResource(receiverUsage)
       }
       acquired[field] -= amountSun
     }
     receiverRecord.acquired = acquired
-    const receiverLeft = compactResource(BigInt(receiverUpdated.usage) - BigInt(transferUsage))
+    const receiverLeft = subtractResource(receiverUpdated.usage, transferUsage, hardened)
     this.putResourceState(receiver, resource, { ...receiverUpdated, usage: receiverLeft })
 
     this.unlockExpiredDelegation(fromKey, toKey, nowMs)
@@ -3149,6 +3160,9 @@ export class NodeCore {
 
   /** bill staked bandwidth; false when the quota cannot cover the bytes */
   consumeStakedNet(address: Address, bytes: ResourceAmount): boolean {
+    // Negative bandwidth must not reduce a prior usage balance or make future
+    // transactions free. Treat malformed billing input as insufficient.
+    if (BigInt(bytes) < 0n) return false
     const limit = this.stakedNetLimitOf(address)
     const used = this.stakedNetUsedOf(address)
     if (BigInt(used) + BigInt(bytes) > limit) return false

@@ -44,6 +44,17 @@ describe('trace options validation', () => {
     ).toEqual(parseTraceOptions(options))
   })
 
+  it('bounds unknown option names in validation errors', () => {
+    const key = 'x'.repeat(1024 * 1024)
+    const shown = `${'x'.repeat(63)}…`
+    expect(() => parseTraceOptions({ [key]: true })).toThrow(
+      new InvalidParamsError(`unknown trace option: ${shown}`),
+    )
+    expect(() =>
+      parseTraceOptions({ tracer: 'diagnostic', tracerConfig: { [key]: true } }),
+    ).toThrow(new InvalidParamsError(`unknown tracerConfig option: ${shown}`))
+  })
+
   it.each([
     { maxCallFrames: 1, maxReturnDataBytes: 0 },
     { maxCallFrames: 4096, maxReturnDataBytes: 1_048_576 },

@@ -2,9 +2,9 @@ import { rejects } from 'node:assert/strict'
 import { nodeCore } from '../../src/core/nodeAccess.ts'
 
 import { TronWeb, utils } from 'tronweb'
-import { assert, describe, it } from 'vitest'
+import { assert, describe, expect, it } from 'vitest'
 
-import { DEFAULT_BALANCE_SUN, MAX_ACCOUNT_COUNT } from '../../src/config.ts'
+import { DEFAULT_BALANCE_SUN, MAX_ACCOUNT_COUNT, parseInitialConfig } from '../../src/config.ts'
 import { parseTronAddress } from '../../src/dialect/tron/address.ts'
 import { TronNode } from '../../src/node.ts'
 import { TronProvider } from '../../src/provider.ts'
@@ -15,6 +15,30 @@ const phrase = utils.accounts.generateRandom().mnemonic!.phrase
 const privateKey = utils.accounts.generateAccount().privateKey.toLowerCase()
 
 describe('startup configuration validation', () => {
+  it('rejects adaptive-energy configurations that can overflow the P97 expansion step', () => {
+    expect(() =>
+      parseInitialConfig({
+        chainParameters: {
+          allowAdaptiveEnergy: 1,
+          totalEnergyLimit: Number.MAX_SAFE_INTEGER,
+          adaptiveResourceLimitMultiplier: 10_000,
+        },
+      }),
+    ).toThrow(/safe int64 expansion range/)
+  })
+
+  it('validates the derived energy base when only the current limit is configured', () => {
+    expect(() =>
+      parseInitialConfig({
+        chainParameters: {
+          allowAdaptiveEnergy: 1,
+          totalEnergyCurrentLimit: Number.MAX_SAFE_INTEGER,
+          adaptiveResourceLimitMultiplier: 1025,
+        },
+      }),
+    ).toThrow(/safe int64 expansion range/)
+  })
+
   it('starts the same default chain from omitted or empty settings', async () => {
     const omitted = await TronNode.create()
     const empty = await TronNode.create({})

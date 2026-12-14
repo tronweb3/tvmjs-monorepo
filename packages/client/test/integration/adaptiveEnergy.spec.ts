@@ -391,7 +391,7 @@ describe('adaptive global Energy at block boundaries', () => {
         totalEnergyLimit: Number.MAX_SAFE_INTEGER,
         adaptiveResourceLimitMultiplier: 10_000,
       }),
-      /P97 resource calculation exceeds int64/,
+      /safe int64 expansion range/,
     )
   })
 })

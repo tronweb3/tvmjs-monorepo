@@ -361,9 +361,36 @@ function chainParameterConfig(value: unknown): Partial<ChainParameters> {
       throw new RangeError(`chainParameters.${name} ${fault}`)
     }
   }
-  return Object.fromEntries(
+  const overrides = Object.fromEntries(
     Object.entries(value).filter(([, entry]) => entry !== undefined),
   ) as Partial<ChainParameters>
+  const effective = { ...DEFAULT_CHAIN_PARAMETERS, ...overrides }
+  if (effective.allowAdaptiveEnergy === 1) {
+    // adaptiveEnergyLimit() intentionally preserves java-tron arithmetic.
+    // Constrain every state reachable under the configured multiplier so a
+    // future P97 activation cannot fail on current * 1000 / 999.
+    const int64Max = (1n << 63n) - 1n
+    // Integer division means this is the greatest current whose expanded
+    // quotient is still <= INT64_MAX (the next current produces MAX + 1).
+    const maxCurrent = ((int64Max + 1n) * 999n - 1n) / 1000n
+    // resolveConfig() defaults totalEnergyLimit to totalEnergyCurrentLimit
+    // when only the latter is supplied. Validate that effective value too.
+    const baseEnergyLimit =
+      overrides.totalEnergyLimit ??
+      overrides.totalEnergyCurrentLimit ??
+      DEFAULT_CHAIN_PARAMETERS.totalEnergyLimit
+    const maximumConfiguredCurrent =
+      BigInt(baseEnergyLimit) * BigInt(effective.adaptiveResourceLimitMultiplier)
+    if (
+      BigInt(effective.totalEnergyCurrentLimit) > maxCurrent ||
+      maximumConfiguredCurrent > maxCurrent
+    ) {
+      throw new RangeError(
+        'chainParameters adaptive energy limits exceed the safe int64 expansion range',
+      )
+    }
+  }
+  return overrides
 }
 
 // Derive accepted names from the same library tables used during initialization.

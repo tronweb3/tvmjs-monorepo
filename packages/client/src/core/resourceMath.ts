@@ -8,7 +8,7 @@ const WINDOW_PRECISION = 1_000n
 const SLOT_MS = 3_000
 
 export interface ResourceWindow {
-  windowSize?: number
+  windowSize?: number | bigint
   windowOptimized?: boolean
 }
 
@@ -46,6 +46,16 @@ export function compactResource(value: bigint): ResourceAmount {
     : value
 }
 
+/** Resource subtraction follows Java long wrap unless hardened P97 is active. */
+export function subtractResource(
+  left: ResourceAmount,
+  right: ResourceAmount,
+  harden = true,
+): ResourceAmount {
+  const difference = resourceValue(left) - resourceValue(right)
+  return compactResource(harden ? resourceLong(difference) : BigInt.asIntN(64, difference))
+}
+
 /** Java narrowing double-to-long also saturates infinity and maps NaN to 0. */
 export function resourceDoubleToLong(value: number): bigint {
   if (Number.isNaN(value)) return 0n
@@ -54,18 +64,22 @@ export function resourceDoubleToLong(value: number): bigint {
   return BigInt(Math.trunc(value))
 }
 
-function ceilLong(numerator: bigint, denominator: bigint): bigint {
-  const quotient = resourceLong(numerator / denominator)
+function wrapOrCheckLong(value: bigint, harden: boolean): bigint {
+  return harden ? resourceLong(value) : BigInt.asIntN(64, value)
+}
+
+function ceilLong(numerator: bigint, denominator: bigint, harden = true): bigint {
+  const quotient = wrapOrCheckLong(numerator / denominator, harden)
   const remainder = numerator % denominator
   const roundUp =
     remainder !== 0n &&
     ((numerator > 0n && denominator > 0n) || (numerator < 0n && denominator < 0n))
-  return roundUp ? resourceLong(quotient + 1n) : quotient
+  return roundUp ? wrapOrCheckLong(quotient + 1n, harden) : quotient
 }
 
 export function resourceWindowSlots(state: ResourceWindow): bigint {
   const stored = BigInt(state.windowSize ?? 0)
-  if (stored === 0n || (state.windowOptimized && stored < WINDOW_PRECISION)) {
+  if (stored <= 0n || (state.windowOptimized && stored < WINDOW_PRECISION)) {
     return RESOURCE_WINDOW
   }
   return state.windowOptimized ? stored / WINDOW_PRECISION : stored
@@ -73,7 +87,9 @@ export function resourceWindowSlots(state: ResourceWindow): bigint {
 
 function windowV2(state: ResourceWindow): bigint {
   const stored = BigInt(state.windowSize ?? 0)
-  if (stored === 0n) return RESOURCE_WINDOW * WINDOW_PRECISION
+  if (stored <= 0n || (state.windowOptimized && stored < WINDOW_PRECISION)) {
+    return RESOURCE_WINDOW * WINDOW_PRECISION
+  }
   return state.windowOptimized ? stored : stored * WINDOW_PRECISION
 }
 
@@ -88,7 +104,7 @@ function decayedAverage(
   harden = true,
 ): bigint {
   const product = resourceValue(state.usage) * PRECISION
-  let average = ceilLong(harden ? product : BigInt.asIntN(64, product), window)
+  let average = ceilLong(harden ? product : BigInt.asIntN(64, product), window, harden)
   const delta = elapsed(state.lastMs, nowMs)
   if (delta !== 0n) {
     // P97 deliberately retains Java's double decay and Math.round(long).
@@ -106,7 +122,7 @@ function decayedAverage(
 export function recoverResource(state: ResourceState, nowMs: number, harden = true): bigint {
   const window = resourceWindowSlots(state)
   const product = decayedAverage(state, nowMs, window, harden) * window
-  return resourceLong((harden ? product : BigInt.asIntN(64, product)) / PRECISION)
+  return wrapOrCheckLong((harden ? product : BigInt.asIntN(64, product)) / PRECISION, harden)
 }
 
 /** Free/asset bandwidth uses the fixed window, without resizing an account. */
@@ -118,11 +134,13 @@ export function increaseFixedResource(
 ): ResourceAmount {
   const old = decayedAverage(state, nowMs, RESOURCE_WINDOW, harden)
   const product = resourceValue(usage) * PRECISION
-  const added = ceilLong(harden ? product : BigInt.asIntN(64, product), RESOURCE_WINDOW)
+  const added = ceilLong(harden ? product : BigInt.asIntN(64, product), RESOURCE_WINDOW, harden)
   // Java still adds these two long averages without addExact under P97.
   const average = BigInt.asIntN(64, old + added)
   const total = average * RESOURCE_WINDOW
-  return compactResource(resourceLong((harden ? total : BigInt.asIntN(64, total)) / PRECISION))
+  return compactResource(
+    wrapOrCheckLong((harden ? total : BigInt.asIntN(64, total)) / PRECISION, harden),
+  )
 }
 
 /** Account increase/increaseV2, preserving Java long wrap when P97 is disabled. */
@@ -152,11 +170,12 @@ export function increaseResource(
   const arithmetic = (value: bigint) => (harden ? value : BigInt.asIntN(64, value))
   const oldAverage = decayedAverage(state, nowMs, oldWindow, harden)
   const added = resourceValue(usage)
-  const newAverage = ceilLong(arithmetic(added * PRECISION), RESOURCE_WINDOW)
-  const newUsage = resourceLong(
+  const newAverage = ceilLong(arithmetic(added * PRECISION), RESOURCE_WINDOW, harden)
+  const newUsage = wrapOrCheckLong(
     arithmetic(oldAverage * oldWindow + newAverage * RESOURCE_WINDOW) / PRECISION,
+    harden,
   )
-  const remaining = resourceLong(arithmetic(oldAverage * oldWindow) / PRECISION)
+  const remaining = wrapOrCheckLong(arithmetic(oldAverage * oldWindow) / PRECISION, harden)
   let newWindow: bigint
   if (remaining === 0n || newUsage === 0n) {
     newWindow = RESOURCE_WINDOW * (optimized ? WINDOW_PRECISION : 1n)
@@ -165,19 +184,21 @@ export function increaseResource(
     newWindow = ceilLong(
       arithmetic(remaining * remainWindow + added * RESOURCE_WINDOW * WINDOW_PRECISION),
       newUsage,
+      harden,
     )
     if (newWindow > RESOURCE_WINDOW * WINDOW_PRECISION)
       newWindow = RESOURCE_WINDOW * WINDOW_PRECISION
   } else {
     const remainWindow = oldWindow - elapsed(state.lastMs, nowMs)
-    newWindow = resourceLong(
+    newWindow = wrapOrCheckLong(
       arithmetic(remaining * remainWindow + added * RESOURCE_WINDOW) / newUsage,
+      harden,
     )
   }
   return {
     usage: compactResource(newUsage),
     lastMs: nowMs,
-    windowSize: Number(newWindow),
+    windowSize: compactResource(newWindow),
     windowOptimized: optimized,
   }
 }
@@ -204,13 +225,13 @@ export function mergeResourceUsage(
       oldUsage * (ownerWindow > 0n ? ownerWindow : 0n) +
       added * (receiverWindow > 0n ? receiverWindow : 0n)
     const bounded = harden ? numerator : BigInt.asIntN(64, numerator)
-    window = optimized ? ceilLong(bounded, usage) : resourceLong(bounded / usage)
+    window = optimized ? ceilLong(bounded, usage, harden) : wrapOrCheckLong(bounded / usage, harden)
     if (optimized && window > RESOURCE_WINDOW * scale) window = RESOURCE_WINDOW * scale
   }
   return {
     usage: compactResource(usage),
     lastMs: Math.max(updated.lastMs, receiver.lastMs),
-    windowSize: Number(window),
+    windowSize: compactResource(window),
     windowOptimized: optimized,
   }
 }

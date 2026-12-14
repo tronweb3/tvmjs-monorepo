@@ -1,3 +1,5 @@
+import { decodeProtobufString } from './protobufWire.ts'
+
 /**
  * ByteString.toStringUtf8()/Java's UTF-8 decoder preserves a BOM and replaces
  * a complete encoded surrogate with one replacement character. WHATWG's
@@ -21,10 +23,11 @@ export function decodeContractName(bytes: Uint8Array): string {
   parts.push(decoder.decode(bytes.subarray(start)))
   return parts.join('')
 }
+
 /** Java's protobuf string parser requires valid UTF-8 before actuator checks. */
 export function isValidContractName(bytes: Uint8Array): boolean {
   try {
-    new TextDecoder('utf-8', { fatal: true }).decode(bytes)
+    decodeProtobufString(bytes)
     return true
   } catch {
     return false

@@ -2,7 +2,7 @@ import { rejects } from 'node:assert/strict'
 
 import { createAddressFromString } from '@tvmjs/util'
 import { TronWeb, utils } from 'tronweb'
-import { assert, describe, it, vi } from 'vitest'
+import { assert, describe, expectTypeOf, it, vi } from 'vitest'
 
 import { Clock } from '../../src/core/clock.ts'
 import { nodeCore } from '../../src/core/nodeAccess.ts'
@@ -39,6 +39,14 @@ async function fixture(enabled = true, chainParameters: Partial<ChainParameters>
 
 // Fixed ResourceProcessor/actuator source at 5c449a18; Java capture pending.
 describe('Proposal 97 resource execution', () => {
+  it('rejects negative staked bandwidth without changing the usage ledger', async () => {
+    const f = await fixture()
+    const before = f.core.stakedNetUsedOf(f.owner)
+    const accepted = await f.core.transact(async () => f.core.consumeStakedNet(f.owner, -1))
+    assert.isFalse(accepted)
+    assert.strictEqual(f.core.stakedNetUsedOf(f.owner), before)
+  })
+
   it('is opt-in, reports its gate and rejects activation before 4.8.2', async () => {
     for (const enabled of [false, true]) {
       const f = await fixture(enabled)
@@ -382,6 +390,50 @@ describe('Proposal 97 resource execution', () => {
     assert.strictEqual(f.core.stakedEnergyUsedOf(f.receiver), 1)
   })
 
+  it('undelegates adaptive Energy above 2^53 with P97 disabled', async () => {
+    const f = await fixture(false, {
+      allowAdaptiveEnergy: 1,
+      adaptiveResourceLimitMultiplier: 1_000,
+    })
+    const amountSun = 3_000_000n
+    await f.core.transact(async () => {
+      await f.core.freezeV2(f.owner, amountSun, 'ENERGY')
+      await f.core.delegateResource(f.owner, f.receiver, amountSun, 'ENERGY', false, 0)
+      await f.core.freezeV2(f.receiver, 1_000_000n, 'ENERGY')
+    })
+    const currentLimit = 20_000_000_000_000_000n
+    f.core['adaptiveEnergy'] = { ...f.core['adaptiveEnergy'], currentLimit }
+    const highUsage = 18_014_398_509_481_990n
+    f.core['putResourceState'](f.receiver, 'ENERGY', {
+      usage: highUsage,
+      lastMs: NOW,
+      windowSize: 28_800,
+      windowOptimized: false,
+    })
+    const increasedResource = f.core['increasedResource'].bind(f.core)
+    f.core['increasedResource'] = (...args) => {
+      const [address, resource, usage] = args
+      const state = increasedResource(address, resource, usage)
+      // Isolate undelegation's double-to-long conversion from the prior account
+      // window update, which has separate pre-P97 overflow semantics.
+      return address.equals(f.receiver) && resource === 'ENERGY' && BigInt(usage) === 0n
+        ? { ...state, usage: highUsage }
+        : state
+    }
+    const maximum =
+      (Number(amountSun) / 1e6) * (Number(currentLimit) / Number(f.core.totalEnergyWeightTrx))
+    const proportional = Number(highUsage) * (Number(amountSun) / Number(4_000_000n))
+    const transferUsage = BigInt(Math.trunc(Math.min(maximum, proportional)))
+    assert.isTrue(transferUsage > BigInt(Number.MAX_SAFE_INTEGER))
+
+    await f.core.transact(() => f.core.undelegateResource(f.owner, f.receiver, amountSun, 'ENERGY'))
+
+    assert.strictEqual(
+      BigInt(f.core['resourceState'](f.receiver, 'ENERGY').usage),
+      highUsage - transferUsage,
+    )
+  })
+
   it('drops only a P97-overflowing transaction during interval mining instead of wedging the block', async () => {
     const f = await fixture(true)
     await f.node.tre.blockTime(30)
@@ -451,5 +503,56 @@ describe('Proposal 97 resource execution', () => {
     const reply = await provider.request({ method: 'wallet/broadcasttransaction', params: signed })
     assert.isTrue(reply.result, JSON.stringify(reply))
     assert.isUndefined(core['accounts'].get(deployerKey))
+  })
+
+  it('saturates usageAsSun to int64 without crashing when P97 is disabled', async () => {
+    const f = await fixture(false, { totalEnergyCurrentLimit: 1, totalEnergyLimit: 1 })
+    await f.core.transact(async () => {
+      await f.core.freezeV2(f.owner, 10_000_000n, 'ENERGY')
+    })
+    f.core['putResourceState'](f.owner, 'ENERGY', {
+      usage: 5_000_000_000_000n,
+      lastMs: NOW,
+      windowSize: 28_800,
+      windowOptimized: false,
+    })
+    // Even with extreme totalEnergyWeightTrx (producing a double > INT64_MAX or Infinity),
+    // wallet/getcandelegatedmaxsize must saturate cleanly instead of throwing RangeError.
+    Object.defineProperty(f.core, 'totalEnergyWeightTrx', {
+      get: () => 10n ** 300n,
+      configurable: true,
+    })
+    const reply = await f.provider.request({
+      method: 'wallet/getcandelegatedmaxsize',
+      params: { owner_address: `41${f.owner.toString().slice(2)}`, type: 1 },
+    })
+    assert.deepEqual(reply, {})
+  })
+
+  it('exposes large bigint resource window sizes via wallet/getaccount with matching public types', async () => {
+    const f = await fixture(true, { allowCancelAllUnfreezeV2: 0 })
+    const largeWindow = 18_014_398_509_481_981n
+    f.core['putResourceState'](f.owner, 'BANDWIDTH', {
+      usage: 1,
+      lastMs: NOW,
+      windowSize: largeWindow,
+      windowOptimized: false,
+    })
+    f.core['putResourceState'](f.owner, 'ENERGY', {
+      usage: 1,
+      lastMs: NOW,
+      windowSize: largeWindow,
+      windowOptimized: false,
+    })
+    const account = await f.provider.request({
+      method: 'wallet/getaccount',
+      params: { address: `41${f.owner.toString().slice(2)}` },
+    })
+    expectTypeOf(account.net_window_size).toEqualTypeOf<number | bigint | undefined>()
+    expectTypeOf(account.account_resource?.energy_window_size).toEqualTypeOf<
+      number | bigint | undefined
+    >()
+    assert.strictEqual(account.net_window_size, largeWindow)
+    assert.strictEqual(account.account_resource?.energy_window_size, largeWindow)
   })
 })

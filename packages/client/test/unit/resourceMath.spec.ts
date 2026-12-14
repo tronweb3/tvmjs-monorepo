@@ -8,8 +8,10 @@ import {
   recoverResource,
   resourceDoubleToLong,
   resourceGlobalLimit,
+  resourceWindowSlots,
+  subtractResource,
 } from '../../src/core/resourceMath.ts'
-import { INT64_MAX } from '../../src/intBounds.ts'
+import { INT64_MAX, INT64_MIN } from '../../src/intBounds.ts'
 
 // Source-derived expectations from ResourceProcessor and
 // ResourceProcessorHardenTest at java-tron 5c449a18. Not captured Java results.
@@ -147,6 +149,11 @@ describe('P97 resource arithmetic', () => {
     assert.strictEqual(resourceDoubleToLong(-123.9), -123n)
   })
 
+  it('wraps long subtraction before P97 and checks the result with P97', () => {
+    assert.strictEqual(subtractResource(INT64_MIN, 1n, false), INT64_MAX)
+    assert.throws(() => subtractResource(INT64_MIN, 1n, true), /exceeds int64/)
+  })
+
   it('converts recovered usage back to long before charging without unfreeze delay', () => {
     const old = { usage: 1, lastMs: now }
     // After 1000 slots the fractional average rounds down to zero usage.
@@ -198,5 +205,67 @@ describe('P97 resource arithmetic', () => {
     )
     assert.strictEqual(nonExact.usage, -3)
     assert.strictEqual(nonExact.windowSize, 3_333_334)
+  })
+
+  it('normalizes non-positive windows and retains exact large window values', () => {
+    assert.strictEqual(resourceWindowSlots({ windowSize: -1 }), 28_800n)
+    assert.strictEqual(resourceWindowSlots({ windowSize: -1n, windowOptimized: true }), 28_800n)
+
+    const normalized = increaseResource(
+      { usage: 1, lastMs: now, windowSize: -1n, windowOptimized: true },
+      1,
+      now,
+      true,
+      true,
+      true,
+    )
+    const defaultWindow = increaseResource(
+      { usage: 1, lastMs: now, windowSize: 0n, windowOptimized: true },
+      1,
+      now,
+      true,
+      true,
+      true,
+    )
+    assert.deepEqual(normalized, defaultWindow)
+
+    const exact = mergeResourceUsage(
+      { usage: INT64_MAX, lastMs: now, windowSize: 1n },
+      { usage: INT64_MAX, lastMs: now, windowSize: 9_007_199_254_740_991n },
+      2n,
+      now,
+      false,
+      false,
+    )
+    assert.strictEqual(exact.windowSize, 18_014_398_509_481_981n)
+  })
+
+  it('wraps INT64_MIN / -1 division when P97 is disabled and throws when P97 is enabled', () => {
+    // Non-optimized: 1 * 2 + (-2) * (2^62 + 1) = INT64_MIN, divided by usage = -1.
+    const ownerNonOpt = { usage: 1, lastMs: now, windowSize: 2n }
+    const receiverNonOpt = { usage: 0, lastMs: now, windowSize: (1n << 62n) + 1n }
+    const wrappedNonOpt = mergeResourceUsage(ownerNonOpt, receiverNonOpt, -2n, now, false, false)
+    assert.strictEqual(wrappedNonOpt.usage, -1)
+    assert.strictEqual(wrappedNonOpt.windowSize, INT64_MIN)
+    assert.throws(
+      () => mergeResourceUsage(ownerNonOpt, receiverNonOpt, -2n, now, false, true),
+      /exceeds int64/,
+    )
+
+    // Optimized: 1 * 1000 + (-2) * (2^62 + 500) = INT64_MIN, divided by usage = -1 via ceilLong.
+    const ownerOpt = { usage: 1, lastMs: now, windowSize: 1_000n, windowOptimized: true }
+    const receiverOpt = {
+      usage: 0,
+      lastMs: now,
+      windowSize: (1n << 62n) + 500n,
+      windowOptimized: true,
+    }
+    const wrappedOpt = mergeResourceUsage(ownerOpt, receiverOpt, -2n, now, true, false)
+    assert.strictEqual(wrappedOpt.usage, -1)
+    assert.strictEqual(wrappedOpt.windowSize, INT64_MIN)
+    assert.throws(
+      () => mergeResourceUsage(ownerOpt, receiverOpt, -2n, now, true, true),
+      /exceeds int64/,
+    )
   })
 })

@@ -1,7 +1,8 @@
-import { concatBytes, hexToBytes } from '@tvmjs/util'
+import { concatBytes, hexToBytes, utf8ToBytes } from '@tvmjs/util'
 import { assert, describe, it } from 'vitest'
 
 import {
+  decodeProtobufString,
   joinBytes,
   mergeSingularSubmessages,
   mergedTransaction,
@@ -9,6 +10,41 @@ import {
 import { field } from '../contractPacket.ts'
 
 const hex = (value: string) => hexToBytes(`0x${value}`)
+
+describe('protobuf string decoding', () => {
+  it.each(['', 'plain', '\ufeff文本😀', 'a\u0000b'])('preserves %j', (text) => {
+    assert.strictEqual(decodeProtobufString(utf8ToBytes(text)), text)
+  })
+
+  it.each(['c2', 'e282', 'f09f98', '80', 'c0af', 'eda080', 'f4908080'])(
+    'rejects invalid UTF-8 %s independently of the next decode',
+    (value) => {
+      assert.throws(() => decodeProtobufString(hex(value)), /invalid UTF-8/)
+      assert.strictEqual(decodeProtobufString(utf8ToBytes('中')), '中')
+    },
+  )
+
+  it('checks each Any.type_url before merging singular parameter fragments', () => {
+    const first = field(2, field(1, hex('ff')))
+    const last = field(2, field(1, utf8ToBytes('type.googleapis.com/protocol.TransferContract')))
+    const contract = concatBytes(first, last)
+    assert.throws(() => mergedTransaction(field(1, field(11, contract))), /invalid UTF-8/)
+  })
+
+  it('requires a complete field in each embedded message before merging', () => {
+    const url = field(1, utf8ToBytes('protocol.TransferContract'))
+    const contract = concatBytes(field(2, url.slice(0, -1)), field(2, url.slice(-1)))
+    assert.throws(() => mergedTransaction(field(1, field(11, contract))), /truncated protobuf/)
+  })
+
+  it('preserves opaque Any.value, authority.permission_name and unknown bytes', () => {
+    const binary = hex('ff80')
+    const parameter = concatBytes(field(1, utf8ToBytes('协议')), field(2, binary), field(9, binary))
+    const raw = concatBytes(field(9, field(2, binary)), field(11, field(2, parameter)))
+    const packet = field(1, raw)
+    assert.deepEqual(mergedTransaction(packet), { raw, packet })
+  })
+})
 
 describe('protobuf raw_data merge', () => {
   it('merges singular embedded messages and appends repeated contracts and authorities', () => {

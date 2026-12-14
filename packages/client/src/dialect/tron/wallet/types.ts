@@ -156,12 +156,12 @@ export class HexDecodeError extends JavaExceptionError {
 
 /** protobuf refusing to parse the bytes it was handed */
 export class ProtobufParseError extends JavaExceptionError {
-  constructor() {
-    super(
-      'While parsing a protocol message, the input ended unexpectedly in the middle of a field.' +
-        '  This could mean either that the input has been truncated or that an embedded message' +
-        ' misreported its own length.',
-    )
+  constructor(
+    message = 'While parsing a protocol message, the input ended unexpectedly in the middle of a field.' +
+      '  This could mean either that the input has been truncated or that an embedded message' +
+      ' misreported its own length.',
+  ) {
+    super(message)
   }
 }
 

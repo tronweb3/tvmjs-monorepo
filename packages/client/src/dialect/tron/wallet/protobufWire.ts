@@ -1,4 +1,17 @@
+import { ProtobufParseError } from './types.ts'
+
 export type ProtobufValue = bigint | Uint8Array
+
+// Each decode is confined to one complete string field. A leading BOM is data.
+const utf8 = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+
+export function decodeProtobufString(bytes: Uint8Array): string {
+  try {
+    return utf8.decode(bytes)
+  } catch {
+    throw new ProtobufParseError('Protocol message had invalid UTF-8.')
+  }
+}
 
 /** Concatenate an arbitrary number of byte slices without spreading onto the call stack. */
 export function joinBytes(chunks: readonly Uint8Array[]): Uint8Array {
@@ -56,6 +69,20 @@ export function protobufFields(
   return fields
 }
 
+/** Only follow declared message paths. Opaque bytes and unknown fields stay untouched. */
+interface StringFields {
+  readonly [field: number]: 'string' | StringFields
+}
+
+export function validateStringFields(bytes: Uint8Array, fields: StringFields): void {
+  protobufFields(bytes, (id, wire, value) => {
+    const field = fields[id]
+    if (field === undefined || wire !== 2 || !(value instanceof Uint8Array)) return
+    if (field === 'string') decodeProtobufString(value)
+    else validateStringFields(value, field)
+  })
+}
+
 export function varint(value: bigint): Uint8Array {
   const bytes: number[] = []
   for (; value >= 128n; value >>= 7n) bytes.push(Number(value & 127n) | 128)
@@ -70,6 +97,7 @@ interface WireField {
 }
 interface FieldType {
   wire: 0 | 2
+  utf8?: boolean
   repeated?: boolean
   message?: Schema
   int32?: boolean
@@ -81,7 +109,7 @@ const int32: FieldType = { wire: 0, int32: true }
 const accountId: Schema = { 1: bytes, 2: bytes }
 const authority: Schema = { 1: { wire: 2, message: accountId }, 2: bytes }
 // Any.value is opaque bytes. Merging its payload as a message would change the signed data.
-const any: Schema = { 1: bytes, 2: bytes }
+const any: Schema = { 1: { wire: 2, utf8: true }, 2: bytes }
 const contract: Schema = { 1: int32, 2: { wire: 2, message: any }, 3: bytes, 4: bytes, 5: int32 }
 const rawData: Schema = {
   1: bytes,
@@ -128,25 +156,29 @@ export function mergeSingularSubmessages(
 }
 
 /** Protobuf message merge: scalar last wins, repeated append, singular messages merge. */
-function canonicalMessage(packet: Uint8Array, schema: Schema): Uint8Array {
+function canonicalMessage(fragments: Uint8Array[], schema: Schema): Uint8Array {
   const known = new Map<number, WireField[]>()
   const unknown: WireField[] = []
-  protobufFields(packet, (id, wire, value) => {
-    const field = { id, wire, value }
-    if (schema[id]?.wire !== wire) unknown.push(field)
-    else {
-      const entries = known.get(id) ?? []
-      entries.push(field)
-      known.set(id, entries)
-    }
-  })
+  // Parse each embedded message within its own bounds, even when merging. Check
+  // every type_url before last-value selection can discard an earlier string.
+  for (const fragment of fragments) {
+    protobufFields(fragment, (id, wire, value) => {
+      const field = { id, wire, value }
+      if (schema[id]?.wire !== wire) unknown.push(field)
+      else {
+        if (schema[id].utf8) decodeProtobufString(value as Uint8Array)
+        const entries = known.get(id) ?? []
+        entries.push(field)
+        known.set(id, entries)
+      }
+    })
+  }
   const parts: Uint8Array[] = []
   for (const [id, entries] of [...known].sort(([a], [b]) => a - b)) {
     const type = schema[id]
     if (type.message !== undefined) {
-      const messages = type.repeated
-        ? entries.map(({ value }) => value as Uint8Array)
-        : [joinBytes(entries.map(({ value }) => value as Uint8Array))]
+      const values = entries.map(({ value }) => value as Uint8Array)
+      const messages = type.repeated ? values.map((value) => [value]) : [values]
       for (const message of messages)
         parts.push(encodeField({ id, wire: 2, value: canonicalMessage(message, type.message) }))
     } else {
@@ -172,11 +204,15 @@ export function mergedTransaction(packet: Uint8Array): { packet: Uint8Array; raw
   protobufFields(packet, (id, wire, value, raw) => {
     if (id === 1 && wire === 2) {
       fragments.push(value as Uint8Array)
-    } else rest.push(raw)
+    } else {
+      // Transaction.ret is also decoded by the generated Transaction reader.
+      if (id === 5 && wire === 2) validateStringFields(value as Uint8Array, { 14: 'string' })
+      rest.push(raw)
+    }
   })
   if (fragments.length === 0) return { packet }
   // Hash and expose one canonical raw_data form for both single and split fields.
-  const raw = canonicalMessage(joinBytes(fragments), rawData)
+  const raw = canonicalMessage(fragments, rawData)
   const packetParts = [encodeField({ id: 1, wire: 2, value: raw })]
   for (const part of rest) packetParts.push(part)
   return { raw, packet: joinBytes(packetParts) }

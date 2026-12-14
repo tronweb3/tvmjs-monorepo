@@ -3,13 +3,16 @@ import { TronWeb, utils } from 'tronweb'
 import { assert, describe, expect, it } from 'vitest'
 
 import { nodeCore } from '../../src/core/nodeAccess.ts'
+import { WITNESS_ADDRESS, WITNESS_PRIVATE_KEY } from '../../src/core/witness.ts'
 import { parseTronAddress } from '../../src/dialect/tron/address.ts'
+import { DEFAULT_ACTIVE_OPERATIONS } from '../../src/dialect/tron/permission.ts'
 import { transactionToPb } from '../../src/dialect/tron/wallet/encode.ts'
 import { protobufFields } from '../../src/dialect/tron/wallet/protobufWire.ts'
 import { TronNode } from '../../src/node.ts'
 import { TronProvider } from '../../src/provider.ts'
 import { startHttpServer } from '../../src/transport/httpServer.ts'
 import { field } from '../contractPacket.ts'
+import { probeState } from '../stateProbe.ts'
 
 import type { SignedTronTx } from '../../src/dialect/tron/wallet/types.ts'
 
@@ -57,9 +60,12 @@ function signedPacket(
   wireHex: string
 } {
   const packet = utils.transaction.txJsonToPb(tx as never) as unknown as TransactionPb
-  const raw = packet.getRawData()
-  amend(raw)
-  const rawBytes = raw.serializeBinary()
+  amend(packet.getRawData())
+  return signProtobuf(privateKey, packet)
+}
+
+function signProtobuf(privateKey: string, packet: TransactionPb) {
+  const rawBytes = packet.getRawData().serializeBinary()
   const id = utils.ethersUtils.sha256(rawBytes).slice(2)
   const signature = utils.crypto.signTransaction(privateKey, { txID: id }).signature?.[0]
   if (signature === undefined) throw new Error('test signer did not return a signature')
@@ -1216,6 +1222,8 @@ describe('canonical transaction wire data', () => {
           parameter.getValue_asU8(),
           // total_supply=200, then a FrozenSupply whose own singular fields repeat.
           hexToBytes('0x20c8012a080805080710011002'),
+          field(41, new TextEncoder().encode('previous')),
+          field(41, new TextEncoder().encode('\ufeff资产😀')),
         ),
       )
     })
@@ -1230,6 +1238,9 @@ describe('canonical transaction wire data', () => {
       params: { value: sent.txid },
     })) as unknown as SignedTronTx
     const value = stored.raw_data.contract[0].parameter.value as Record<string, unknown>
+    assert.strictEqual(stored.txID, packet.id)
+    assert.strictEqual(stored.raw_data_hex, packet.rawHex)
+    assert.strictEqual(value.id, '\ufeff资产😀')
     assert.strictEqual(value.total_supply, 200)
     assert.deepEqual(value.frozen_supply, [
       { frozen_amount: 5, frozen_days: 1 },
@@ -1237,7 +1248,57 @@ describe('canonical transaction wire data', () => {
     ])
   })
 
-  it('broadcasts a binary UnfreezeAssetContract through the local decoder', async () => {
+  it('validates binary permission types and parent IDs for each permission', async () => {
+    const node = await TronNode.create()
+    const provider = new TronProvider(node)
+    const keys = [{ address: WITNESS_ADDRESS, weight: 1 }]
+    const owner = { permission_name: 'owner', threshold: 1, keys }
+    const witness = { ...owner, type: 1 as const, permission_name: 'witness' }
+    const active = {
+      ...owner,
+      type: 2 as const,
+      permission_name: 'active',
+      operations: DEFAULT_ACTIVE_OPERATIONS,
+    }
+    const params = { owner_address: WITNESS_ADDRESS, owner, witness, actives: [active] }
+    const draft = await provider.request({ method: 'wallet/accountpermissionupdate', params })
+    if ('Error' in draft) throw new Error(draft.Error)
+    const before = await probeState(node)
+    const parentError = "permission's parent should be owner"
+    // TronWeb's binary encoder takes parentId, while the wallet exposes parent_id.
+    for (const [change, expected] of [
+      [{ owner: { ...owner, type: 3 } }, 'owner permission type is error'],
+      [{ owner: { ...owner, parentId: 1 } }, parentError],
+      [{ witness: { ...witness, type: 3 } }, 'witness permission type is error'],
+      [{ witness: { ...witness, parentId: -1 } }, parentError],
+      [{ actives: [active, { ...active, parentId: 2 }] }, parentError],
+      [{ actives: [{ ...active, type: 3 }] }, 'active permission type is error'],
+    ] as const) {
+      const tx = structuredClone(draft) as unknown as SignedTronTx
+      tx.raw_data.contract[0].parameter.value = { ...params, ...change }
+      const packet = signedPacket(WITNESS_PRIVATE_KEY, tx, () => {})
+      const reply = await provider.request({
+        method: 'wallet/broadcasthex',
+        params: { transaction: packet.wireHex },
+      })
+      assert.isFalse(reply.result)
+      assert.strictEqual(reply.code, 'CONTRACT_VALIDATE_ERROR')
+      assert.strictEqual(reply.message, `Contract validate error : ${expected}`)
+      assert.strictEqual(reply.txid, packet.id)
+      assert.deepEqual(await probeState(node), before)
+    }
+
+    // The omitted owner type is the protobuf default and must remain valid.
+    const valid = signedPacket(WITNESS_PRIVATE_KEY, draft as unknown as SignedTronTx, () => {})
+    const reply = await provider.request({
+      method: 'wallet/broadcasthex',
+      params: { transaction: valid.wireHex },
+    })
+    assert.isTrue(reply.result, reply.message)
+    assert.strictEqual(reply.txid, valid.id)
+  })
+
+  it('preserves the signed permission ID on binary UnfreezeAssetContract', async () => {
     const node = await TronNode.create()
     const provider = new TronProvider(node)
     const { privateKeys } = await node.admin.accounts()
@@ -1270,6 +1331,22 @@ describe('canonical transaction wire data', () => {
       method: 'wallet/unfreezeasset',
       params: { owner_address: owner, visible: true },
     })) as unknown as SignedTronTx
+    const before = await probeState(node)
+    for (const permissionId of [-1, -2_147_483_648]) {
+      const tx = transactionToPb(unfreeze) as unknown as TransactionPb
+      tx.getRawData().getContractList()[0].setPermissionId(permissionId)
+      const invalid = signProtobuf(privateKeys[0], tx)
+      const reply = await provider.request({
+        method: 'wallet/broadcasthex',
+        params: { transaction: invalid.wireHex },
+      })
+      assert.isFalse(reply.result)
+      assert.strictEqual(reply.code, 'SIGERROR')
+      assert.strictEqual(reply.message, "Validate signature error: permission isn't exit")
+      assert.strictEqual(reply.txid, invalid.id)
+      assert.notProperty(JSON.parse(reply.transaction).raw_data.contract[0], 'Permission_id')
+      assert.deepEqual(await probeState(node), before)
+    }
     const signed = utils.crypto.signTransaction(privateKeys[0], unfreeze) as unknown as SignedTronTx
     const packet = transactionToPb(signed) as unknown as TransactionPb
     for (const signature of signed.signature ?? []) {

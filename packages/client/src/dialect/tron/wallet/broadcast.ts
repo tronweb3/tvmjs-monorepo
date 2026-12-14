@@ -6,7 +6,7 @@ import { boolParam, parseTronAddress, toBase58, toTronHex } from '../address.ts'
 import { CONTRACT_TYPE } from '../contractTypes.ts'
 import { writeJSON } from '../http.ts'
 import { MAX_RESULT_SIZE_IN_TX } from '../params.ts'
-import { checkSignatureWeight } from '../permission.ts'
+import { checkSignatureWeight, permissionTypeOf } from '../permission.ts'
 import { hexToUtf8Loose } from './asset.ts'
 import {
   accountPermissionUpdate,
@@ -36,7 +36,11 @@ import { adaptContract, assetIdOf } from './contractAdapter.ts'
 import { decodeContractName, isValidContractName } from './contractName.ts'
 
 import type { AssetMeta } from '../../../core/assets.ts'
-import { ResourceCalculationError, compactResource } from '../../../core/resourceMath.ts'
+import {
+  ResourceCalculationError,
+  compactResource,
+  resourceLong,
+} from '../../../core/resourceMath.ts'
 import type { AdaptedContract } from './contractAdapter.ts'
 import {
   bindRawData,
@@ -49,10 +53,12 @@ import {
 import { packTransaction } from './pack.ts'
 import { printTransaction } from './print.ts'
 import {
+  decodeProtobufString,
   joinBytes,
   mergeSingularSubmessages,
   mergedTransaction,
   protobufFields,
+  validateStringFields,
   varint,
 } from './protobufWire.ts'
 import { buildInternalTransactions, buildTransactionInfo, contractRetOf } from './receipt.ts'
@@ -154,14 +160,24 @@ function lowerHexFields(value: unknown): unknown {
   return out
 }
 
+const PERMISSION_SINGULAR_FIELDS = new Set([2, 3])
+const permissionStrings = { 3: 'string' } as const // Permission.permission_name
+const permissionUpdateStrings = {
+  2: permissionStrings, // owner
+  3: permissionStrings, // witness
+  4: permissionStrings, // actives
+}
+const abiParamStrings = { 2: 'string', 3: 'string' } as const // name, type
+const abiStrings = {
+  1: { 3: 'string', 4: abiParamStrings, 5: abiParamStrings }, // entry name, inputs, outputs
+} as const
+
 /**
  * Generated JS string decoding can drop malformed UTF-8 or consume the next
  * field. Remove only SmartContract.name from the projection sent to that
  * decoder, retaining its original bytes separately. Signed raw_data is never
  * rewritten; the projection is used only to read the other contract fields.
  */
-const PERMISSION_SINGULAR_FIELDS = new Set([2, 3])
-
 function smartContractProjection(bytes: Uint8Array): {
   bytes: Uint8Array
   name: Uint8Array
@@ -185,6 +201,7 @@ function smartContractProjection(bytes: Uint8Array): {
         name = childValue
         nameIsValid &&= isValidContractName(childValue)
       } else if (child === 3 && childWire === 2 && childValue instanceof Uint8Array) {
+        validateStringFields(childValue, abiStrings)
         abiParts.push(childValue)
       } else {
         smartParts.push(childRaw)
@@ -262,10 +279,12 @@ function assetIssueValue(bytes: Uint8Array): Record<string, unknown> {
   const integers = new Map<number, bigint>()
   const blobs = new Map<number, Uint8Array>()
   const frozenRaw: Uint8Array[] = []
+  let id = ''
   protobufFields(bytes, (field, wire, value) => {
     if (wire === 0 && typeof value === 'bigint') integers.set(field, value)
     else if (wire === 2 && value instanceof Uint8Array) {
       if (field === 5) frozenRaw.push(value)
+      else if (field === 41) id = decodeProtobufString(value)
       else blobs.set(field, value)
     }
   })
@@ -298,8 +317,7 @@ function assetIssueValue(bytes: Uint8Array): Record<string, unknown> {
   stateInteger(value, 'public_free_asset_net_limit', integers.get(23))
   stateInteger(value, 'public_free_asset_net_usage', integers.get(24))
   stateInteger(value, 'public_latest_free_net_time', integers.get(25))
-  const id = blobs.get(41)
-  if (id !== undefined && id.length > 0) value.id = new TextDecoder().decode(id)
+  if (id !== '') value.id = id
   return value
 }
 
@@ -313,23 +331,67 @@ function unfreezeAssetValue(bytes: Uint8Array): Record<string, unknown> {
   return value
 }
 
-type ContractDecoder = {
-  deserializeBinary(bytes: Uint8Array): { getResource?: () => number; getType?: () => number }
+/**
+ * TronWeb omits parent_id and maps unknown permission enums to undefined.
+ * Read both from the same merged messages it decoded. Owner and witness are
+ * singular, while each active corresponds to one entry in wire order.
+ */
+function restorePermissionFields(bytes: Uint8Array, value: Record<string, unknown>): void {
+  const actives = Array.isArray(value.actives) ? value.actives : []
+  let activeIndex = 0
+  protobufFields(bytes, (field, wire, message) => {
+    if (wire !== 2 || !(message instanceof Uint8Array)) return
+    let entry: unknown
+    if (field === 2) entry = value.owner
+    else if (field === 3) entry = value.witness
+    else if (field === 4) entry = actives[activeIndex++]
+    else return
+    if (typeof entry !== 'object' || entry === null) throw new ProtobufParseError()
+
+    let type = 0
+    let parentId = 0
+    protobufFields(message, (id, kind, scalar) => {
+      if (kind !== 0 || typeof scalar !== 'bigint') return
+      if (id === 1) type = Number(BigInt.asIntN(32, scalar))
+      if (id === 5) parentId = Number(BigInt.asIntN(32, scalar))
+    })
+    const permission = entry as Record<string, unknown>
+    if (type !== 0) permission.type = permissionTypeOf(type) ?? type
+    if (parentId !== 0) permission.parent_id = parentId
+  })
+  if (activeIndex !== actives.length) throw new ProtobufParseError()
 }
 
-function decodedContractField(
-  type: string,
-  bytes: Uint8Array,
-  getter: 'getResource' | 'getType',
-): number | undefined {
-  const decoder = (globalThis as unknown as { TronWebProto?: Record<string, ContractDecoder> })
-    .TronWebProto?.[type]
-  const value = decoder?.deserializeBinary(bytes)[getter]?.()
-  return typeof value === 'number' ? value : undefined
+const RESOURCE_FIELD: Record<string, number> = {
+  FreezeBalanceContract: 10,
+  UnfreezeBalanceContract: 10,
+  FreezeBalanceV2Contract: 3,
+  UnfreezeBalanceV2Contract: 3,
+  DelegateResourceContract: 2,
+  UnDelegateResourceContract: 2,
 }
 
-function resourceName(value: number): 'BANDWIDTH' | 'ENERGY' | 'TRON_POWER' {
-  return value === 1 ? 'ENERGY' : value === 2 ? 'TRON_POWER' : 'BANDWIDTH'
+/**
+ * Read a singular protobuf enum field directly from wire bytes with int32
+ * truncation. Generated JS `readEnum` does not narrow varint values past 32 bits,
+ * and mapping unknown values to defaults would bypass actuator validation.
+ */
+function wireEnumField(bytes: Uint8Array, targetField: number): number | undefined {
+  let result: number | undefined
+  protobufFields(bytes, (field, wire, value) => {
+    if (field === targetField && wire === 0 && typeof value === 'bigint') {
+      result = Number(BigInt.asIntN(32, value))
+    }
+  })
+  return result
+}
+
+function resourceName(value: number): 'BANDWIDTH' | 'ENERGY' | 'TRON_POWER' | number {
+  return value === 0 ? 'BANDWIDTH' : value === 1 ? 'ENERGY' : value === 2 ? 'TRON_POWER' : value
+}
+
+function accountTypeName(value: number): 'Normal' | 'AssetIssue' | 'Contract' | number {
+  return value === 0 ? 'Normal' : value === 1 ? 'AssetIssue' : value === 2 ? 'Contract' : value
 }
 
 /**
@@ -476,15 +538,17 @@ function decodeHexTransaction(
   if (projection?.hasNewContract === false) {
     return { txID, validationError: 'CreateSmartContract is missing new_contract' }
   }
-  const projectedBytes =
-    projection !== undefined
-      ? projection.bytes
-      : type === 'AccountPermissionUpdateContract'
-        ? mergeSingularSubmessages(valueBytes, PERMISSION_SINGULAR_FIELDS)
-        : type === 'AssetIssueContract' &&
-            contracts[0].getType() === CONTRACT_TYPE.AssetIssueContract
-          ? new Uint8Array()
-          : undefined
+  let projectedBytes = projection?.bytes
+  if (type === 'AccountPermissionUpdateContract') {
+    validateStringFields(valueBytes, permissionUpdateStrings)
+    projectedBytes = mergeSingularSubmessages(valueBytes, PERMISSION_SINGULAR_FIELDS)
+  } else if (
+    type === 'AssetIssueContract' &&
+    contracts[0].getType() === CONTRACT_TYPE.AssetIssueContract
+  ) {
+    // Only the local decoder reads the original bytes, including all occurrences of id.
+    projectedBytes = new Uint8Array()
+  }
   if (projectedBytes !== undefined) parameter.setValue(projectedBytes)
   let rawData: SignedTronTx['raw_data']
   try {
@@ -506,35 +570,26 @@ function decodeHexTransaction(
   } finally {
     if (projectedBytes !== undefined) parameter.setValue(valueBytes)
   }
-  const first = rawData.contract[0] as unknown as Record<string, unknown>
-  if (first.type === 'AssetIssueContract') {
-    const parameter = first.parameter as { value?: Record<string, unknown> }
-    parameter.value = assetIssueValue(valueBytes)
+  const first = rawData.contract[0]
+  // The printed transaction omits nonpositive IDs. Authorization must use the
+  // signed int32 even when the local UnfreezeAsset decoder used that projection.
+  const permissionId = contracts[0].getPermissionId()
+  if (permissionId !== 0) first.Permission_id = permissionId
+  if (first.type === 'AccountPermissionUpdateContract') {
+    restorePermissionFields(projectedBytes ?? valueBytes, first.parameter.value)
   }
-  if (
-    first.type === 'FreezeBalanceContract' ||
-    first.type === 'UnfreezeBalanceContract' ||
-    first.type === 'FreezeBalanceV2Contract' ||
-    first.type === 'UnfreezeBalanceV2Contract' ||
-    first.type === 'DelegateResourceContract' ||
-    first.type === 'UnDelegateResourceContract'
-  ) {
-    const resource = decodedContractField(first.type, valueBytes, 'getResource')
-    if (resource !== undefined) {
-      ;(first.parameter as { value: Record<string, unknown> }).value.resource =
-        resourceName(resource)
-    }
+  if (first.type === 'AssetIssueContract') {
+    first.parameter.value = assetIssueValue(valueBytes)
+  }
+  const resourceField = RESOURCE_FIELD[first.type]
+  if (resourceField !== undefined) {
+    first.parameter.value.resource = resourceName(wireEnumField(valueBytes, resourceField) ?? 0)
   }
   if (first.type === 'AccountCreateContract') {
-    const accountType = decodedContractField(first.type, valueBytes, 'getType')
-    if (accountType !== undefined) {
-      ;(first.parameter as { value: Record<string, unknown> }).value.type =
-        accountType === 1 ? 'AssetIssue' : accountType === 2 ? 'Contract' : 'Normal'
-    }
+    first.parameter.value.type = accountTypeName(wireEnumField(valueBytes, 3) ?? 0)
   }
   if (first.type === 'CreateSmartContract') {
-    const value = (first.parameter as { value: { new_contract?: Record<string, unknown> } }).value
-    const newContract = value.new_contract
+    const newContract = first.parameter.value.new_contract as Record<string, unknown> | undefined
     if (newContract === undefined) {
       return { txID, validationError: 'CreateSmartContract is missing new_contract' }
     }
@@ -590,7 +645,8 @@ async function broadcastHex(node: NodeCore, params: HandlerParams): Promise<unkn
   let tx: ReturnType<typeof decodeHexTransaction>
   try {
     tx = decodeHexTransaction(hex)
-  } catch {
+  } catch (error) {
+    if (error instanceof ProtobufParseError) throw error
     throw new ProtobufParseError()
   }
   // Keep the decoded object itself: its weakly associated raw protobuf is the
@@ -1021,10 +1077,10 @@ async function executeTransaction(
     node.noteOperation(owner)
     // an account-creating transfer skips the free allowance: staked
     // bandwidth may cover the bytes, otherwise the flat fee burns
-    const netCost = BigInt.asIntN(
-      64,
-      BigInt(txBytes) * BigInt(chainParameters.createNewAccountBandwidthRate),
-    )
+    const rawNetCost = BigInt(txBytes) * BigInt(chainParameters.createNewAccountBandwidthRate)
+    const netCost = node.common.isActivatedProposal(97)
+      ? resourceLong(rawNetCost)
+      : BigInt.asIntN(64, rawNetCost)
     if (node.consumeStakedNet(owner, netCost)) {
       bandwidth = { source: 'staked' }
       netUsage = compactResource(netCost)
