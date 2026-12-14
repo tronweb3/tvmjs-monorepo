@@ -1,5 +1,5 @@
 import { bytesToHex, equalsBytes, hexToBytes, isHexString, utf8ToBytes } from '@tvmjs/util'
-import { assert, describe, it } from 'vitest'
+import { assert, describe, expect, it } from 'vitest'
 
 import {
   LeafMPTNode,
@@ -8,7 +8,6 @@ import {
   createMerkleProof,
   verifyMerkleProof,
 } from '../../src/index.ts'
-import { _walkTrie } from '../../src/util/asyncWalk.ts'
 import { bytesToNibbles } from '../../src/util/nibbles.ts'
 import { trieTestData } from '../fixtures/trieTest.ts'
 
@@ -46,6 +45,75 @@ describe('inline and shared trie children', () => {
       assert.strictEqual(leaves, entries.length)
     },
   )
+})
+
+describe('trie walk failures', () => {
+  it.each(['walkAllNodes', 'walkAllValueNodes'] as const)(
+    '%s rejects when the non-empty root node is missing',
+    async (walkMethod) => {
+      const trie = new MerklePatriciaTrie()
+      await trie.put(hexToBytes('0x10'), utf8ToBytes('value'))
+      await trie.database().del(trie['_getDbKey'](trie.root()))
+
+      let callbackCount = 0
+      await expect(
+        trie[walkMethod](async () => {
+          callbackCount++
+        }),
+      ).rejects.toThrow('Missing node in DB')
+      assert.strictEqual(callbackCount, 0)
+    },
+  )
+
+  it.each([
+    ['walkAllNodes', 'database read failed'],
+    ['walkAllNodes', 'Missing node in DB'],
+    ['walkAllValueNodes', 'database read failed'],
+    ['walkAllValueNodes', 'Missing node in DB'],
+  ] as const)('%s propagates descendant lookup failure: %s', async (walkMethod, errorMessage) => {
+    const trie = new MerklePatriciaTrie()
+    await trie.put(hexToBytes('0x10'), new Uint8Array(32).fill(1))
+    await trie.put(hexToBytes('0x20'), new Uint8Array(32).fill(2))
+
+    const lookupNode = trie.lookupNode.bind(trie)
+    let lookupCount = 0
+    trie.lookupNode = async (nodeRef) => {
+      lookupCount++
+      if (lookupCount === 2) throw new Error(errorMessage)
+      return lookupNode(nodeRef)
+    }
+
+    const walk = walkMethod === 'walkAllNodes' ? trie.walkAllNodes : trie.walkAllValueNodes
+    await expect(walk.call(trie, async () => {})).rejects.toThrow(errorMessage)
+  })
+
+  it.each(['walkAllNodes', 'walkAllValueNodes'] as const)(
+    '%s propagates callback failures',
+    async (walkMethod) => {
+      const trie = new MerklePatriciaTrie()
+      await trie.put(hexToBytes('0x10'), utf8ToBytes('value'))
+      const callbackError = new Error('callback failed')
+
+      await expect(
+        trie[walkMethod](async () => {
+          throw callbackError
+        }),
+      ).rejects.toBe(callbackError)
+    },
+  )
+
+  it('throws on a corrupt descendant referencing EMPTY_TRIE_ROOT when allowMissingNodes is false', async () => {
+    const trie = new MerklePatriciaTrie()
+    const { BranchMPTNode } = await import('../../src/index.ts')
+    const branch = new BranchMPTNode()
+    branch.setBranch(0, trie.EMPTY_TRIE_ROOT)
+    const raw = branch.serialize()
+    const hash = trie['hash'](raw)
+    await trie.database().put(hash, raw)
+    trie.root(hash)
+
+    await expect(trie.walkAllNodes(async () => {})).rejects.toThrow('Missing node in DB')
+  })
 })
 
 describe('walk the tries from official tests', async () => {

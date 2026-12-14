@@ -45,6 +45,7 @@ export class BinaryTree {
   protected _db!: CheckpointDB
   protected _hashLen: number
   protected _lock = new Lock()
+  private _pendingCheckpointOps = 0
   protected _root: Uint8Array
 
   protected DEBUG: boolean
@@ -680,6 +681,9 @@ export class BinaryTree {
    * Persists the root hash in the underlying database
    */
   async persistRoot(root = this.root()) {
+    if (root.length !== this._hashLen) {
+      throw EthereumJSErrorWithoutCode(`Invalid root length. Roots are ${this._hashLen} bytes`)
+    }
     if (this._opts.useRootPersistence === true) {
       await this._db.put(ROOT_DB_KEY, root)
     }
@@ -697,6 +701,11 @@ export class BinaryTree {
    * After this is called, all changes can be reverted until `commit` is called.
    */
   checkpoint() {
+    if (this._pendingCheckpointOps > 0) {
+      throw EthereumJSErrorWithoutCode(
+        'Cannot modify checkpoints while commit or revert is in progress',
+      )
+    }
     this._db.checkpoint(this.root())
   }
 
@@ -706,15 +715,23 @@ export class BinaryTree {
    * @throws If not during a checkpoint phase
    */
   async commit(): Promise<void> {
-    await this._lock.acquire()
+    if (!this.hasCheckpoints()) {
+      throw EthereumJSErrorWithoutCode('trying to commit when not checkpointed')
+    }
+    this._pendingCheckpointOps++
     try {
-      if (!this.hasCheckpoints()) {
-        throw EthereumJSErrorWithoutCode('trying to commit when not checkpointed')
+      await this._lock.acquire()
+      try {
+        if (!this.hasCheckpoints()) {
+          throw EthereumJSErrorWithoutCode('trying to commit when not checkpointed')
+        }
+        await this.persistRoot()
+        await this._db.commit()
+      } finally {
+        this._lock.release()
       }
-      await this.persistRoot()
-      await this._db.commit()
     } finally {
-      this._lock.release()
+      this._pendingCheckpointOps--
     }
   }
 
@@ -724,15 +741,28 @@ export class BinaryTree {
    * parent checkpoint as current.
    */
   async revert(): Promise<void> {
-    await this._lock.acquire()
+    if (!this.hasCheckpoints()) {
+      throw EthereumJSErrorWithoutCode('trying to revert when not checkpointed')
+    }
+    this._pendingCheckpointOps++
     try {
-      if (!this.hasCheckpoints()) {
-        throw EthereumJSErrorWithoutCode('trying to revert when not checkpointed')
+      await this._lock.acquire()
+      try {
+        if (!this.hasCheckpoints()) {
+          throw EthereumJSErrorWithoutCode('trying to revert when not checkpointed')
+        }
+        const outermost = this._db.checkpoints.length === 1
+        const targetRoot = this._db.checkpoints[this._db.checkpoints.length - 1].root
+        if (outermost && this._opts.useRootPersistence === true) {
+          await this._db.putToBackingStore(ROOT_DB_KEY, targetRoot)
+        }
+        this.root(await this._db.revert())
+        if (!outermost) await this.persistRoot()
+      } finally {
+        this._lock.release()
       }
-      this.root(await this._db.revert())
-      await this.persistRoot()
     } finally {
-      this._lock.release()
+      this._pendingCheckpointOps--
     }
   }
 
@@ -740,6 +770,11 @@ export class BinaryTree {
    * Flushes all checkpoints, restoring the initial checkpoint state.
    */
   flushCheckpoints() {
+    if (this._pendingCheckpointOps > 0) {
+      throw EthereumJSErrorWithoutCode(
+        'Cannot modify checkpoints while commit or revert is in progress',
+      )
+    }
     if (this.hasCheckpoints()) {
       this.root(this._db.checkpoints[0].root)
     }

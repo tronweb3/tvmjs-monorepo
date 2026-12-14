@@ -8,8 +8,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 
 ## 1.0.3
 
+- Keep `CheckpointDB.get()` results out of checkpoint writes so commits cannot delete or overwrite shared keys updated after a read. Skip empty checkpoint batches.
+- Recheck checkpoint availability under the trie lock so competing `commit()` and `revert()` calls fail cleanly after another operation consumes the final checkpoint.
+- Allow `persistRoot(root)` to persist a candidate root without changing the live trie. The no-argument form still persists the current root.
 - Apply the target `useNodePruning` option during `shallowCopy()` so non-pruning copies do not clone or grow DAG tracking sets and newly pruned copies rebuild tracking safely on revert.
 - Fix inline node handling in `asyncWalk` traversal and preserve shared pruning references across reopened roots.
+- Propagate MPT walk lookup and callback failures; keep sparse-proof traversal tolerant only of missing descendants.
 - Allow `TrieShallowCopyOpts` to override node pruning and root persistence for an individual shallow copy.
 - Verify and restore proof roots when the trie database uses a key prefix.
 

@@ -70,12 +70,32 @@ for (const { constructor, defaults, title } of [
 
         for (const length of [0, 31, 33]) {
           await expect(createMPT({ ...options, root: new Uint8Array(length) })).rejects.toThrow()
+          await expect(trie.persistRoot(new Uint8Array(length))).rejects.toThrow(
+            'Invalid root length',
+          )
           const reopened = await createMPT(options)
           assert.deepEqual(reopened.root(), root)
           assert.deepEqual(await reopened.get(key, true), value)
         }
       },
     )
+
+    it('persists a candidate root without switching the live trie', async () => {
+      const db = new MapDB<string, string | Uint8Array>()
+      const options = { ...defaults, db, useRootPersistence: true }
+      const trie = await createMPT(options)
+      const key = utf8ToBytes('key')
+      await trie.put(key, utf8ToBytes('first'))
+      const first = trie.root()
+      await trie.put(key, utf8ToBytes('second'))
+      const second = trie.root()
+
+      await trie.persistRoot(first)
+      assert.deepEqual(trie.root(), second)
+      assert.deepEqual((await createMPT(options)).root(), first)
+      await trie.persistRoot()
+      assert.deepEqual((await createMPT(options)).root(), second)
+    })
 
     it('creates an instance via createMPT and defaults to `false` with a database', async () => {
       assert.isFalse(

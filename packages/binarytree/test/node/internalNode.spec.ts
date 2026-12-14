@@ -80,4 +80,13 @@ describe('InternalBinaryNode', () => {
       'Invalid empty child path',
     )
   })
+
+  it('rejects all-zero child hashes because zero encodes an empty child', () => {
+    const forged = InternalBinaryNode.create([
+      { hash: new Uint8Array(32), path: [0] },
+      { hash: new Uint8Array(32).fill(0x22), path: [1] },
+    ])
+    expect(() => InternalBinaryNode.fromRawNode(forged.raw())).toThrow(/zero hash/)
+    expect(() => decodeBinaryNode(forged.serialize())).toThrow(/zero hash/)
+  })
 })

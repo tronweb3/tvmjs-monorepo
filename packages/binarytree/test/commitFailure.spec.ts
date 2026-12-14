@@ -115,5 +115,94 @@ describe.each([false, true])(
       assert.deepEqual(await tree.get(stemA, [0]), [val1])
       assert.deepEqual(await tree.get(stemB, [0]), [])
     })
+
+    it('validates root length in persistRoot and createBinaryTree before overwriting persisted root', async () => {
+      const db = new MapDB<string, string | Uint8Array>()
+      const tree = await createBinaryTree({ db, useRootPersistence: true })
+      const stem = new Uint8Array(31).fill(0x55)
+      const val = new Uint8Array(32).fill(0xaa)
+      await tree.put(stem, [0], [val])
+      const validRoot = tree.root().slice()
+
+      await expect(tree.persistRoot(new Uint8Array(31))).rejects.toThrow(
+        'Invalid root length. Roots are 32 bytes',
+      )
+      await expect(
+        createBinaryTree({ db, useRootPersistence: true, root: new Uint8Array(31) }),
+      ).rejects.toThrow('Invalid root length. Roots are 32 bytes')
+
+      const reopened = await createBinaryTree({ db, useRootPersistence: true })
+      assert.deepEqual(reopened.root(), validRoot)
+      assert.deepEqual(await reopened.get(stem, [0]), [val])
+    })
+
+    it('rejects synchronous checkpoint() and flushCheckpoints() while async revert() is in flight', async () => {
+      const db = new MapDB<string, string | Uint8Array>()
+      const tree = await createBinaryTree({ db, useRootPersistence: true })
+      const stem = new Uint8Array(31).fill(0x66)
+      await tree.put(stem, [0], [new Uint8Array(32).fill(1)])
+      const oldRoot = tree.root().slice()
+      tree.checkpoint()
+      await tree.put(stem, [0], [new Uint8Array(32).fill(2)])
+
+      let entered!: () => void
+      let resume!: () => void
+      const waiting = new Promise<void>((resolve) => {
+        entered = resolve
+      })
+      const gate = new Promise<void>((resolve) => {
+        resume = resolve
+      })
+      const origBatch = db.batch.bind(db)
+      const spy = vi.spyOn(db, 'batch').mockImplementationOnce(async (ops) => {
+        entered()
+        await gate
+        return origBatch(ops)
+      })
+
+      const reverting = tree.revert()
+      await waiting
+      assert.throws(() => tree.checkpoint(), /commit or revert is in progress/)
+      assert.throws(() => tree.flushCheckpoints(), /commit or revert is in progress/)
+      resume()
+      await reverting
+      spy.mockRestore()
+      assert.isFalse(tree.hasCheckpoints())
+      assert.deepEqual(tree.root(), oldRoot)
+    })
+
+    it('rejects same-tick checkpoint() and flushCheckpoints() before commit()/revert() acquires the lock and persists the committed root', async () => {
+      const db = new MapDB<string, string | Uint8Array>()
+      const tree = await createBinaryTree({ db, useRootPersistence: true })
+      const stem = new Uint8Array(31).fill(0x77)
+      const val1 = new Uint8Array(32).fill(1)
+      const val2 = new Uint8Array(32).fill(2)
+      await tree.put(stem, [0], [val1])
+
+      tree.checkpoint()
+      await tree.put(stem, [0], [val2])
+      const expectedRoot = tree.root().slice()
+
+      const committing = tree.commit()
+      assert.throws(() => tree.checkpoint(), /commit or revert is in progress/)
+      assert.throws(() => tree.flushCheckpoints(), /commit or revert is in progress/)
+      await committing
+
+      assert.isFalse(tree.hasCheckpoints())
+      const reopened = await createBinaryTree({ db, useRootPersistence: true })
+      assert.deepEqual(reopened.root(), expectedRoot)
+      assert.deepEqual(await reopened.get(stem, [0]), [val2])
+
+      // Counter stays > 0 across queued commits until every pending operation finishes.
+      tree.checkpoint()
+      tree.checkpoint()
+      const c1 = tree.commit()
+      const c2 = tree.commit()
+      await c1
+      assert.throws(() => tree.checkpoint(), /commit or revert is in progress/)
+      await c2
+      tree.checkpoint()
+      await tree.revert()
+    })
   },
 )

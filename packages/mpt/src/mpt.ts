@@ -100,6 +100,7 @@ export class MerklePatriciaTrie {
   protected _db!: CheckpointDB
   protected _hashLen: number
   protected _lock = new Lock()
+  private _pendingCheckpointOps = 0
   protected _root: Uint8Array
   protected _activeNodeHashes?: Set<string>
   protected _sharedNodeHashes?: Set<string>
@@ -179,6 +180,14 @@ export class MerklePatriciaTrie {
     return this._db
   }
 
+  private _validateRootLength(root: Uint8Array): void {
+    if (root.length !== this._hashLen) {
+      throw EthereumJSErrorWithoutCode(
+        `Invalid root length. Roots are ${this._hashLen} bytes, got ${root.length} bytes`,
+      )
+    }
+  }
+
   /**
    * Gets and/or Sets the current root of the `trie`
    */
@@ -188,11 +197,7 @@ export class MerklePatriciaTrie {
         value = this.EMPTY_TRIE_ROOT
       }
       this.DEBUG && this.debug(`Setting root to ${bytesToHex(value)}`)
-      if (value.length !== this._hashLen) {
-        throw EthereumJSErrorWithoutCode(
-          `Invalid root length. Roots are ${this._hashLen} bytes, got ${value.length} bytes`,
-        )
-      }
+      this._validateRootLength(value)
 
       if (this._opts.useNodePruning && !equalsBytes(this._root, value)) {
         if (this._dagDeltaStack.length > 0) {
@@ -508,7 +513,14 @@ export class MerklePatriciaTrie {
    * @returns Resolves when finished walking trie.
    */
   async walkAllNodes(onFound: OnFound): Promise<void> {
-    for await (const { node, currentKey } of this.walkTrieIterable(this.root())) {
+    for await (const { node, currentKey } of this.walkTrieIterable(
+      this.root(),
+      [],
+      undefined,
+      undefined,
+      undefined,
+      { allowMissingNodes: false },
+    )) {
       await onFound(node, currentKey)
     }
   }
@@ -528,6 +540,8 @@ export class MerklePatriciaTrie {
           node instanceof LeafMPTNode || (node instanceof BranchMPTNode && node.value() !== null)
         )
       },
+      undefined,
+      { allowMissingNodes: false },
     )) {
       await onFound(node, currentKey)
     }
@@ -641,9 +655,9 @@ export class MerklePatriciaTrie {
     const encoded = newNode.serialize()
     const root = this.hash(encoded)
     await this._db.put(this._getDbKey(root), encoded)
+    await this.persistRoot(root)
     this._root = root
     this._registerNodeRef(root)
-    await this.persistRoot()
   }
 
   /**
@@ -850,11 +864,11 @@ export class MerklePatriciaTrie {
     let pathNibbles = bytesToNibbles(keyBytes)
 
     if (parentNode === undefined && lastNode instanceof LeafMPTNode) {
-      this.root(this.EMPTY_TRIE_ROOT)
       // Publish the new root before deleting the sole leaf. If pruning fails,
       // the persisted root still points at a valid empty trie. Propagate the
       // prune error without rolling back the published root.
-      await this.persistRoot()
+      await this.persistRoot(this.EMPTY_TRIE_ROOT)
+      this.root(this.EMPTY_TRIE_ROOT)
       if (this._opts.useNodePruning && pruneOps.length > 0) {
         await this._executeSafePruneOps(pruneOps)
       }
@@ -969,6 +983,7 @@ export class MerklePatriciaTrie {
     }
     if (childHash !== undefined) {
       this.DEBUG && this.debug(`Setting root to ${bytesToHex(childHash)}`)
+      await this.persistRoot(childHash)
       this._root = childHash
       if (this._opts.useNodePruning && equalsBytes(childHash, this.EMPTY_TRIE_ROOT)) {
         this._activeNodeHashes?.clear()
@@ -980,9 +995,8 @@ export class MerklePatriciaTrie {
       const rawHash = this._opts.keyPrefix ? op.key.slice(this._opts.keyPrefix.length) : op.key
       this._registerNodeRef(rawHash)
     }
-    // Publish before destructive pruning. If pruning rejects, the write is
-    // already published; propagate the error with the new root intact.
-    await this.persistRoot()
+    // Root persistence happened before mutating the live root and DAG sets.
+    // Only now is it safe to run destructive pruning.
     if (this._opts.useNodePruning && delOps.length > 0) {
       await this._executeSafePruneOps(delOps)
     }
@@ -1177,18 +1191,19 @@ export class MerklePatriciaTrie {
   }
 
   /**
-   * Persists the root hash in the underlying database
+   * Persists the current root or stages a candidate root without changing the live trie.
    */
-  async persistRoot() {
+  async persistRoot(root = this.root()) {
     if (this._opts.useRootPersistence) {
+      this._validateRootLength(root)
       this.DEBUG &&
         this.debug(
-          `Persisting root: \n|| RootHash: ${bytesToHex(this.root())}\n|| RootKey: ${bytesToHex(
+          `Persisting root: \n|| RootHash: ${bytesToHex(root)}\n|| RootKey: ${bytesToHex(
             this.appliedKey(ROOT_DB_KEY),
           )}`,
           ['persist_root'],
         )
-      await this._db.put(this._getDbKey(this.appliedKey(ROOT_DB_KEY)), this.root())
+      await this._db.put(this._getDbKey(this.appliedKey(ROOT_DB_KEY)), root)
     }
   }
 
@@ -1368,6 +1383,11 @@ export class MerklePatriciaTrie {
    * After this is called, all changes can be reverted until `commit` is called.
    */
   checkpoint() {
+    if (this._pendingCheckpointOps > 0) {
+      throw EthereumJSErrorWithoutCode(
+        'Cannot modify checkpoints while commit or revert is in progress',
+      )
+    }
     this.DEBUG && this.debug(`${bytesToHex(this.root())}`, ['checkpoint'])
     if (this._opts.useNodePruning && this._activeNodeHashes !== undefined) {
       this._dagDeltaStack.push({
@@ -1391,69 +1411,79 @@ export class MerklePatriciaTrie {
       throw EthereumJSErrorWithoutCode('trying to commit when not checkpointed')
     }
     this.DEBUG && this.debug(`${bytesToHex(this.root())}`, ['commit'])
-    await this._lock.acquire()
+    this._pendingCheckpointOps++
     try {
-      // Stage the root with the nodes so either failure keeps both stacks intact.
-      await this.persistRoot()
-      await this._db.commit()
+      await this._lock.acquire()
+      try {
+        // Another queued commit/revert may have consumed the last checkpoint
+        // after the fast check above but before this call acquired the lock.
+        if (!this.hasCheckpoints()) {
+          throw EthereumJSErrorWithoutCode('trying to commit when not checkpointed')
+        }
+        // Stage the root with the nodes so either failure keeps both stacks intact.
+        await this.persistRoot()
+        await this._db.commit()
 
-      if (this._opts.useNodePruning && this._dagDeltaStack.length > 0) {
-        const childDelta = this._dagDeltaStack.pop()!
-        if (this._dagDeltaStack.length > 0) {
-          const parentDelta = this._dagDeltaStack[this._dagDeltaStack.length - 1]
-          if (childDelta.savedActive !== undefined) {
-            if (parentDelta.savedActive === undefined) {
-              const sActive = new Set(childDelta.savedActive)
-              const sShared = new Set(childDelta.savedShared ?? [])
-              for (const hex of parentDelta.addedActive) sActive.delete(hex)
-              for (const hex of parentDelta.removedActive) sActive.add(hex)
-              for (const hex of parentDelta.addedShared) sShared.delete(hex)
-              for (const hex of parentDelta.removedShared) sShared.add(hex)
-              parentDelta.savedActive = sActive
-              parentDelta.savedShared = sShared
-            }
-            parentDelta.addedActive.clear()
-            parentDelta.removedActive.clear()
-            parentDelta.addedShared.clear()
-            parentDelta.removedShared.clear()
-            for (const hex of childDelta.addedActive) parentDelta.addedActive.add(hex)
-            for (const hex of childDelta.removedActive) parentDelta.removedActive.add(hex)
-            for (const hex of childDelta.addedShared) parentDelta.addedShared.add(hex)
-            for (const hex of childDelta.removedShared) parentDelta.removedShared.add(hex)
-          } else {
-            for (const hex of childDelta.addedActive) {
-              if (parentDelta.removedActive.has(hex)) {
-                parentDelta.removedActive.delete(hex)
-              } else {
-                parentDelta.addedActive.add(hex)
+        if (this._opts.useNodePruning && this._dagDeltaStack.length > 0) {
+          const childDelta = this._dagDeltaStack.pop()!
+          if (this._dagDeltaStack.length > 0) {
+            const parentDelta = this._dagDeltaStack[this._dagDeltaStack.length - 1]
+            if (childDelta.savedActive !== undefined) {
+              if (parentDelta.savedActive === undefined) {
+                const sActive = new Set(childDelta.savedActive)
+                const sShared = new Set(childDelta.savedShared ?? [])
+                for (const hex of parentDelta.addedActive) sActive.delete(hex)
+                for (const hex of parentDelta.removedActive) sActive.add(hex)
+                for (const hex of parentDelta.addedShared) sShared.delete(hex)
+                for (const hex of parentDelta.removedShared) sShared.add(hex)
+                parentDelta.savedActive = sActive
+                parentDelta.savedShared = sShared
               }
-            }
-            for (const hex of childDelta.removedActive) {
-              if (parentDelta.addedActive.has(hex)) {
-                parentDelta.addedActive.delete(hex)
-              } else {
-                parentDelta.removedActive.add(hex)
+              parentDelta.addedActive.clear()
+              parentDelta.removedActive.clear()
+              parentDelta.addedShared.clear()
+              parentDelta.removedShared.clear()
+              for (const hex of childDelta.addedActive) parentDelta.addedActive.add(hex)
+              for (const hex of childDelta.removedActive) parentDelta.removedActive.add(hex)
+              for (const hex of childDelta.addedShared) parentDelta.addedShared.add(hex)
+              for (const hex of childDelta.removedShared) parentDelta.removedShared.add(hex)
+            } else {
+              for (const hex of childDelta.addedActive) {
+                if (parentDelta.removedActive.has(hex)) {
+                  parentDelta.removedActive.delete(hex)
+                } else {
+                  parentDelta.addedActive.add(hex)
+                }
               }
-            }
-            for (const hex of childDelta.addedShared) {
-              if (parentDelta.removedShared.has(hex)) {
-                parentDelta.removedShared.delete(hex)
-              } else {
-                parentDelta.addedShared.add(hex)
+              for (const hex of childDelta.removedActive) {
+                if (parentDelta.addedActive.has(hex)) {
+                  parentDelta.addedActive.delete(hex)
+                } else {
+                  parentDelta.removedActive.add(hex)
+                }
               }
-            }
-            for (const hex of childDelta.removedShared) {
-              if (parentDelta.addedShared.has(hex)) {
-                parentDelta.addedShared.delete(hex)
-              } else {
-                parentDelta.removedShared.add(hex)
+              for (const hex of childDelta.addedShared) {
+                if (parentDelta.removedShared.has(hex)) {
+                  parentDelta.removedShared.delete(hex)
+                } else {
+                  parentDelta.addedShared.add(hex)
+                }
+              }
+              for (const hex of childDelta.removedShared) {
+                if (parentDelta.addedShared.has(hex)) {
+                  parentDelta.addedShared.delete(hex)
+                } else {
+                  parentDelta.removedShared.add(hex)
+                }
               }
             }
           }
         }
+      } finally {
+        this._lock.release()
       }
     } finally {
-      this._lock.release()
+      this._pendingCheckpointOps--
     }
   }
 
@@ -1468,52 +1498,67 @@ export class MerklePatriciaTrie {
     }
 
     this.DEBUG && this.debug(`${bytesToHex(this.root())}`, ['revert', 'before'])
-    await this._lock.acquire()
+    this._pendingCheckpointOps++
     try {
-      if (this._opts.useNodePruning && this._dagDeltaStack.length > 0) {
-        const delta = this._dagDeltaStack.pop()!
-        if (delta.savedActive !== undefined) {
-          this._activeNodeHashes = delta.savedActive
-          this._sharedNodeHashes = delta.savedShared ?? new Set()
-          this._dagTrackingComplete = false
-          if (this._dagDeltaStack.length > 0) {
-            for (const d of this._dagDeltaStack) {
-              d.trackingInvalidated = true
+      await this._lock.acquire()
+      try {
+        // A competing operation may have consumed the last checkpoint while
+        // this call was waiting for the trie lock.
+        if (!this.hasCheckpoints()) {
+          throw EthereumJSErrorWithoutCode('trying to revert when not checkpointed')
+        }
+        const outermost = this._db.checkpoints.length === 1
+        const targetRoot = this._db.checkpoints[this._db.checkpoints.length - 1].root
+        if (outermost && this._opts.useRootPersistence) {
+          await this._db.putToBackingStore(this._getDbKey(this.appliedKey(ROOT_DB_KEY)), targetRoot)
+        }
+        if (this._opts.useNodePruning && this._dagDeltaStack.length > 0) {
+          const delta = this._dagDeltaStack.pop()!
+          if (delta.savedActive !== undefined) {
+            this._activeNodeHashes = delta.savedActive
+            this._sharedNodeHashes = delta.savedShared ?? new Set()
+            this._dagTrackingComplete = false
+            if (this._dagDeltaStack.length > 0) {
+              for (const d of this._dagDeltaStack) {
+                d.trackingInvalidated = true
+              }
             }
-          }
-        } else if (!delta.prevDagTrackingComplete || delta.trackingInvalidated) {
-          this._activeNodeHashes?.clear()
-          this._sharedNodeHashes?.clear()
-          this._dagTrackingComplete = false
-          if (this._dagDeltaStack.length > 0) {
-            for (const d of this._dagDeltaStack) {
-              d.trackingInvalidated = true
+          } else if (!delta.prevDagTrackingComplete || delta.trackingInvalidated) {
+            this._activeNodeHashes?.clear()
+            this._sharedNodeHashes?.clear()
+            this._dagTrackingComplete = false
+            if (this._dagDeltaStack.length > 0) {
+              for (const d of this._dagDeltaStack) {
+                d.trackingInvalidated = true
+              }
             }
-          }
-        } else {
-          this._dagTrackingComplete = true
-          if (this._activeNodeHashes !== undefined) {
-            for (const hex of delta.addedActive) {
-              this._activeNodeHashes.delete(hex)
+          } else {
+            this._dagTrackingComplete = true
+            if (this._activeNodeHashes !== undefined) {
+              for (const hex of delta.addedActive) {
+                this._activeNodeHashes.delete(hex)
+              }
+              for (const hex of delta.removedActive) {
+                this._activeNodeHashes.add(hex)
+              }
             }
-            for (const hex of delta.removedActive) {
-              this._activeNodeHashes.add(hex)
-            }
-          }
-          if (this._sharedNodeHashes !== undefined) {
-            for (const hex of delta.addedShared) {
-              this._sharedNodeHashes.delete(hex)
-            }
-            for (const hex of delta.removedShared) {
-              this._sharedNodeHashes.add(hex)
+            if (this._sharedNodeHashes !== undefined) {
+              for (const hex of delta.addedShared) {
+                this._sharedNodeHashes.delete(hex)
+              }
+              for (const hex of delta.removedShared) {
+                this._sharedNodeHashes.add(hex)
+              }
             }
           }
         }
+        this._root = await this._db.revert()
+        if (!outermost) await this.persistRoot()
+      } finally {
+        this._lock.release()
       }
-      this._root = await this._db.revert()
-      await this.persistRoot()
     } finally {
-      this._lock.release()
+      this._pendingCheckpointOps--
     }
     this.DEBUG && this.debug(`${bytesToHex(this.root())}`, ['revert', 'after'])
   }
@@ -1522,6 +1567,11 @@ export class MerklePatriciaTrie {
    * Flushes all checkpoints, restoring the initial checkpoint state.
    */
   flushCheckpoints() {
+    if (this._pendingCheckpointOps > 0) {
+      throw EthereumJSErrorWithoutCode(
+        'Cannot modify checkpoints while commit or revert is in progress',
+      )
+    }
     this.DEBUG &&
       this.debug(`Deleting ${this._db.checkpoints.length} checkpoints.`, ['flush_checkpoints'])
     if (this.hasCheckpoints()) {

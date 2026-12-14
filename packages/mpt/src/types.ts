@@ -144,8 +144,7 @@ export interface CheckpointDBOpts {
 }
 
 export type Checkpoint = {
-  // We cannot use a Uint8Array => Uint8Array map directly. If you create two Uint8Arrays with the same internal value,
-  // then when setting a value on the Map, it actually creates two indices.
+  // Explicit writes keyed by hex for byte-wise equality. Only del() records undefined.
   keyValueMap: Map<string, Uint8Array | undefined>
   root: Uint8Array
 }

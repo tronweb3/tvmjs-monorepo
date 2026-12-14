@@ -1,4 +1,4 @@
-import { MapDB, hexToBytes, utf8ToBytes } from '@tvmjs/util'
+import { MapDB, bytesToUnprefixedHex, hexToBytes, utf8ToBytes } from '@tvmjs/util'
 import { assert, beforeEach, describe, it } from 'vitest'
 
 import { CheckpointDB } from '../src/index.ts'
@@ -49,5 +49,33 @@ describe('BinaryTree CheckpointDB cache coherency', () => {
 
     await db.batch([{ type: 'del', key }])
     assert.isUndefined(await db.get(key))
+  })
+
+  it('does not commit a checkpoint read miss as a deletion of a concurrent write', async () => {
+    const backing = new MapDB<string, string | Uint8Array>()
+    const checkpointDB = new CheckpointDB({ db: backing })
+    const concurrentKey = utf8ToBytes('written-after-miss')
+    const value = utf8ToBytes('shared-value')
+    checkpointDB.checkpoint(hexToBytes('0x03'))
+    assert.isUndefined(await checkpointDB.get(concurrentKey))
+    await backing.put(bytesToUnprefixedHex(concurrentKey), bytesToUnprefixedHex(value))
+
+    await checkpointDB.commit()
+    assert.deepEqual(await checkpointDB.get(concurrentKey), value)
+  })
+
+  it('skips backing batch writes when committing a read-only outer checkpoint', async () => {
+    const backing = new MapDB<string, string | Uint8Array>()
+    let batchCalls = 0
+    const origBatch = backing.batch.bind(backing)
+    backing.batch = async (ops) => {
+      batchCalls++
+      return origBatch(ops)
+    }
+    const checkpointDB = new CheckpointDB({ db: backing })
+    checkpointDB.checkpoint(hexToBytes('0x04'))
+    await checkpointDB.get(key)
+    await checkpointDB.commit()
+    assert.strictEqual(batchCalls, 0)
   })
 })

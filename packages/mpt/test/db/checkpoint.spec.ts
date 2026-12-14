@@ -203,7 +203,7 @@ describe('DB checkpoint cache coherency', () => {
   })
 })
 
-describe.each([0, 100])('DB checkpoint commit failures (cacheSize: %s)', (cacheSize) => {
+describe.each([0, 100])('DB checkpoint commits (cacheSize: %s)', (cacheSize) => {
   describe.each([ValueEncoding.String, ValueEncoding.Bytes])('encoding: %s', (valueEncoding) => {
     const key = utf8ToBytes('existing')
     const removed = utf8ToBytes('removed')
@@ -211,6 +211,43 @@ describe.each([0, 100])('DB checkpoint commit failures (cacheSize: %s)', (cacheS
     const original = utf8ToBytes('original')
     const updated = utf8ToBytes('updated')
     const root = new Uint8Array(32).fill(1)
+
+    it('commits only explicit writes after nested reads of shared keys', async () => {
+      const db = new CheckpointDB({ db: new MapDB(), cacheSize, valueEncoding })
+      const writer = db.shallowCopy()
+      await writer.put(key, original)
+      await writer.put(removed, original)
+
+      db.checkpoint(root)
+      assert.isUndefined(await db.get(added))
+      db.checkpoint(root)
+      assert.deepEqual(await db.get(key), original)
+      await db.del(removed)
+      await db.commit()
+
+      await writer.put(added, updated)
+      await writer.put(key, updated)
+      await db.commit()
+
+      const cold = db.shallowCopy()
+      assert.deepEqual(await cold.get(added), updated)
+      assert.deepEqual(await cold.get(key), updated)
+      assert.isUndefined(await cold.get(removed))
+      assert.strictEqual(db.stats().db.writes, 1)
+    })
+
+    it('does not submit a batch for a read-only checkpoint', async () => {
+      const backing = new MapDB<string, string | Uint8Array>()
+      const db = new CheckpointDB({ db: backing, cacheSize, valueEncoding })
+      await db.shallowCopy().put(key, original)
+      const batch = vi.spyOn(backing, 'batch')
+      db.checkpoint(root)
+      assert.deepEqual(await db.get(key), original)
+      assert.isUndefined(await db.get(added))
+      await db.commit()
+      expect(batch).not.toHaveBeenCalled()
+      assert.isFalse(db.hasCheckpoints())
+    })
 
     it.each(['commit', 'revert'] as const)(
       'preserves pending puts and deletions for %s after a failed outer commit',

@@ -44,6 +44,11 @@ export class InternalBinaryNode {
       if (hash.length !== 32) {
         throw EthereumJSErrorWithoutCode('Invalid child hash length: expected 32 bytes')
       }
+      if (hash.every((byte) => byte === 0)) {
+        throw EthereumJSErrorWithoutCode(
+          'Invalid child hash: zero hash is reserved for an empty child',
+        )
+      }
       if (!(rawPath instanceof Uint8Array)) {
         throw EthereumJSErrorWithoutCode('Invalid RLP encoding for child path')
       }
