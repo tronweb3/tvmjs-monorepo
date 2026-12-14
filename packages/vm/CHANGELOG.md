@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 - Synchronize `BlockBuilder.revert()` state when a revert throws after consuming its checkpoint, unwind all leaked inner checkpoints in `runBlock()`, `runTx()` and `buildBlock()`, and clean up reporting flags when `runTx()` fails to open its checkpoint.
 - Clean up rejected typed transactions and propagate transaction commit errors without reverting an enclosing block checkpoint.
 - Use journal checkpoint depth in `runTx()` and `buildBlock()` recovery so failures roll back only checkpoint layers owned by the current operation, including when a commit already consumed a layer.
+- Record the caller's checkpoint baseline when EIP-2935 initialization opens a `BlockBuilder` checkpoint, and validate that baseline before finalization.
 
 - Pin `@tvmjs/common@1.3.0`, `@tvmjs/block@1.2.1`, `@tvmjs/mpt@1.0.3`, `@tvmjs/statemanager@1.3.0` and `@tvmjs/tvm@1.3.0`. Publish after those dependencies and before `@tvmjs/client@1.1.0`.
 - Respect hash view offsets when adding and checking Bloom entries, and bound the merge to the length of the bit vector.

@@ -64,6 +64,13 @@ const MCOPY = '5E'
 const STOP = '00'
 
 describe('TRON MCOPY', () => {
+  it('ignores full-width offsets for a zero-length copy', async () => {
+    const tvm = await createTVM()
+    const result = await tvm.runCode({ code: hexToBytes(`0x60007f${'ff'.repeat(32)}805e00`) })
+    assert.isUndefined(result.exceptionError)
+    assert.strictEqual(result.runState!.memoryWordCount, 0n)
+  })
+
   for (const situation of situations) {
     it(`copies ${situation.length} bytes from ${situation.src} to ${situation.dst}`, async () => {
       // create bytecode

@@ -82,6 +82,49 @@ describe('Account', () => {
     }
   })
 
+  it('validates permission weights and thresholds at construction and assignment', () => {
+    const invalid = createDefaultTronPermissions(new Uint8Array(20))
+    invalid[1].threshold = -1n
+    assert.throws(
+      () => new Account(0n, 0n, undefined, undefined, undefined, undefined, {}, invalid),
+    )
+
+    const account = createAccount({
+      activePermissions: createDefaultTronPermissions(new Uint8Array(20)),
+    })
+    const badThreshold = createDefaultTronPermissions(new Uint8Array(20))
+    badThreshold[1].threshold = 1.5
+    assert.throws(() => {
+      account.activePermissions = badThreshold
+    }, /Permission/)
+
+    const badWeight = createDefaultTronPermissions(new Uint8Array(20))
+    badWeight[1].keys[0].weight = 1n << 63n
+    assert.throws(() => account.updatePermissions({ activePermissions: badWeight }), /Permission/)
+
+    // null means partial/not loaded, not an empty permission list.
+    account.activePermissions = null
+    assert.throws(() => account.activePermissions, /not loaded/)
+
+    for (const field of ['type', 'id', 'parentId'] as const) {
+      for (const bad of [NaN, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+        const invalidMeta = createDefaultTronPermissions(new Uint8Array(20))
+        ;(invalidMeta[1] as unknown as Record<string, unknown>)[field] = bad
+        assert.throws(() => createAccount({ activePermissions: invalidMeta }), /Permission/)
+      }
+    }
+  })
+
+  it('round-trips 0x-prefixed permission names as UTF-8 bytes without hex misinterpretation', () => {
+    for (const name of [`${'0x'}owner`, '0x1234', '0x', '0Xdeadbeef', 'active']) {
+      const permissions = createDefaultTronPermissions(new Uint8Array(20).fill(4))
+      permissions[1].permissionName = name
+      const account = createAccount({ activePermissions: permissions })
+      const restored = createAccountFromRLP(account.serialize())
+      assert.strictEqual(restored.getPermissionById(2)?.permissionName, name)
+    }
+  })
+
   it('owns default permission bytes independently for every account and permission', () => {
     const address = new Uint8Array(20).fill(1)
     const permissions = createDefaultTronPermissions(address)

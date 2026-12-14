@@ -11,6 +11,18 @@ const ceil = (value: number, ceiling: number): number => {
 
 const CONTAINER_SIZE = 8192
 
+function validateMemoryRange(offset: number, size: number): void {
+  if (
+    !Number.isSafeInteger(offset) ||
+    offset < 0 ||
+    !Number.isSafeInteger(size) ||
+    size < 0 ||
+    !Number.isSafeInteger(offset + size)
+  ) {
+    throw EthereumJSErrorWithoutCode('Invalid memory offset or size')
+  }
+}
+
 /**
  * Memory implements a simple memory model
  * for the ethereum virtual machine.
@@ -28,9 +40,7 @@ export class Memory {
    * memory to word-size.
    */
   extend(offset: number, size: number) {
-    if (offset < 0 || size < 0) {
-      throw EthereumJSErrorWithoutCode('Invalid memory offset or size')
-    }
+    validateMemoryRange(offset, size)
     if (size === 0) {
       return
     }
@@ -51,16 +61,13 @@ export class Memory {
    * @param value - Value
    */
   write(offset: number, size: number, value: Uint8Array) {
-    if (offset < 0 || size < 0) {
-      throw EthereumJSErrorWithoutCode('Invalid memory offset or size')
-    }
+    validateMemoryRange(offset, size)
     if (size === 0) {
       return
     }
 
-    this.extend(offset, size)
-
     if (value.length !== size) throw EthereumJSErrorWithoutCode('Invalid value size')
+    this.extend(offset, size)
     if (offset + size > this._store.length)
       throw EthereumJSErrorWithoutCode('Value exceeds memory capacity')
 
@@ -80,9 +87,6 @@ export class Memory {
    * @param avoidCopy - Avoid memory copy if possible for performance reasons (optional)
    */
   read(offset: number, size: number, avoidCopy?: boolean): Uint8Array<ArrayBuffer> {
-    if (offset < 0 || size < 0) {
-      throw EthereumJSErrorWithoutCode('Invalid memory offset or size')
-    }
     this.extend(offset, size)
 
     const loaded = this._store.subarray(offset, offset + size) as Uint8Array<ArrayBuffer>
@@ -103,9 +107,7 @@ export class Memory {
    * @param size - How many bytes to read
    */
   peek(offset: number, size: number): Uint8Array {
-    if (offset < 0 || size < 0) {
-      throw EthereumJSErrorWithoutCode('Invalid memory offset or size')
-    }
+    validateMemoryRange(offset, size)
     if (size === 0) {
       return new Uint8Array(0)
     }
@@ -124,9 +126,7 @@ export class Memory {
    * unless a later write mutates memory or the caller materializes the snapshot.
    */
   snapshot(size: number): () => Uint8Array {
-    if (size < 0) {
-      throw EthereumJSErrorWithoutCode('Invalid memory offset or size')
-    }
+    validateMemoryRange(0, size)
     if (size === 0) {
       return () => new Uint8Array(0)
     }

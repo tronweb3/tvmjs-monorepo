@@ -256,6 +256,7 @@ export function subMemUsage(runState: RunState, offset: bigint, length: bigint, 
  * Writes data returned by tvm.call* methods to memory
  */
 export function writeCallOutput(runState: RunState, outOffset: bigint, outLength: bigint) {
+  if (outLength === BIGINT_0) return
   const returnData = runState.interpreter.getReturnData()
   if (returnData.length > 0) {
     const memOffset = Number(outOffset)
@@ -264,7 +265,6 @@ export function writeCallOutput(runState: RunState, outOffset: bigint, outLength
       dataLength = returnData.length
     }
     const data = getDataSlice(returnData, BIGINT_0, BigInt(dataLength))
-    runState.memory.extend(memOffset, dataLength)
     runState.memory.write(memOffset, dataLength, data)
   }
 }

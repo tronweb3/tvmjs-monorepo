@@ -951,6 +951,7 @@ export const handlers: Map<number, OpHandler> = new Map([
     0x5e,
     function (runState) {
       const [dst, src, length] = runState.stack.popN(3)
+      if (length === BIGINT_0) return
       const data = runState.memory.read(Number(src), Number(length), true)
       runState.memory.write(Number(dst), Number(length), data)
     },

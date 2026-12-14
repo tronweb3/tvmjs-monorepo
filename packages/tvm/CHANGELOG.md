@@ -10,7 +10,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 
 ## 1.3.0
 
-- Expose an isolated zero-padded copy-on-write snapshot lazily via `step.memory` (preserving even deferred reads after execution), allow tracers to opt out via `TVM.captureStepMemory = false`, and reject negative offsets or sizes in `Memory`.
+- Clear transient storage after top-level call and deployment checkpoint cleanup, including `OUT_OF_TIME` and early returns.
+- Require non-negative safe integers for `Memory` offsets, lengths and range ends. Preserve zero-length `MCOPY` and call output semantics for unused full-width offsets.
+- Expose an isolated zero-padded copy-on-write snapshot lazily via `step.memory` (preserving even deferred reads after execution) and allow tracers to opt out via `TVM.captureStepMemory = false`.
 - Scan `MODEXP` exponent bytes directly without copying shrinking `BigInt` values, preventing quadratic CPU and allocation blowups on long exponents under non-Osaka profiles.
 - Isolate BN254 precompile output buffers and propagate unexpected host errors instead of converting them to VM errors.
 - Expose journal checkpoint depth and keep journal and call-frame bookkeeping aligned when a StateManager consumes a checkpoint during commit or revert.

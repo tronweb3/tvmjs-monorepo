@@ -60,6 +60,25 @@ function permissionInteger(value: number | bigint): bigint {
   return exact
 }
 
+function permissionIndexInteger(value: number): number {
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw EthereumJSErrorWithoutCode(
+      'Permission metadata integers must be non-negative safe integers',
+    )
+  }
+  return value
+}
+
+function validatePermissions(permissions: Permission[]): void {
+  for (const permission of permissions) {
+    permissionIndexInteger(permission.type)
+    permissionIndexInteger(permission.id)
+    permissionIndexInteger(permission.parentId)
+    permissionInteger(permission.threshold)
+    for (const key of permission.keys) permissionInteger(key.weight)
+  }
+}
+
 // Keep the historical number representation when exact; larger int64s require bigint.
 function permissionIntegerFromRlp(bytes: Uint8Array): number | bigint {
   const value = permissionInteger(bytesToBigInt(bytes))
@@ -90,11 +109,11 @@ export function createDefaultTronPermissions(address: Uint8Array): Permission[] 
 
 function permissionToRlp(permission: Permission) {
   return [
-    permission.type,
-    permission.id,
-    permission.permissionName,
+    permissionIndexInteger(permission.type),
+    permissionIndexInteger(permission.id),
+    utf8ToBytes(permission.permissionName),
     permissionInteger(permission.threshold),
-    permission.parentId,
+    permissionIndexInteger(permission.parentId),
     permission.operations,
     keysToRlp(permission.keys),
   ]
@@ -360,10 +379,12 @@ export class Account {
     }
   }
   set activePermissions(_activePermissions: Permission[] | null) {
+    if (_activePermissions !== null) validatePermissions(_activePermissions)
     this._activePermissions = _activePermissions
   }
 
   updatePermissions({ activePermissions }: { activePermissions: Permission[] }): void {
+    validatePermissions(activePermissions)
     this._activePermissions = activePermissions
   }
 
@@ -431,6 +452,7 @@ export class Account {
     if (this._asset !== null) {
       validateAssetBalances(this._asset)
     }
+    if (this._activePermissions !== null) validatePermissions(this._activePermissions)
   }
 
   /**

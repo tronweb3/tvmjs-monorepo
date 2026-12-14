@@ -72,6 +72,30 @@ describe('Memory', () => {
     assert.throws(() => memory.snapshot(-1), /Invalid memory offset or size/)
   })
 
+  it('rejects non-finite, fractional, and unsafe memory ranges before mutation', () => {
+    const memory = new Memory()
+    memory.write(0, 1, Uint8Array.of(0xaa))
+
+    for (const invalid of [
+      Number.NaN,
+      Number.POSITIVE_INFINITY,
+      0.5,
+      Number.MAX_SAFE_INTEGER + 1,
+    ]) {
+      assert.throws(() => memory.extend(invalid, 1), /Invalid memory offset or size/)
+      assert.throws(() => memory.extend(0, invalid), /Invalid memory offset or size/)
+      assert.throws(
+        () => memory.write(invalid, 1, Uint8Array.of(0xbb)),
+        /Invalid memory offset or size/,
+      )
+      assert.throws(() => memory.read(0, invalid), /Invalid memory offset or size/)
+      assert.throws(() => memory.peek(invalid, 1), /Invalid memory offset or size/)
+      assert.throws(() => memory.snapshot(invalid), /Invalid memory offset or size/)
+    }
+    assert.throws(() => memory.read(Number.MAX_SAFE_INTEGER, 1), /Invalid memory offset or size/)
+    assert.strictEqual(memory._store[0], 0xaa)
+  })
+
   it('snapshot isolates deferred reads across subsequent writes and extends', () => {
     const memory = new Memory()
     memory.write(0, 1, Uint8Array.of(0x11))

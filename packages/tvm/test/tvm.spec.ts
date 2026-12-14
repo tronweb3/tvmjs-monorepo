@@ -6,11 +6,13 @@ import {
   Address,
   bytesToBigInt,
   bytesToHex,
+  createZeroAddress,
   generateTronContractAddress,
   generateTronCreateAddress,
   hexToBytes,
 } from '@tvmjs/util'
 
+import { TronOutOfTimeError } from '../src/errors.ts'
 import { Message, TVMError, createTVM, paramsTVM } from '../src/index.ts'
 
 // TODO: This whole file was missing for quite some time and now (July 2024)
@@ -442,6 +444,46 @@ describe('initialization', () => {
     assert.strictEqual((await tvm.stateManager.getAccount(recipient))?.balance, 0n)
     assert.strictEqual((tvm.journal as any).journalHeight, journalHeight)
     assert.strictEqual((tvm.transientStorage as any)._indices.length, transientStorageDepth)
+  })
+
+  it('ignores a full-width output offset when CALL requests zero bytes', async () => {
+    const tvm = await createTVM()
+    const to = new Address(new Uint8Array(20).fill(3))
+    await tvm.stateManager.putCode(to, hexToBytes('0x60016000f3')) // Return one byte.
+    const result = await tvm.runCode({
+      code: hexToBytes(`0x60007f${'ff'.repeat(32)}60006000600073${'03'.repeat(20)}61fffff100`),
+      gasLimit: 100_000n,
+    })
+    assert.isUndefined(result.exceptionError)
+    assert.strictEqual(result.runState!.stack.peek()[0], 1n)
+    assert.strictEqual(result.runState!.memoryWordCount, 0n)
+  })
+
+  it('clears top-level transient storage after an OUT_OF_TIME failure', async () => {
+    const tvm = await createTVM()
+    const to = createZeroAddress()
+    const execute = vi.spyOn(tvm as any, '_executeCall').mockImplementationOnce(async () => {
+      tvm.transientStorage.put(to, new Uint8Array(32), Uint8Array.of(42))
+      throw new TronOutOfTimeError('test timeout')
+    })
+    try {
+      const result = await tvm.runCall({ to, gasLimit: 100_000n, depth: 1 })
+      assert.strictEqual(
+        result.execResult.exceptionError?.error,
+        TVMError.errorMessages.OUT_OF_TIME,
+      )
+      // Revert alone would leave an explicit zero slot behind.
+      assert.deepEqual(tvm.transientStorage.toJSON(), {})
+    } finally {
+      execute.mockRestore()
+    }
+  })
+
+  it('clears transient storage after a direct runCode invocation', async () => {
+    const tvm = await createTVM()
+    const result = await tvm.runCode({ code: hexToBytes('0x600060015d00') })
+    assert.isUndefined(result.exceptionError)
+    assert.deepEqual(tvm.transientStorage.toJSON(), {})
   })
 
   it('restores journal bookkeeping when the StateManager checkpoint rejects', async () => {

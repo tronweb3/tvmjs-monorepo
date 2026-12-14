@@ -46,6 +46,123 @@ async function fixture() {
 }
 
 describe('checkpoint consumption on persistence failure', () => {
+  it('tracks a BlockBuilder checkpoint opened during EIP-2935 initialization', async () => {
+    const { vm, state, common, root } = await fixture()
+    const isActivatedSpy = vi
+      .spyOn(common, 'isActivatedEIP')
+      .mockImplementation((eip) => eip === 2935)
+    const paramSpy = vi.spyOn(common, 'param').mockImplementation((paramName) => {
+      if (paramName === 'historyStorageAddress') return 0x2935n
+      if (paramName === 'historyServeWindow') return 8192n
+
+      return 0n
+    })
+
+    try {
+      const builder = await buildBlock(vm, {
+        parentBlock: createBlock({ header: { gasLimit: 50000n } }, { common }),
+        blockOpts: { putBlockIntoBlockchain: false },
+      })
+      assert.strictEqual(vm.tvm.journal.checkpointDepth, 1)
+
+      await builder.revert()
+
+      assert.strictEqual(vm.tvm.journal.checkpointDepth, 0)
+      assert.strictEqual(state.checkpointDepth, 0)
+      assert.deepEqual(await state.getStateRoot(), root)
+    } finally {
+      isActivatedSpy.mockRestore()
+      paramSpy.mockRestore()
+    }
+  })
+
+  it('reverts its EIP-2935 initialization checkpoint when accumulateParentBlockHash fails', async () => {
+    const { vm, state, common } = await fixture()
+    const historyAddress = new Address(
+      Uint8Array.from([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x29, 0x35]),
+    )
+    await state.putCode(historyAddress, Uint8Array.of(0x00))
+    const root = await state.getStateRoot()
+    const isActivatedSpy = vi
+      .spyOn(common, 'isActivatedEIP')
+      .mockImplementation((eip) => eip === 2935)
+    const paramSpy = vi.spyOn(common, 'param').mockImplementation((paramName) => {
+      if (paramName === 'historyStorageAddress') return 0x2935n
+      if (paramName === 'historyServeWindow') return 8192n
+      return 0n
+    })
+    const putStorageSpy = vi
+      .spyOn(state, 'putStorage')
+      .mockRejectedValueOnce(new Error('history storage write failed'))
+    try {
+      await expect(
+        buildBlock(vm, {
+          parentBlock: createBlock({ header: { gasLimit: 50000n } }, { common }),
+          blockOpts: { putBlockIntoBlockchain: false },
+        }),
+      ).rejects.toThrow('history storage write failed')
+      assert.strictEqual(vm.tvm.journal.checkpointDepth, 0)
+      assert.strictEqual(state.checkpointDepth, 0)
+      assert.deepEqual(await state.getStateRoot(), root)
+    } finally {
+      putStorageSpy.mockRestore()
+      isActivatedSpy.mockRestore()
+      paramSpy.mockRestore()
+    }
+  })
+
+  it('rejects addTransaction and revert when a foreign checkpoint sits above the builder baseline', async () => {
+    const { vm, state, common, root, tx } = await fixture()
+    const builderA = await buildBlock(vm, {
+      parentBlock: createBlock({ header: { gasLimit: 100000n } }, { common }),
+      blockOpts: { putBlockIntoBlockchain: false },
+    })
+    await builderA.addTransaction(tx(0))
+    await vm.tvm.journal.checkpoint()
+    await expect(builderA.addTransaction(tx(1))).rejects.toThrow(
+      'checkpoint depth does not match its baseline',
+    )
+    assert.strictEqual(builderA.getStatus().status, 'failed')
+    // Foreign checkpoint and builder checkpoint remain untouched.
+    assert.strictEqual(vm.tvm.journal.checkpointDepth, 2)
+    await vm.tvm.journal.revert()
+    await vm.tvm.journal.revert()
+    assert.deepEqual(await state.getStateRoot(), root)
+
+    const builderB = await buildBlock(vm, {
+      parentBlock: createBlock({ header: { gasLimit: 100000n } }, { common }),
+      blockOpts: { putBlockIntoBlockchain: false },
+    })
+    await builderB.addTransaction(tx(0))
+    await vm.tvm.journal.checkpoint()
+    await expect(builderB.revert()).rejects.toThrow('checkpoint depth does not match its baseline')
+    assert.strictEqual(vm.tvm.journal.checkpointDepth, 2)
+    await vm.tvm.journal.revert()
+    await vm.tvm.journal.revert()
+    assert.deepEqual(await state.getStateRoot(), root)
+  })
+
+  it('rejects overlapping addTransaction calls without leaking checkpoints', async () => {
+    const { vm, state, common, tx } = await fixture()
+    const builder = await buildBlock(vm, {
+      parentBlock: createBlock({ header: { gasLimit: 100000n } }, { common }),
+      blockOpts: { putBlockIntoBlockchain: false },
+    })
+    const [first, second] = await Promise.allSettled([
+      builder.addTransaction(tx(0)),
+      builder.addTransaction(tx(1)),
+    ])
+    assert.strictEqual(first.status, 'fulfilled')
+    assert.strictEqual(second.status, 'rejected')
+    assert.include((second as PromiseRejectedResult).reason.message, 'already in progress')
+    assert.strictEqual(vm.tvm.journal.checkpointDepth, 1)
+    assert.strictEqual(state.checkpointDepth, 1)
+    const built = await builder.build()
+    assert.strictEqual(built.block.transactions.length, 1)
+    assert.strictEqual(vm.tvm.journal.checkpointDepth, 0)
+    assert.strictEqual(state.checkpointDepth, 0)
+  })
+
   it('reverts the block checkpoint after a real DB failure and accepts a retry', async () => {
     const { vm, state, trie, db, common, root, tx } = await fixture()
     const block = createBlock({ header: { gasLimit: 1000000n }, transactions: [tx()] }, { common })
@@ -158,7 +275,8 @@ describe('checkpoint consumption on persistence failure', () => {
   it('aligns Journal after the real StateManager consumes a checkpoint then fails to flush', async () => {
     const { vm, state, trie, tx } = await fixture()
     vm.events.once('afterTx', () => {
-      vi.spyOn(state, 'flush').mockRejectedValueOnce(new Error('injected flush failure'))
+      // Fail the registry write after CheckpointDB has committed the trie batch.
+      vi.spyOn(trie.database(), 'put').mockRejectedValueOnce(new Error('injected flush failure'))
     })
     await expect(runTx(vm, { tx: tx() })).rejects.toThrow('injected flush failure')
     assert.strictEqual(
@@ -230,6 +348,30 @@ describe('checkpoint consumption on persistence failure', () => {
     // Enclosing caller checkpoint remains intact.
     assert.strictEqual(vm.tvm.journal.checkpointDepth, 1)
     await vm.tvm.journal.revert()
+    assert.deepEqual(await state.getStateRoot(), root)
+  })
+
+  it('unwinds a failed transaction checkpoint when its first rollback attempt fails', async () => {
+    const { vm, state, common, root, tx } = await fixture()
+    const builder = await buildBlock(vm, {
+      parentBlock: createBlock({ header: { gasLimit: 50000n } }, { common }),
+      blockOpts: { putBlockIntoBlockchain: false },
+    })
+    vi.spyOn(vm.tvm, 'runCall').mockImplementationOnce(async (_opts) => {
+      await vm.tvm.journal.checkpoint()
+      await vm.tvm.journal.putAccount(recipient, new Account(0n, 999n))
+      throw new Error('failed transaction after opening an inner checkpoint')
+    })
+    vi.spyOn(vm.tvm.journal, 'revert').mockImplementationOnce(async () => {
+      throw new Error('transient rollback failure')
+    })
+
+    await expect(builder.addTransaction(tx())).rejects.toThrow('transient rollback failure')
+    assert.strictEqual(vm.tvm.journal.checkpointDepth, 1)
+    assert.strictEqual(state.checkpointDepth, 1)
+    assert.isUndefined(await state.getAccount(recipient))
+    await builder.revert()
+    assert.strictEqual(vm.tvm.journal.checkpointDepth, 0)
     assert.deepEqual(await state.getStateRoot(), root)
   })
 

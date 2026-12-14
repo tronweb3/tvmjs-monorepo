@@ -571,10 +571,6 @@ export class TVM implements TVMInterface {
       )
     }
 
-    if (message.depth === 0) {
-      this.postMessageCleanup()
-    }
-
     result.executionGasUsed += message.gasLimit - gasLimit
 
     return {
@@ -913,10 +909,6 @@ export class TVM implements TVMInterface {
       }
     }
 
-    if (message.depth === 0) {
-      this.postMessageCleanup()
-    }
-
     return {
       createdAddress: message.to,
       execResult: result,
@@ -1052,8 +1044,13 @@ export class TVM implements TVMInterface {
       throw error
     } finally {
       this._contractHashFields = false
-      this.journal.clearStorageWrites()
-      this._activeExecutions--
+      try {
+        this.journal.clearStorageWrites()
+        // Clear only after checkpoint cleanup, including OUT_OF_TIME and early returns.
+        this.postMessageCleanup()
+      } finally {
+        this._activeExecutions--
+      }
     }
   }
 
@@ -1472,8 +1469,12 @@ export class TVM implements TVMInterface {
 
       return await this.runInterpreter(message, { pc: opts.pc })
     } finally {
-      this.journal.clearStorageWrites()
-      this._activeExecutions--
+      try {
+        this.journal.clearStorageWrites()
+        this.postMessageCleanup()
+      } finally {
+        this._activeExecutions--
+      }
     }
   }
 
