@@ -1,11 +1,11 @@
 import { keccak_256 } from '@noble/hashes/sha3.js'
-import { Account, EthereumJSErrorWithoutCode, bytesToHex, tokenIdFromKey } from '@tvmjs/util'
+import { EthereumJSErrorWithoutCode, bytesToHex, equalsBytes, tokenIdFromKey } from '@tvmjs/util'
 
 import { OriginalStorageCache } from './cache/originalStorageCache.ts'
 import { modifyAccountFields } from './util.ts'
 
 import type { AccountFields, Common, StateManagerInterface } from '@tvmjs/common'
-import type { Address, PrefixedHexString } from '@tvmjs/util'
+import type { Account, Address, PrefixedHexString } from '@tvmjs/util'
 import type { SimpleStateManagerOpts } from './index.ts'
 
 function copyAccount(account: Account | undefined): Account | undefined {
@@ -89,7 +89,19 @@ export class SimpleStateManager implements StateManagerInterface {
       return
     }
     const tokenIds = Object.keys(account.asset).map(tokenIdFromKey)
-    this.topAccountStack().set(address.toString(), account)
+    const key = address.toString()
+    const cachedCode = this.topCodeStack().get(key)
+    if (
+      cachedCode !== undefined &&
+      (account._codeHash === null ||
+        !equalsBytes(
+          (this.common?.customCrypto.keccak256 ?? keccak_256)(cachedCode),
+          account.codeHash,
+        ))
+    ) {
+      this.topCodeStack().delete(key)
+    }
+    this.topAccountStack().set(key, account)
     // Account assets seed the local registry. A known token remains registered
     // when its balance is spent or its holder is deleted, unless the write reverts.
     const registry = this.tokenIdStack[this.tokenIdStack.length - 1]
@@ -111,13 +123,10 @@ export class SimpleStateManager implements StateManagerInterface {
   }
 
   async putCode(address: Address, value: Uint8Array): Promise<void> {
-    this.topCodeStack().set(address.toString(), value)
-    if ((await this.getAccount(address)) === undefined) {
-      await this.putAccount(address, new Account())
-    }
     await this.modifyAccountFields(address, {
       codeHash: (this.common?.customCrypto.keccak256 ?? keccak_256)(value),
     })
+    this.topCodeStack().set(address.toString(), value)
   }
 
   async getCodeSize(address: Address): Promise<number> {

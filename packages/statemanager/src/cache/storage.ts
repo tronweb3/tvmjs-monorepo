@@ -75,6 +75,25 @@ export class StorageCache extends Cache {
     }
   }
 
+  /** Drop one unmodified slot read while preserving dirty writes to that slot. */
+  invalidateClean(address: Address, key: Uint8Array): void {
+    const addressHex = bytesToUnprefixedHex(address.bytes)
+    const keyHex = bytesToUnprefixedHex(key)
+    if (this._dirtyKeys.has(`${addressHex}:${keyHex}`)) return
+    const storage = this._getStorageMap(addressHex)
+    storage?.delete(keyHex)
+  }
+
+  /** Clear all clean observations for an address after its trie gains proof nodes. */
+  invalidateCleanAddress(address: Address): void {
+    const addressHex = bytesToUnprefixedHex(address.bytes)
+    const storage = this._getStorageMap(addressHex)
+    if (storage === undefined) return
+    for (const keyHex of storage.keys()) {
+      if (!this._dirtyKeys.has(`${addressHex}:${keyHex}`)) storage.delete(keyHex)
+    }
+  }
+
   _saveCachePreState(addressHex: string, keyHex: string) {
     if (this._checkpoints === 0) return
     const addressStoragePreState = this._diffCache[this._checkpoints].get(addressHex)

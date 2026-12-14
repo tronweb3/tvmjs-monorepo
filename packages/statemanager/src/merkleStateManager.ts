@@ -7,6 +7,7 @@ import {
   BIGINT_0,
   EthereumJSErrorWithoutCode,
   KECCAK256_NULL,
+  Lock,
   bigIntToUnpaddedBytes,
   bytesToBigInt,
   bytesToHex,
@@ -53,6 +54,8 @@ export const TOKEN_REGISTRY_PREFIX = utf8ToBytes('t')
 const TOKEN_SNAPSHOT_PREFIX = utf8ToBytes('token-snapshot:')
 const TOKEN_NAMESPACE_PREFIX = utf8ToBytes('token-namespace:')
 
+type TokenDelta = { cached: bigint | undefined; pending: bigint | undefined }
+
 /**
  * Default StateManager implementation for the VM.
  *
@@ -69,6 +72,8 @@ const TOKEN_NAMESPACE_PREFIX = utf8ToBytes('token-namespace:')
  * for many basic use cases.
  */
 export class MerkleStateManager implements StateManagerInterface {
+  private static _nextLockOrderId = 0
+
   protected _debug: Debugger
   protected _caches?: Caches
 
@@ -83,7 +88,9 @@ export class MerkleStateManager implements StateManagerInterface {
   // _tokenIds only update once. Keys are exact TRC-10 token IDs.
   protected _tokenIds: Map<bigint, bigint>
   protected _tokenIdsCache: Map<bigint, bigint>
-  protected _tokenIdsCacheDeltaStack: Map<bigint, bigint | undefined>[]
+  // Only registrations from unflushed account writes can be discarded by clearCaches().
+  private readonly _pendingTokenIds = new Map<bigint, bigint>()
+  protected _tokenIdsCacheDeltaStack: Map<bigint, TokenDelta>[]
   protected _preCheckpointTokenIdsCache?: Map<bigint, bigint>
   protected _tokenIdsByRoot: Map<string, Map<bigint, bigint>>
   protected _tokenIdsIsComplete: boolean
@@ -101,6 +108,21 @@ export class MerkleStateManager implements StateManagerInterface {
   public readonly common: Common
 
   protected _checkpointCount: number
+
+  // Reads can populate caches and register tokens. Keep them and writes on the
+  // same queue as root changes. Internal calls already holding the lock use the
+  // private helpers directly because Lock is not reentrant.
+  private readonly _stateLock = new Lock()
+  private readonly _stateLockOrderId = MerkleStateManager._nextLockOrderId++
+
+  private async _withStateLock<T>(work: () => Promise<T>): Promise<T> {
+    await this._stateLock.acquire()
+    try {
+      return await work()
+    } finally {
+      this._stateLock.release()
+    }
+  }
 
   get checkpointDepth(): number {
     return this._checkpointCount
@@ -136,7 +158,7 @@ export class MerkleStateManager implements StateManagerInterface {
 
     this.keccakFunction = opts.common?.customCrypto.keccak256 ?? keccak_256
 
-    this.originalStorageCache = new OriginalStorageCache(this.getStorage.bind(this))
+    this.originalStorageCache = new OriginalStorageCache(this._getOriginalStorage.bind(this))
 
     this._prefixCodeHashes = opts.prefixCodeHashes ?? true
     this._prefixStorageTrieKeys = opts.prefixStorageTrieKeys ?? false
@@ -164,36 +186,62 @@ export class MerkleStateManager implements StateManagerInterface {
    * Gets the account associated with `address` or `undefined` if account does not exist
    * @param address - Address of the `account` to get
    */
-  async getAccount(address: Address): Promise<Account | undefined> {
+  getAccount(address: Address): Promise<Account | undefined> {
+    return this._withStateLock(() => this._getAccount(address))
+  }
+
+  private async _readAccount(
+    address: Address,
+  ): Promise<{ account: Account | undefined; missingNode: boolean }> {
     const elem = this._caches?.account?.get(address)
     if (elem !== undefined) {
-      const account =
-        elem.accountRLP !== undefined ? createAccountFromRLP(elem.accountRLP) : undefined
-      if (account !== undefined) {
-        this._registerAccountTokens(account)
+      // Cached writes already registered their IDs. Reading one must not turn
+      // its pending registrations into evidence of a trie entry.
+      return {
+        account: elem.accountRLP !== undefined ? createAccountFromRLP(elem.accountRLP) : undefined,
+        missingNode: false,
       }
-      return account
     }
 
-    const rlp = await this._trie.get(address.bytes)
+    let rlp: Uint8Array | null
+    let missingNode = false
+    try {
+      rlp = await this._trie.get(address.bytes, true)
+    } catch (error) {
+      if (!(error instanceof Error && error.message === 'Missing node in DB')) throw error
+      rlp = null
+      missingNode = true
+    }
     const account = rlp !== null ? createAccountFromRLP(rlp) : undefined
     if (this.DEBUG) {
       this._debug(`Get account ${address} from DB (${account ? 'exists' : 'non-existent'})`)
     }
-    this._caches?.account?.put(address, account, false, false)
+    // Do not cache missing-node lookups as authoritative absent accounts in partial tries.
+    if (!missingNode) {
+      this._caches?.account?.put(address, account, false, false)
+    }
     if (account !== undefined) {
       this._registerAccountTokens(account)
     }
-    return account
+    return { account, missingNode }
+  }
+
+  private async _getAccount(address: Address): Promise<Account | undefined> {
+    return (await this._readAccount(address)).account
+  }
+
+  private _saveTokenDelta(tokenId: bigint) {
+    const delta = this._tokenIdsCacheDeltaStack.at(-1)
+    if (delta !== undefined && !delta.has(tokenId)) {
+      delta.set(tokenId, {
+        cached: this._tokenIdsCache.get(tokenId),
+        pending: this._pendingTokenIds.get(tokenId),
+      })
+    }
   }
 
   private _setTokenIdsCache(tokenId: bigint, value: bigint) {
-    if (this._checkpointCount > 0 && this._tokenIdsCacheDeltaStack.length > 0) {
-      const currentDelta = this._tokenIdsCacheDeltaStack[this._tokenIdsCacheDeltaStack.length - 1]
-      if (!currentDelta.has(tokenId)) {
-        currentDelta.set(tokenId, this._tokenIdsCache.get(tokenId))
-      }
-    }
+    this._saveTokenDelta(tokenId)
     this._tokenIdsCache.set(tokenId, value)
   }
 
@@ -216,7 +264,11 @@ export class MerkleStateManager implements StateManagerInterface {
    * @param address - Address under which to store `account`
    * @param account - The account to store or undefined if to be deleted
    */
-  async putAccount(address: Address, account: Account | undefined): Promise<void> {
+  putAccount(address: Address, account: Account | undefined): Promise<void> {
+    return this._withStateLock(() => this._putAccount(address, account))
+  }
+
+  private async _putAccount(address: Address, account: Account | undefined): Promise<void> {
     if (this.DEBUG) {
       this._debug(
         `Save account address=${address} nonce=${account?.nonce} balance=${
@@ -234,7 +286,7 @@ export class MerkleStateManager implements StateManagerInterface {
     const previousStorageRoot =
       cachedStorageTrie?.root() ??
       (account !== undefined && this._caches?.storage?.dump(address)?.size
-        ? (await this.getAccount(address))?.storageRoot
+        ? (await this._getAccount(address))?.storageRoot
         : undefined)
     const storageRootChanged =
       account === undefined ||
@@ -283,9 +335,13 @@ export class MerkleStateManager implements StateManagerInterface {
     if (account !== undefined) {
       for (const [key, value] of Object.entries(account.asset)) {
         const tokenId = tokenIdFromKey(key)
-        if (!this._tokenIds.has(tokenId)) {
-          const total = this._tokenIdsCache.get(tokenId) ?? BIGINT_0
-          this._setTokenIdsCache(tokenId, value + total)
+        if (this._tokenIds.has(tokenId) || this._tokenIdsCache.has(tokenId)) continue
+        if (this._caches?.account === undefined) {
+          this._setTokenIdsCache(tokenId, value)
+        } else {
+          this._saveTokenDelta(tokenId)
+          const total = this._pendingTokenIds.get(tokenId) ?? BIGINT_0
+          this._pendingTokenIds.set(tokenId, value + total)
         }
       }
     }
@@ -298,8 +354,14 @@ export class MerkleStateManager implements StateManagerInterface {
    * @param address - Address of the account to modify
    * @param accountFields - Object containing account fields and values to modify
    */
-  async modifyAccountFields(address: Address, accountFields: AccountFields): Promise<void> {
-    await modifyAccountFields(this, address, accountFields)
+  modifyAccountFields(address: Address, accountFields: AccountFields): Promise<void> {
+    return this._withStateLock(() =>
+      modifyAccountFields(
+        { getAccount: this._getAccount.bind(this), putAccount: this._putAccount.bind(this) },
+        address,
+        accountFields,
+      ),
+    )
   }
 
   /**
@@ -320,27 +382,38 @@ export class MerkleStateManager implements StateManagerInterface {
    * @param address - Address of the `account` to add the `code` for
    * @param value - The value of the `code`
    */
-  async putCode(address: Address, value: Uint8Array): Promise<void> {
+  putCode(address: Address, value: Uint8Array): Promise<void> {
+    return this._withStateLock(() => this._putCode(address, value))
+  }
+
+  private async _putCode(address: Address, value: Uint8Array): Promise<void> {
     const codeHash = this.keccakFunction(value)
 
+    // Resolve and validate the account update before touching a dirty code
+    // cache. A failed account read/serialization must not leave orphan bytes
+    // that a later flush could persist.
+    const account = (await this._getAccount(address)) ?? new Account()
+    account.codeHash = codeHash
+    if (this._caches?.code !== undefined) account.serialize()
+
     if (this._caches?.code !== undefined) {
-      this._caches!.code!.put(address, value)
+      await this._putAccount(address, account)
+      this._caches.code.put(address, value)
     } else {
       const key = this._prefixCodeHashes ? concatBytes(CODEHASH_PREFIX, codeHash) : codeHash
       await this._getCodeDB().put(key, value)
+      await this._putAccount(address, account)
     }
 
     if (this.DEBUG) {
       this._debug(`Update codeHash (-> ${short(codeHash)}) for account ${address}`)
     }
+  }
 
-    if ((await this.getAccount(address)) === undefined) {
-      const account = new Account()
-      account.codeHash = codeHash
-      await this.putAccount(address, account)
-    } else {
-      await this.modifyAccountFields(address, { codeHash })
-    }
+  private async _setCodeHash(address: Address, codeHash: Uint8Array): Promise<void> {
+    const account = (await this._getAccount(address)) ?? new Account()
+    account.codeHash = codeHash
+    await this._putAccount(address, account)
   }
 
   /**
@@ -349,12 +422,16 @@ export class MerkleStateManager implements StateManagerInterface {
    * @returns {Promise<Uint8Array>} -  Resolves with the code corresponding to the provided address.
    * Returns an empty `Uint8Array` if the account has no associated code.
    */
-  async getCode(address: Address): Promise<Uint8Array> {
+  getCode(address: Address): Promise<Uint8Array> {
+    return this._withStateLock(() => this._getCode(address))
+  }
+
+  private async _getCode(address: Address): Promise<Uint8Array> {
     const elem = this._caches?.code?.get(address)
     if (elem !== undefined) {
       return elem.code ?? new Uint8Array(0)
     }
-    const account = await this.getAccount(address)
+    const account = await this._getAccount(address)
     if (!account) {
       return new Uint8Array(0)
     }
@@ -455,25 +532,49 @@ export class MerkleStateManager implements StateManagerInterface {
    * corresponding to the provided address at the provided key.
    * If this does not exist an empty `Uint8Array` is returned.
    */
-  async getStorage(address: Address, key: Uint8Array): Promise<Uint8Array> {
+  getStorage(address: Address, key: Uint8Array): Promise<Uint8Array> {
+    return this._withStateLock(() => this._getStorage(address, key))
+  }
+
+  private _getOriginalStorage(
+    address: Address,
+    key: Uint8Array,
+  ): Promise<{ value: Uint8Array; provisional: boolean }> {
+    return this._withStateLock(() => this._readStorage(address, key))
+  }
+
+  private async _readStorage(
+    address: Address,
+    key: Uint8Array,
+  ): Promise<{ value: Uint8Array; provisional: boolean }> {
     if (key.length !== 32) {
       throw EthereumJSErrorWithoutCode('Storage key must be 32 bytes long')
     }
     const cachedValue = this._caches?.storage?.get(address, key)
     if (cachedValue !== undefined) {
       const decoded = RLP.decode(cachedValue ?? new Uint8Array(0)) as Uint8Array
-      return decoded
+      return { value: decoded, provisional: false }
     }
 
-    const account = await this.getAccount(address)
+    const { account, missingNode: accountMissing } = await this._readAccount(address)
     if (!account) {
-      return new Uint8Array()
+      return { value: new Uint8Array(), provisional: accountMissing }
     }
     const trie = this._getStorageTrie(address, account)
-    const value = await trie.get(key)
+    let value: Uint8Array | null
+    try {
+      value = await trie.get(key, true)
+    } catch (error) {
+      if (!(error instanceof Error && error.message === 'Missing node in DB')) throw error
+      return { value: new Uint8Array(), provisional: true }
+    }
     this._caches?.storage?.put(address, key, value ?? hexToBytes('0x80'), false)
     const decoded = RLP.decode(value ?? new Uint8Array(0)) as Uint8Array
-    return decoded
+    return { value: decoded, provisional: false }
+  }
+
+  private async _getStorage(address: Address, key: Uint8Array): Promise<Uint8Array> {
+    return (await this._readStorage(address, key)).value
   }
 
   /**
@@ -492,7 +593,7 @@ export class MerkleStateManager implements StateManagerInterface {
     try {
       await modifyTrie(storageTrie)
       account.storageRoot = storageTrie.root()
-      await this.putAccount(address, account)
+      await this._putAccount(address, account)
     } catch (error) {
       // Keep the cached trie aligned with the last saved account root.
       account.storageRoot = previousRoot
@@ -534,7 +635,11 @@ export class MerkleStateManager implements StateManagerInterface {
    * Cannot be more than 32 bytes. Leading zeros are stripped.
    * If it is a empty or filled with zeros, deletes the value.
    */
-  async putStorage(address: Address, key: Uint8Array, value: Uint8Array): Promise<void> {
+  putStorage(address: Address, key: Uint8Array, value: Uint8Array): Promise<void> {
+    return this._withStateLock(() => this._putStorage(address, key, value))
+  }
+
+  private async _putStorage(address: Address, key: Uint8Array, value: Uint8Array): Promise<void> {
     if (key.length !== 32) {
       throw EthereumJSErrorWithoutCode('Storage key must be 32 bytes long')
     }
@@ -543,7 +648,7 @@ export class MerkleStateManager implements StateManagerInterface {
       throw EthereumJSErrorWithoutCode('Storage value cannot be longer than 32 bytes')
     }
 
-    const account = await this.getAccount(address)
+    const account = await this._getAccount(address)
     if (!account) {
       throw EthereumJSErrorWithoutCode('putStorage() called on non-existing account')
     }
@@ -557,15 +662,14 @@ export class MerkleStateManager implements StateManagerInterface {
    * Clears all storage entries for the account corresponding to `address`.
    * @param address - Address to clear the storage of
    */
-  async clearStorage(address: Address): Promise<void> {
-    let account = await this.getAccount(address)
-    if (!account) {
-      account = new Account()
-    }
-    await this._modifyContractStorage(address, account, (storageTrie) => {
-      storageTrie.root(storageTrie.EMPTY_TRIE_ROOT)
+  clearStorage(address: Address): Promise<void> {
+    return this._withStateLock(async () => {
+      const account = (await this._getAccount(address)) ?? new Account()
+      await this._modifyContractStorage(address, account, (storageTrie) => {
+        storageTrie.root(storageTrie.EMPTY_TRIE_ROOT)
+      })
+      this._caches?.storage?.clearStorage(address)
     })
-    this._caches?.storage?.clearStorage(address)
   }
 
   /**
@@ -573,22 +677,31 @@ export class MerkleStateManager implements StateManagerInterface {
    * State changes that follow can then be committed by calling
    * `commit` or `reverted` by calling rollback.
    */
-  async checkpoint(): Promise<void> {
-    this._trie.checkpoint()
-    this._caches?.checkpoint()
-    if (this._checkpointCount === 0) {
-      this._preCheckpointTokenIdsCache = new Map(this._tokenIdsCache)
-    }
-    this._tokenIdsCacheDeltaStack.push(new Map())
-    this._tokenIdsIsCompleteStack.push(this._tokenIdsIsComplete)
-    this._checkpointCount++
+  checkpoint(): Promise<void> {
+    return this._withStateLock(async () => {
+      this._trie.checkpoint()
+      this._caches?.checkpoint()
+      if (this._checkpointCount === 0) {
+        this._preCheckpointTokenIdsCache = new Map(this._tokenIdsCache)
+      }
+      this._tokenIdsCacheDeltaStack.push(new Map())
+      this._tokenIdsIsCompleteStack.push(this._tokenIdsIsComplete)
+      this._checkpointCount++
+    })
   }
 
   /**
    * Commits the current change-set to the instance since the
    * last call to checkpoint.
    */
-  async commit(): Promise<void> {
+  commit(): Promise<void> {
+    return this._withStateLock(() => this._commit())
+  }
+
+  private async _commit(): Promise<void> {
+    if (this._checkpointCount === 0) {
+      throw EthereumJSErrorWithoutCode('Attempted to commit when not checkpointed')
+    }
     // setup trie checkpointing
     await this._trie.commit()
     this._caches?.commit()
@@ -609,13 +722,18 @@ export class MerkleStateManager implements StateManagerInterface {
     } else {
       this.originalStorageCache.clear()
       this._preCheckpointTokenIdsCache = undefined
+      // Promote trie-backed token registrations committed by this._trie.commit()
+      // immediately so a failed _flush() below cannot drop them from shallowCopy().
+      if (this._tokenIdsCache.size > 0) {
+        this._tokenIdsCache.forEach((v, k) => {
+          if (!this._tokenIds.has(k)) this._invalidateTokenRegistryEncoding()
+          this._tokenIds.set(k, v)
+        })
+        this._tokenIdsCache.clear()
+      }
       // The checkpoint is already consumed. A failed flush must not leave a
       // pre-checkpoint token snapshot attached to the newly committed root.
-      await this.flush()
-      // Only the outermost commit makes registrations permanent. Nested commits
-      // keep them in the cache so an enclosing revert can still discard them.
-      this._tokenIdsCache.forEach((v, k) => this._tokenIds.set(k, v))
-      this._tokenIdsCache.clear()
+      await this._flush()
     }
 
     if (this.DEBUG) {
@@ -627,7 +745,14 @@ export class MerkleStateManager implements StateManagerInterface {
    * Reverts the current change-set to the instance since the
    * last call to checkpoint.
    */
-  async revert(): Promise<void> {
+  revert(): Promise<void> {
+    return this._withStateLock(() => this._revert())
+  }
+
+  private async _revert(): Promise<void> {
+    if (this._checkpointCount === 0) {
+      throw EthereumJSErrorWithoutCode('Attempted to revert when not checkpointed')
+    }
     // setup trie checkpointing
     await this._trie.revert()
     this._caches?.revert()
@@ -637,12 +762,11 @@ export class MerkleStateManager implements StateManagerInterface {
     this._checkpointCount--
     const delta = this._tokenIdsCacheDeltaStack.pop()
     if (delta) {
-      for (const [key, prevVal] of delta) {
-        if (prevVal === undefined) {
-          this._tokenIdsCache.delete(key)
-        } else {
-          this._tokenIdsCache.set(key, prevVal)
-        }
+      for (const [key, { cached, pending }] of delta) {
+        if (cached === undefined) this._tokenIdsCache.delete(key)
+        else this._tokenIdsCache.set(key, cached)
+        if (pending === undefined) this._pendingTokenIds.delete(key)
+        else this._pendingTokenIds.set(key, pending)
       }
     }
     this._tokenIdsIsComplete = this._tokenIdsIsCompleteStack.pop() ?? this._tokenIdsIsComplete
@@ -650,14 +774,18 @@ export class MerkleStateManager implements StateManagerInterface {
     if (this._checkpointCount === 0) {
       this.originalStorageCache.clear()
       this._preCheckpointTokenIdsCache = undefined
-      await this.flush()
+      await this._flush()
     }
   }
 
   /**
    * Writes all cache items to the trie
    */
-  async flush(): Promise<void> {
+  flush(): Promise<void> {
+    return this._withStateLock(() => this._flush())
+  }
+
+  private async _flush(): Promise<void> {
     if (!this._tokenIdsIsComplete) {
       await this._ensureTokenRegistryComplete()
     }
@@ -676,13 +804,7 @@ export class MerkleStateManager implements StateManagerInterface {
       await this._getCodeDB().put(key, code)
 
       // update code root of associated account
-      if ((await this.getAccount(addr)) === undefined) {
-        const account = new Account()
-        account.codeHash = codeHash
-        await this.putAccount(addr, account)
-      } else {
-        await this.modifyAccountFields(addr, { codeHash })
-      }
+      await this._setCodeHash(addr, codeHash)
     }
     this._caches?.code?.markFlushed(codeItems)
     const storageItems = this._caches?.storage?.pendingWrites() ?? []
@@ -693,7 +815,7 @@ export class MerkleStateManager implements StateManagerInterface {
       const value = item[2]
 
       const decoded = RLP.decode(value ?? new Uint8Array(0)) as Uint8Array
-      const account = await this.getAccount(address)
+      const account = await this._getAccount(address)
       if (account) {
         await this._writeContractStorage(address, account, keyBytes, decoded)
       }
@@ -701,20 +823,29 @@ export class MerkleStateManager implements StateManagerInterface {
 
     this._caches?.storage?.markFlushed(storageItems)
     const accountItems = this._caches?.account?.pendingWrites() ?? []
-    for (const item of accountItems) {
-      const addressHex = item[0]
-      const addressBytes = unprefixedHexToBytes(addressHex)
-      const elem = item[1]
-      if (elem.accountRLP === undefined) {
-        const trie = this._trie
-        await trie.del(addressBytes)
-      } else {
-        const trie = this._trie
-        await trie.put(addressBytes, elem.accountRLP)
+    let written = 0
+    try {
+      for (const [addressHex, { accountRLP }] of accountItems) {
+        const addressBytes = unprefixedHexToBytes(addressHex)
+        if (accountRLP === undefined) await this._trie.del(addressBytes)
+        else await this._trie.put(addressBytes, accountRLP)
+        written++
       }
+    } catch (error) {
+      // A later clearCaches() must retain IDs already present in the trie.
+      // Decode the written prefix only on failure, keeping normal flushes cheap.
+      for (let i = 0; i < written && this._pendingTokenIds.size > 0; i++) {
+        const { accountRLP } = accountItems[i][1]
+        if (accountRLP !== undefined) this._registerAccountTokens(createAccountFromRLP(accountRLP))
+      }
+      throw error
     }
 
     this._caches?.account?.markFlushed(accountItems)
+    // A successful flush also registers IDs whose last holder was deleted
+    // before the flush. Within a checkpoint, revert restores the pending IDs.
+    for (const [id, value] of this._pendingTokenIds) this._setTokenIdsCache(id, value)
+    this._pendingTokenIds.clear()
 
     if (this._checkpointCount === 0 && this._tokenIdsCache.size > 0) {
       this._tokenIdsCache.forEach((v, k) => {
@@ -739,9 +870,17 @@ export class MerkleStateManager implements StateManagerInterface {
    * Open checkpoints remain available for commit or revert after this call.
    * @returns {Promise<Uint8Array>} - Returns the state-root of the `StateManager`
    */
-  async getStateRoot(): Promise<Uint8Array> {
-    await this.flush()
-    return this._trie.root()
+  getStateRoot(): Promise<Uint8Array> {
+    return this._withStateLock(async () => {
+      await this._flush()
+      return this._trie.root().slice()
+    })
+  }
+
+  private _assertNoCheckpoints(operation: string) {
+    if (this._checkpointCount !== 0 || this._trie.hasCheckpoints()) {
+      throw EthereumJSErrorWithoutCode(`Cannot ${operation} with uncommitted checkpoints`)
+    }
   }
 
   /**
@@ -750,24 +889,69 @@ export class MerkleStateManager implements StateManagerInterface {
    * Neither instance may have an open checkpoint. The receiver keeps its namespace.
    */
   async adoptState(source: MerkleStateManager): Promise<void> {
-    if (this._checkpointCount !== 0 || source._checkpointCount !== 0) {
-      throw EthereumJSErrorWithoutCode('Cannot adopt state with uncommitted checkpoints')
+    // Reciprocal adoptions must acquire locks in the same order or each could
+    // hold one manager while waiting for the other. Keep the receiver locked
+    // until installation; the source can resume once its snapshot is captured.
+    const lockedManagers =
+      source === this
+        ? [this]
+        : this._stateLockOrderId < source._stateLockOrderId
+          ? [this, source]
+          : [source, this]
+    for (const manager of lockedManagers) await manager._stateLock.acquire()
+    let sourceLockHeld = source !== this
+    try {
+      this._assertNoCheckpoints('adopt state')
+      source._assertNoCheckpoints('adopt state')
+      await source._flush()
+      source._assertNoCheckpoints('adopt state')
+      if (!source._tokenIdsIsComplete) {
+        throw EthereumJSErrorWithoutCode('Cannot adopt an incomplete token registry')
+      }
+
+      const root = source._trie.root().slice()
+      const tokenIds = new Map(source._tokenIds)
+      // The snapshot is now detached from source memory. Release its lock so
+      // source execution can continue while the receiver persists the snapshot.
+      if (sourceLockHeld) {
+        source._stateLock.release()
+        sourceLockHeld = false
+      }
+      if (source !== this) await this._flush()
+      if (!(await this._trie.checkRoot(root))) {
+        throw EthereumJSErrorWithoutCode('State trie does not contain adopted root')
+      }
+      this._assertNoCheckpoints('adopt state')
+      await this._persistAdoptedState(root, tokenIds)
+      this._installStateRoot(root, tokenIds, true, true)
+      this._persistedTokenRoot = root.slice()
+    } finally {
+      for (const manager of lockedManagers.reverse()) {
+        if (source !== this && manager === source && !sourceLockHeld) continue
+        manager._stateLock.release()
+      }
     }
-    await source.flush()
-    if (!source._tokenIdsIsComplete) {
-      throw EthereumJSErrorWithoutCode('Cannot adopt an incomplete token registry')
+  }
+
+  private async _persistAdoptedState(root: Uint8Array, tokenIds: Map<bigint, bigint>) {
+    if (!this._trie['_opts'].useRootPersistence) {
+      return this._persistTokenIdsForRoot(root, tokenIds)
     }
-    await this.flush()
-    const root = source._trie.root().slice()
-    if (!(await this._trie.checkRoot(root))) {
-      throw EthereumJSErrorWithoutCode('State trie does not contain adopted root')
+
+    // Different token histories can share an account root. Stage both references
+    // in one database batch while the live trie and its pruning data stay intact.
+    const db = this._trie.database()
+    const namespacePersisted = this._tokenRegistryNamespacePersisted
+    db.checkpoint(this._trie.root())
+    try {
+      await this._persistTokenIdsForRoot(root, tokenIds)
+      await this._trie.persistRoot(root)
+      await db.commit()
+    } catch (error) {
+      await db.revert()
+      this._tokenRegistryNamespacePersisted = namespacePersisted
+      throw error
     }
-    const tokenIds = new Map(source._tokenIds)
-    // Persist under the receiver's namespace before publishing the new live
-    // state. A write failure leaves its previous root and registry intact.
-    await this._persistTokenIdsForRoot(root, tokenIds)
-    this._installStateRoot(root, tokenIds, true, true)
-    this._persistedTokenRoot = root.slice()
   }
 
   /**
@@ -777,11 +961,14 @@ export class MerkleStateManager implements StateManagerInterface {
    * the state trie.
    * @param stateRoot - The state-root to reset the instance to
    */
-  async setStateRoot(stateRoot: Uint8Array, clearCache: boolean = true): Promise<void> {
-    if (this._checkpointCount !== 0) {
-      throw EthereumJSErrorWithoutCode('Cannot set state root with uncommitted checkpoints')
-    }
-    await this.flush()
+  setStateRoot(stateRoot: Uint8Array, clearCache: boolean = true): Promise<void> {
+    const root = Uint8Array.from(stateRoot)
+    return this._withStateLock(() => this._setStateRoot(root, clearCache))
+  }
+
+  private async _setStateRoot(stateRoot: Uint8Array, clearCache: boolean) {
+    this._assertNoCheckpoints('set state root')
+    await this._flush()
 
     if (!equalsBytes(stateRoot, this._trie.EMPTY_TRIE_ROOT)) {
       const hasRoot = await this._trie.checkRoot(stateRoot)
@@ -791,6 +978,7 @@ export class MerkleStateManager implements StateManagerInterface {
     }
 
     if (equalsBytes(stateRoot, this._trie.root())) {
+      this._assertNoCheckpoints('set state root')
       if (clearCache) {
         this._caches?.clear()
         this.originalStorageCache.clear()
@@ -815,6 +1003,7 @@ export class MerkleStateManager implements StateManagerInterface {
     complete: boolean,
     clearCache: boolean,
   ) {
+    this._assertNoCheckpoints('install state root')
     this._trie.root(root.slice())
     if (clearCache) this._caches?.clear()
     this.originalStorageCache.clear()
@@ -822,8 +1011,7 @@ export class MerkleStateManager implements StateManagerInterface {
     this._tokenIds = tokenIds
     this._invalidateTokenRegistryEncoding()
     this._tokenIdsCache = new Map()
-    this._tokenIdsCacheDeltaStack = []
-    this._preCheckpointTokenIdsCache = undefined
+    this._pendingTokenIds.clear()
     this._tokenIdsIsComplete = complete
     if (complete) this._cacheTokenIdsForRoot(bytesToHex(root), new Map(tokenIds))
   }
@@ -832,45 +1020,45 @@ export class MerkleStateManager implements StateManagerInterface {
    * Persists a full snapshot, including token history that is not committed by
    * the account trie root. Requires all checkpoints to be committed or reverted.
    */
-  async getStateSnapshot(): Promise<MerkleStateSnapshot> {
-    if (this._checkpointCount !== 0) {
-      throw EthereumJSErrorWithoutCode('Cannot snapshot state with uncommitted checkpoints')
-    }
-    await this.flush()
-    if (!this._tokenIdsIsComplete) {
-      throw EthereumJSErrorWithoutCode('Cannot snapshot an incomplete token registry')
-    }
-    const tokenRegistryRoot = await this._persistTokenRegistryBlob(this._tokenIds)
-    return {
-      stateRoot: this._trie.root().slice(),
-      tokenRegistryRoot: tokenRegistryRoot.slice(),
-      tokenRegistryNamespace: this._tokenRegistryNamespace.slice(),
-    }
+  getStateSnapshot(): Promise<MerkleStateSnapshot> {
+    return this._withStateLock(async () => {
+      this._assertNoCheckpoints('snapshot state')
+      await this._flush()
+      if (!this._tokenIdsIsComplete) {
+        throw EthereumJSErrorWithoutCode('Cannot snapshot an incomplete token registry')
+      }
+      const tokenRegistryRoot = await this._persistTokenRegistryBlob(this._tokenIds)
+      this._assertNoCheckpoints('snapshot state')
+      return {
+        stateRoot: this._trie.root().slice(),
+        tokenRegistryRoot: tokenRegistryRoot.slice(),
+        tokenRegistryNamespace: this._tokenRegistryNamespace.slice(),
+      }
+    })
   }
 
   /**
    * Restores an exact account/token snapshot. The receiving instance keeps its
    * own namespace so restoring a snapshot cannot grant writes to another branch.
    */
-  async setStateSnapshot(snapshot: MerkleStateSnapshot, clearCache = true): Promise<void> {
-    if (this._checkpointCount !== 0) {
-      throw EthereumJSErrorWithoutCode('Cannot set state snapshot with uncommitted checkpoints')
-    }
-    await this.flush()
-    if (!(await this._trie.checkRoot(snapshot.stateRoot))) {
-      throw EthereumJSErrorWithoutCode('State trie does not contain snapshot root')
-    }
-    const encoded = await this._trie
-      .database()
-      .get(concatBytes(TOKEN_SNAPSHOT_PREFIX, snapshot.tokenRegistryRoot))
-    if (
-      encoded === undefined ||
-      !equalsBytes(this.keccakFunction(encoded), snapshot.tokenRegistryRoot)
-    ) {
-      throw EthereumJSErrorWithoutCode('Missing or invalid token registry snapshot')
-    }
-    const tokenIds = this._decodeTokenIds(encoded)
-    this._installStateRoot(snapshot.stateRoot, tokenIds, true, clearCache)
+  setStateSnapshot(snapshot: MerkleStateSnapshot, clearCache = true): Promise<void> {
+    const stateRoot = Uint8Array.from(snapshot.stateRoot)
+    const tokenRegistryRoot = Uint8Array.from(snapshot.tokenRegistryRoot)
+    return this._withStateLock(async () => {
+      this._assertNoCheckpoints('set state snapshot')
+      await this._flush()
+      if (!(await this._trie.checkRoot(stateRoot))) {
+        throw EthereumJSErrorWithoutCode('State trie does not contain snapshot root')
+      }
+      const encoded = await this._trie
+        .database()
+        .get(concatBytes(TOKEN_SNAPSHOT_PREFIX, tokenRegistryRoot))
+      if (encoded === undefined || !equalsBytes(this.keccakFunction(encoded), tokenRegistryRoot)) {
+        throw EthereumJSErrorWithoutCode('Missing or invalid token registry snapshot')
+      }
+      const tokenIds = this._decodeTokenIds(encoded)
+      this._installStateRoot(stateRoot, tokenIds, true, clearCache)
+    })
   }
 
   protected _getCachedTokenIdsForRoot(rootHex: string): Map<bigint, bigint> | undefined {
@@ -1060,16 +1248,17 @@ export class MerkleStateManager implements StateManagerInterface {
    * Keys are are the storage keys, values are the storage values as strings.
    * Both are represented as hex strings without the `0x` prefix.
    */
-  async dumpStorage(address: Address): Promise<StorageDump> {
-    await this.flush()
-    const account = await this.getAccount(address)
-    if (!account) {
-      throw EthereumJSErrorWithoutCode(`dumpStorage f() can only be called for an existing account`)
-    }
-    const trie = this._getStorageTrie(address, account)
-
-    return trie.getValueMap().then((value) => {
-      return value.values
+  dumpStorage(address: Address): Promise<StorageDump> {
+    return this._withStateLock(async () => {
+      await this._flush()
+      const account = await this._getAccount(address)
+      if (!account) {
+        throw EthereumJSErrorWithoutCode(
+          `dumpStorage f() can only be called for an existing account`,
+        )
+      }
+      const trie = this._getStorageTrie(address, account)
+      return (await trie.getValueMap()).values
     })
   }
 
@@ -1082,13 +1271,21 @@ export class MerkleStateManager implements StateManagerInterface {
    @returns {Promise<StorageRange>} - A {@link StorageRange} object that will contain at most `limit` entries in its `storage` field.
    The object will also contain `nextKey`, the next (hashed) storage key after the range included in `storage`.
    */
-  async dumpStorageRange(address: Address, startKey: bigint, limit: number): Promise<StorageRange> {
+  dumpStorageRange(address: Address, startKey: bigint, limit: number): Promise<StorageRange> {
+    return this._withStateLock(() => this._dumpStorageRange(address, startKey, limit))
+  }
+
+  private async _dumpStorageRange(
+    address: Address,
+    startKey: bigint,
+    limit: number,
+  ): Promise<StorageRange> {
     if (!Number.isSafeInteger(limit) || limit < 0) {
       throw EthereumJSErrorWithoutCode(`Limit is not a proper uint.`)
     }
 
-    await this.flush()
-    const account = await this.getAccount(address)
+    await this._flush()
+    const account = await this._getAccount(address)
     if (!account) {
       throw EthereumJSErrorWithoutCode(`Account does not exist.`)
     }
@@ -1118,10 +1315,12 @@ export class MerkleStateManager implements StateManagerInterface {
    * Will error if there are uncommitted checkpoints on the instance.
    * @param initState address -> balance | [balance, code, storage]
    */
-  async generateCanonicalGenesis(initState: any): Promise<void> {
-    if (this._checkpointCount !== 0) {
-      throw EthereumJSErrorWithoutCode('Cannot create genesis state with uncommitted checkpoints')
-    }
+  generateCanonicalGenesis(initState: any): Promise<void> {
+    return this._withStateLock(() => this._generateCanonicalGenesis(initState))
+  }
+
+  private async _generateCanonicalGenesis(initState: any): Promise<void> {
+    this._assertNoCheckpoints('create genesis state')
     if (this.DEBUG) {
       this._debug(`Save genesis state into the state trie`)
     }
@@ -1132,30 +1331,30 @@ export class MerkleStateManager implements StateManagerInterface {
       if (!Array.isArray(state)) {
         // Prior format: address -> balance
         const account = createAccount({ balance: state })
-        await this.putAccount(addr, account)
+        await this._putAccount(addr, account)
       } else {
         // New format: address -> [balance, code, storage]
         const [balance, code, storage, nonce] = state
         const account = createAccount({ balance, nonce })
-        await this.putAccount(addr, account)
+        await this._putAccount(addr, account)
         if (code !== undefined) {
-          await this.putCode(addr, toBytes(code))
+          await this._putCode(addr, toBytes(code))
         }
         if (storage !== undefined) {
           for (const [key, value] of storage) {
-            await this.putStorage(addr, toBytes(key), toBytes(value))
+            await this._putStorage(addr, toBytes(key), toBytes(value))
           }
         }
       }
     }
-    await this.flush()
+    await this._flush()
   }
 
   /**
    * Checks whether there is a state corresponding to a stateRoot
    */
-  async hasStateRoot(root: Uint8Array): Promise<boolean> {
-    return this._trie.checkRoot(root)
+  hasStateRoot(root: Uint8Array): Promise<boolean> {
+    return this._withStateLock(() => this._trie.checkRoot(root))
   }
 
   /**
@@ -1188,7 +1387,13 @@ export class MerkleStateManager implements StateManagerInterface {
     common.setHardfork(this.common.hardfork())
 
     const cacheSize = !downlevelCaches ? this._trie['_opts']['cacheSize'] : 0
-    const trie = this._trie.shallowCopy(false, { cacheSize })
+    // Copies share nodes with the parent. Only the parent may prune them or
+    // publish a new world root, even when the copy persists its own registry.
+    const trie = this._trie.shallowCopy(false, {
+      cacheSize,
+      useNodePruning: false,
+      useRootPersistence: false,
+    })
     // The copy has no checkpoint scratch data. Its root and token registrations
     // must both refer to the state before the outermost open checkpoint.
     const checkpoint = this._trie.database().checkpoints[0]
@@ -1213,30 +1418,19 @@ export class MerkleStateManager implements StateManagerInterface {
       ...this._tokenRegistryParentNamespaces.map((namespace) => namespace.slice()),
     ]
     copy._tokenIds = new Map(this._tokenIds)
-    if (this._caches?.account === undefined) {
-      copy._tokenIdsCache = new Map(
-        this._checkpointCount > 0
-          ? (this._preCheckpointTokenIdsCache ?? this._tokenIdsCache)
-          : this._tokenIdsCache,
-      )
-    }
+    // _tokenIdsCache holds only trie-backed registrations (dirty cache writes live in _pendingTokenIds).
+    copy._tokenIdsCache = new Map(this._preCheckpointTokenIdsCache ?? this._tokenIdsCache)
     copy._tokenIdsIsComplete = this._tokenIdsIsCompleteStack[0] ?? this._tokenIdsIsComplete
     copy._tokenIdsByRoot = new Map()
     const currentRootHex = bytesToHex(copy._trie.root())
     const currentCached = this._tokenIdsByRoot.get(currentRootHex)
-    if (
-      this._checkpointCount === 0 &&
-      copy._tokenIdsIsComplete &&
-      this._caches?.account === undefined
-    ) {
-      // Uncached account writes already belong to the trie root, even before flush().
+    if (this._checkpointCount === 0 && copy._tokenIdsIsComplete) {
+      // Include only registrations backed by the copied root, excluding dirty accounts.
       const registrations = new Map(copy._tokenIds)
       for (const [id, value] of copy._tokenIdsCache) registrations.set(id, value)
       copy._cacheTokenIdsForRoot(currentRootHex, registrations)
     } else if (currentCached !== undefined) {
       copy._cacheTokenIdsForRoot(currentRootHex, new Map(currentCached))
-    } else if (copy._tokenIdsIsComplete && this._checkpointCount === 0) {
-      copy._cacheTokenIdsForRoot(currentRootHex, new Map(copy._tokenIds))
     }
     return copy
   }
@@ -1246,6 +1440,9 @@ export class MerkleStateManager implements StateManagerInterface {
    */
   clearCaches() {
     this._caches?.clear()
+    this._storageTries = {}
+    for (const id of this._pendingTokenIds.keys()) this._saveTokenDelta(id)
+    this._pendingTokenIds.clear()
     this.originalStorageCache.clear()
   }
 
@@ -1263,16 +1460,17 @@ export class MerkleStateManager implements StateManagerInterface {
    * Checks whether the token ID exists
    * @param tokenId - exact TRC-10 token ID to check
    */
-  async tokenIdExists(tokenId: bigint): Promise<boolean> {
-    if (this._tokenIds.has(tokenId)) return true
-
-    if (this._tokenIdsCache.has(tokenId)) return true
-
-    if (!this._tokenIdsIsComplete) {
+  tokenIdExists(tokenId: bigint): Promise<boolean> {
+    return this._withStateLock(async () => {
+      if (
+        this._pendingTokenIds.has(tokenId) ||
+        this._tokenIds.has(tokenId) ||
+        this._tokenIdsCache.has(tokenId)
+      )
+        return true
+      if (this._tokenIdsIsComplete) return false
       await this._ensureTokenRegistryComplete()
       return this._tokenIds.has(tokenId) || this._tokenIdsCache.has(tokenId)
-    }
-
-    return false
+    })
   }
 }

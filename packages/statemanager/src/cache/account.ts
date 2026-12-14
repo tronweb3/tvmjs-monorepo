@@ -66,6 +66,15 @@ export class AccountCache extends Cache {
     }
   }
 
+  /** Drop an unmodified cached read without disturbing pending writes. */
+  invalidateClean(address: Address): void {
+    const key = bytesToUnprefixedHex(address.bytes)
+    if (this._dirtyKeys.has(key)) return
+    this._evicted.delete(key)
+    this._lruCache?.delete(key)
+    this._orderedMapCache?.eraseElementByKey(key)
+  }
+
   _saveCachePreState(cacheKeyHex: string) {
     if (this._checkpoints === 0) return
     const diffMap = this._diffCache[this._checkpoints]

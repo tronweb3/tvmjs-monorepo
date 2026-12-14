@@ -1,5 +1,7 @@
+import { createMPT } from '@tvmjs/mpt'
 import { RLP } from '@tvmjs/rlp'
 import {
+  MapDB,
   concatBytes,
   createAccount,
   createAddressFromString,
@@ -7,7 +9,7 @@ import {
   tokenIdToKey,
   utf8ToBytes,
 } from '@tvmjs/util'
-import { assert, describe, expect, it } from 'vitest'
+import { assert, describe, expect, it, vi } from 'vitest'
 
 import { Caches, MerkleStateManager, TOKEN_REGISTRY_PREFIX } from '../src/index.ts'
 
@@ -17,9 +19,101 @@ const T = 77777n
 const U = 88888n
 const holding = (id: bigint) => createAccount({ asset: { [tokenIdToKey(id)]: 5n } })
 
+it('restores discarded pending accounts and registrations together on nested revert', async () => {
+  const state = new MerkleStateManager({ caches: new Caches() })
+  await state.checkpoint()
+  await state.putAccount(owner, holding(T))
+  assert.isDefined(await state.getAccount(owner))
+  await state.checkpoint()
+  state.clearCaches()
+  assert.isUndefined(await state.getAccount(owner))
+  assert.isFalse(await state.tokenIdExists(T))
+  await state.revert()
+  assert.isTrue(await state.tokenIdExists(T))
+  assert.isDefined(await state.getAccount(owner))
+  await state.commit()
+  const cold = new MerkleStateManager({ trie: state['_trie'].shallowCopy(false) })
+  assert.isTrue(await cold.tokenIdExists(T))
+  assert.isDefined(await cold.getAccount(owner))
+})
+
+it('retains only the written accounts and their IDs after a partial flush and clearCaches', async () => {
+  const state = new MerkleStateManager({ caches: new Caches() })
+  await state.putAccount(owner, holding(T))
+  await state.putAccount(other, holding(U))
+  const trie = state['_trie']
+  const put = trie.put.bind(trie)
+  const write = vi
+    .spyOn(trie, 'put')
+    .mockImplementationOnce(put)
+    .mockRejectedValueOnce(new Error('write failed'))
+  try {
+    await expect(state.flush()).rejects.toThrow('write failed')
+  } finally {
+    write.mockRestore()
+  }
+  state.clearCaches()
+  assert.isTrue(await state.tokenIdExists(T))
+  assert.isFalse(await state.tokenIdExists(U))
+  await state.flush()
+  const cold = new MerkleStateManager({ trie: trie.shallowCopy(false) })
+  assert.isTrue(await cold.tokenIdExists(T))
+  assert.isFalse(await cold.tokenIdExists(U))
+  assert.isDefined(await cold.getAccount(owner))
+  assert.isUndefined(await cold.getAccount(other))
+})
+
 for (const cached of [false, true]) {
   describe(`persisted token snapshots, caches=${cached}`, () => {
     const options = () => ({ caches: cached ? new Caches() : undefined })
+
+    it('drops only registrations belonging to discarded account writes on clearCaches', async () => {
+      const state = new MerkleStateManager(options())
+      await state.putAccount(owner, holding(T))
+      await state.deleteAccount(owner)
+      await state.flush()
+      await state.putAccount(other, holding(U))
+      assert.isTrue(await state.tokenIdExists(U))
+      state.clearCaches()
+      assert.strictEqual(await state.tokenIdExists(U), !cached)
+      assert.strictEqual((await state.getAccount(other)) !== undefined, !cached)
+      await state.flush()
+      const cold = new MerkleStateManager({ trie: state['_trie'].shallowCopy(false) })
+      assert.isTrue(await cold.tokenIdExists(T))
+      assert.strictEqual(await cold.tokenIdExists(U), !cached)
+    })
+
+    it('restores pending registrations on revert and keeps flushed ones across cache clears', async () => {
+      const state = new MerkleStateManager(options())
+      await state.putAccount(owner, holding(T))
+      await state.checkpoint()
+      await state.checkpoint()
+      await state.flush()
+      await state.putAccount(other, holding(U))
+      state.clearCaches()
+      assert.isTrue(await state.tokenIdExists(T))
+      assert.strictEqual(await state.tokenIdExists(U), !cached)
+      await state.commit()
+      await state.revert()
+      assert.isTrue(await state.tokenIdExists(T))
+      assert.isFalse(await state.tokenIdExists(U))
+      assert.isDefined(await state.getAccount(owner))
+    })
+
+    it('retains historical IDs loaded while an account with the same ID is pending', async () => {
+      const seed = new MerkleStateManager(options())
+      await seed.putAccount(owner, holding(T))
+      await seed.deleteAccount(owner)
+      await seed.flush()
+      const state = new MerkleStateManager({ ...options(), trie: seed['_trie'].shallowCopy(false) })
+      await state.checkpoint()
+      await state.putAccount(other, holding(T))
+      assert.isFalse(await state.tokenIdExists(U)) // Load the existing registry.
+      state.clearCaches()
+      assert.isTrue(await state.tokenIdExists(T))
+      await state.commit()
+      assert.isTrue(await state.tokenIdExists(T))
+    })
 
     it('restores exact token history with clearCache=false while retaining valid account and storage caches', async () => {
       const state = new MerkleStateManager(options())
@@ -80,6 +174,27 @@ for (const cached of [false, true]) {
       assert.isFalse(await cold.tokenIdExists(T))
     })
 
+    it.each(['miss', 'hit'])(
+      'preserves a later registry update after a trial checkpoint read (%s)',
+      async (read) => {
+        const state = new MerkleStateManager(options())
+        const trial = state.shallowCopy()
+        if (read === 'hit') await state.flush()
+        await trial.checkpoint()
+        assert.isFalse(await trial.tokenIdExists(T))
+
+        // Register a holderless token without changing the account root. A cold
+        // reader can recover it only from the registry published by the parent.
+        await state.putAccount(owner, holding(T))
+        await state.deleteAccount(owner)
+        await state.flush()
+        await trial.commit()
+
+        const cold = new MerkleStateManager({ trie: state['_trie'].shallowCopy(false) })
+        assert.isTrue(await cold.tokenIdExists(T))
+      },
+    )
+
     it('adopts the complete trial registry without scanning, including holderless IDs', async () => {
       const state = new MerkleStateManager(options())
       await state.putAccount(other, createAccount({ balance: 1n }))
@@ -134,6 +249,43 @@ for (const cached of [false, true]) {
       await expect(state.adoptState(trial)).rejects.toThrow('uncommitted checkpoints')
       await trial.revert()
     })
+
+    it.each(['root', 'batch'] as const)(
+      'retries adoption after a failed %s write without publishing token history',
+      async (failure) => {
+        const db = new MapDB<string, string | Uint8Array>()
+        const config = { db, useKeyHashing: true, useRootPersistence: true, useNodePruning: true }
+        const trie = await createMPT(config)
+        const state = new MerkleStateManager({ ...options(), trie })
+        await state.putAccount(other, createAccount({ balance: 1n }))
+        const previous = await state.getStateRoot()
+        const trial = state.shallowCopy()
+        await trial.putAccount(owner, holding(T))
+        await trial.deleteAccount(owner)
+        // A failed write must also preserve the registry when the account root is unchanged.
+        if (failure === 'root') await trial.putAccount(other, createAccount({ balance: 2n }))
+        const target = await trial.getStateRoot()
+        const stored = new Map(db._database)
+        const error = new Error('adoption persistence failed')
+        const write = failure === 'root' ? vi.spyOn(trie, 'persistRoot') : vi.spyOn(db, 'batch')
+        write.mockRejectedValueOnce(error)
+        await expect(state.adoptState(trial)).rejects.toBe(error)
+        write.mockRestore()
+
+        assert.isFalse(trie.hasCheckpoints())
+        assert.deepEqual(db._database, stored)
+        const reopened = new MerkleStateManager({ trie: await createMPT(config) })
+        for (const view of [state, reopened]) {
+          assert.deepEqual(await view.getStateRoot(), previous)
+          assert.strictEqual((await view.getAccount(other))?.balance, 1n)
+          assert.isFalse(await view.tokenIdExists(T))
+        }
+        await state.adoptState(trial)
+        const adopted = new MerkleStateManager({ trie: await createMPT(config) })
+        assert.deepEqual(await adopted.getStateRoot(), target)
+        assert.isTrue(await adopted.tokenIdExists(T))
+      },
+    )
 
     it('loads legacy registry lists and retries a failed root-reference write', async () => {
       const initial = new MerkleStateManager(options())

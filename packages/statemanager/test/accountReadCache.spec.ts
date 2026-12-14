@@ -299,7 +299,9 @@ describe('originalStorageCache invalidation across state transitions', () => {
     await state.checkpoint()
     await state.putStorage(address, slot, Uint8Array.of(4))
     assert.deepEqual(await state.originalStorageCache.get(address, slot), Uint8Array.of(3))
-    vi.spyOn(state, 'flush').mockRejectedValueOnce(new Error('flush boom'))
+    vi.spyOn(state['_caches']!.code!, 'pendingWrites').mockImplementationOnce(() => {
+      throw new Error('flush boom')
+    })
     try {
       await state.revert()
       assert.fail('expected revert flush error')

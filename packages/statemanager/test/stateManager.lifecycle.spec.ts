@@ -87,6 +87,27 @@ describe.each(['simple', 'rpc'] as const)('%s account lifecycle', (kind) => {
     assert.deepEqual(await state.getStorage(address, slots[1]), new Uint8Array())
   })
 
+  it('keeps matching code and restores it after reverting a codeHash replacement', async () => {
+    const state = await setup()
+    const localCode = hexToBytes('0x6002')
+    await state.putCode(address, localCode)
+    await state.modifyAccountFields(address, { balance: 12n })
+    assert.deepEqual(await state.getCode(address), localCode)
+
+    await state.checkpoint()
+    const account = (await state.getAccount(address))!
+    account.codeHash = new Uint8Array(32).fill(7)
+    await state.putAccount(address, account)
+    assert.isEmpty(await state.getCode(address))
+    assert.strictEqual(await state.getCodeSize(address), 0)
+    await state.revert()
+    assert.deepEqual(await state.getCode(address), localCode)
+
+    await state.putAccount(address, new Account(0n, 13n))
+    assert.isEmpty(await state.getCode(address))
+    assert.deepEqual(await state.getCode(neighbor), code)
+  })
+
   it('clears cached and uncached storage while retaining code and other accounts', async () => {
     const state = await setup()
     await state.getStorage(address, slots[0])
@@ -133,6 +154,13 @@ describe.each(['simple', 'rpc'] as const)('%s account lifecycle', (kind) => {
   })
 
   if (kind === 'simple') {
+    it('keeps code when putCode creates the account', async () => {
+      const state = new SimpleStateManager()
+      await state.putCode(address, code)
+      assert.deepEqual(await state.getCode(address), code)
+      assert.isTrue((await state.getAccount(address))!.isContract())
+    })
+
     it('keeps deletion and storage clearing isolated from a shallow copy', async () => {
       const state = await setup()
       const copy = state.shallowCopy()
@@ -145,6 +173,14 @@ describe.each(['simple', 'rpc'] as const)('%s account lifecycle', (kind) => {
       }
     })
   } else {
+    it('reloads provider bytecode when its codeHash is restored locally', async () => {
+      const state = await setup()
+      const original = (await state.getAccount(address))!
+      await state.putCode(address, hexToBytes('0x6002'))
+      await state.putAccount(address, original)
+      assert.deepEqual(await state.getCode(address), code)
+    })
+
     it('treats a code deletion marker as a cache hit', async () => {
       const state = await setup()
       assert.instanceOf(state, RPCStateManager)

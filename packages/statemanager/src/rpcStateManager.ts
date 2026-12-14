@@ -4,6 +4,7 @@ import { RLP } from '@tvmjs/rlp'
 import {
   Account,
   EthereumJSErrorWithoutCode,
+  KECCAK256_NULL,
   bigIntToHex,
   bytesToHex,
   createAccount,
@@ -88,6 +89,7 @@ export class RPCStateManager implements StateManagerInterface {
    * @param blockTag - the new block tag to use when querying the provider
    */
   setBlockTag(blockTag: bigint | 'earliest'): void {
+    this.assertNoCheckpoints('change block tag')
     this._blockTag = blockTag === 'earliest' ? blockTag : bigIntToHex(blockTag)
     this.clearCaches()
     if (this.DEBUG) this._debug(`setting block tag to ${this._blockTag}`)
@@ -98,12 +100,19 @@ export class RPCStateManager implements StateManagerInterface {
    * initially be retrieved from the provider
    */
   clearCaches(): void {
+    this.assertNoCheckpoints('clear caches')
     // A reset invalidates pending provider reads even when the block tag is reused.
     this._cacheGeneration++
     this._caches.clear()
     this.originalStorageCache.clear()
     this._tokenIdStack = [new Set()]
     this._clearedStorageStack = [new Set()]
+  }
+
+  private assertNoCheckpoints(operation: string): void {
+    if (this.checkpointDepth !== 0) {
+      throw EthereumJSErrorWithoutCode(`Cannot ${operation} while checkpoints are open`)
+    }
   }
 
   /**
@@ -115,12 +124,24 @@ export class RPCStateManager implements StateManagerInterface {
   async getCode(address: Address): Promise<Uint8Array> {
     const cached = this._caches.code?.get(address)
     if (cached !== undefined) return cached.code ?? new Uint8Array()
+    // A local account replacement can disagree with the provider's fixed block.
+    // Reload only code that actually belongs to the current account.
+    const account = this._caches.account?.get(address)
+    let expectedHash: Uint8Array | undefined
+    if (account !== undefined) {
+      if (account.accountRLP === undefined) return new Uint8Array()
+      expectedHash = createAccountFromRLP(account.accountRLP).codeHash
+      if (equalsBytes(expectedHash, KECCAK256_NULL)) return new Uint8Array()
+    }
     const generation = this._cacheGeneration
     const code = await fetchFromProvider(this._provider, {
       method: 'eth_getCode',
       params: [address.toString(), this._blockTag],
     })
     const codeBytes = toBytes(code)
+    if (expectedHash !== undefined && !equalsBytes(this.keccakFunction(codeBytes), expectedHash)) {
+      return new Uint8Array()
+    }
     if (generation === this._cacheGeneration) this._caches.code?.put(address, codeBytes)
     return codeBytes
   }
@@ -281,6 +302,14 @@ export class RPCStateManager implements StateManagerInterface {
     this._cacheGeneration++
     if (account !== undefined) {
       this._caches.account!.put(address, account)
+      const cachedCode = this._caches.code?.peek(address)
+      if (cachedCode !== undefined) {
+        const cachedCodeHash =
+          cachedCode.code === undefined ? KECCAK256_NULL : this.keccakFunction(cachedCode.code)
+        if (!equalsBytes(cachedCodeHash, account.codeHash)) {
+          this._caches.code?.invalidate(address)
+        }
+      }
     } else {
       this._caches.deleteAccount(address)
       this._clearedStorageStack[this._clearedStorageStack.length - 1].add(address.toString())

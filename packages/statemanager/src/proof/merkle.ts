@@ -122,8 +122,19 @@ export async function addMerkleStateStorageProof(
   address: Address,
   safe: boolean = false,
 ) {
+  return sm['_withStateLock'](() =>
+    addMerkleStateStorageProofUnlocked(sm, storageProof, storageHash, address, safe),
+  )
+}
+
+async function addMerkleStateStorageProofUnlocked(
+  sm: MerkleStateManager,
+  storageProof: StorageProof[],
+  storageHash: PrefixedHexString,
+  address: Address,
+  safe: boolean,
+) {
   const storageRoot = hexToBytes(storageHash)
-  let account: ReturnType<typeof createAccountFromRLP> | undefined
   if (safe) {
     const stateTrie = sm['_trie']
     // A missing node in a partial trie is not an authenticated absent account.
@@ -131,7 +142,7 @@ export async function addMerkleStateStorageProof(
     const accountRLP = equalsBytes(stateTrie.root(), stateTrie.EMPTY_TRIE_ROOT)
       ? null
       : await stateTrie.get(address.bytes, true)
-    account = accountRLP === null ? undefined : createAccountFromRLP(accountRLP)
+    const account = accountRLP === null ? undefined : createAccountFromRLP(accountRLP)
     if (!equalsBytes(storageRoot, account?.storageRoot ?? KECCAK256_RLP)) {
       throw EthereumJSErrorWithoutCode(
         'Invalid proof provided: storageHash does not match authenticated account storageRoot',
@@ -145,17 +156,51 @@ export async function addMerkleStateStorageProof(
     await verifyStorageProofs(stateTrie, storageRoot, storageProof)
   }
 
-  const trie = sm['_getStorageTrie'](address, account)
-  trie.root(storageRoot)
+  let importTrie: MerklePatriciaTrie
+  if (safe) {
+    const addressHash = sm['keccakFunction'](address.bytes)
+    const keyPrefix = sm['_prefixStorageTrieKeys'] ? addressHash.slice(0, 7) : undefined
+    // Import authenticated proof nodes via a detached view sharing the backing database
+    // so live cached storage tries (e.g. dirty cleared or mutated accounts) are never rewound.
+    importTrie = sm['_trie'].shallowCopy(false, {
+      keyPrefix,
+      useNodePruning: false,
+      useRootPersistence: false,
+    })
+    importTrie.root(storageRoot)
+    importTrie.flushCheckpoints()
+  } else {
+    importTrie = sm['_getStorageTrie'](address)
+    importTrie.root(storageRoot)
+  }
   for (let i = 0; i < storageProof.length; i++) {
     await updateMPTFromMerkleProof(
-      trie,
+      importTrie,
       storageProof[i].proof.map((e) => hexToBytes(e)),
       // Safe imports have already authenticated every path before any writes.
       // Keep database key prefixes separate from the logical proof root.
       false,
     )
   }
+  sm['_caches']?.storage?.invalidateCleanAddress(address)
+  if (!safe && sm['_checkpointCount'] === 0) {
+    sm.originalStorageCache.invalidateAddress(address)
+  } else {
+    // Preserve authoritative pre-transaction values cached in originalStorageCache.
+    // Only upgrade placeholders that were cached while a partial trie lacked proof nodes.
+    for (const key of sm.originalStorageCache.getProvisionalKeys(address)) {
+      try {
+        const raw = await importTrie.get(key, true)
+        const decoded = RLP.decode(raw ?? new Uint8Array(0)) as Uint8Array
+        sm.originalStorageCache.resolveProvisional(address, key, decoded)
+      } catch (error) {
+        if (!(error instanceof Error && error.message === 'Missing node in DB')) throw error
+      }
+    }
+  }
+  // Imported account paths can turn an earlier missing-node lookup into a
+  // readable account at the same root. Keep caller-owned dirty cache writes.
+  sm['_caches']?.account?.invalidateClean(address)
 }
 
 /**
@@ -198,6 +243,14 @@ export async function addMerkleStateProofData(
   proof: Proof | Proof[],
   safe: boolean = false,
 ) {
+  return sm['_withStateLock'](() => addMerkleStateProofDataUnlocked(sm, proof, safe))
+}
+
+async function addMerkleStateProofDataUnlocked(
+  sm: MerkleStateManager,
+  proof: Proof | Proof[],
+  safe: boolean,
+) {
   const proofs = Array.isArray(proof) ? proof : [proof]
   if (safe) {
     const trie = sm['_trie']
@@ -220,17 +273,13 @@ export async function addMerkleStateProofData(
     }
   }
   for (const item of proofs) {
+    const address = createAddressFromString(item.address)
     await updateMPTFromMerkleProof(
       sm['_trie'],
       item.accountProof.map((e) => hexToBytes(e)),
     )
-    await addMerkleStateStorageProof(
-      sm,
-      item.storageProof,
-      item.storageHash,
-      createAddressFromString(item.address),
-      safe,
-    )
+    sm['_caches']?.account?.invalidateClean(address)
+    await addMerkleStateStorageProofUnlocked(sm, item.storageProof, item.storageHash, address, safe)
   }
 }
 

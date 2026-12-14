@@ -67,7 +67,14 @@ describe.each([undefined, CacheType.ORDERED_MAP, CacheType.LRU])(
           const { state, trie } = await setup()
           const root = await state.getStateRoot()
           const error = new Error('account save failed')
-          vi.spyOn(state, 'putAccount').mockRejectedValueOnce(error)
+          const cache = state['_caches']?.account
+          if (cache) {
+            vi.spyOn(cache, 'put').mockImplementationOnce(() => {
+              throw error
+            })
+          } else {
+            vi.spyOn(trie, 'put').mockRejectedValueOnce(error)
+          }
           const value = method === 'putStorage' ? Uint8Array.of(9) : new Uint8Array()
           const write = () =>
             method === 'putStorage'

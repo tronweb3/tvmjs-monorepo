@@ -241,6 +241,16 @@ describe.each([TronMainnet, TronNile, TronShasta])('RPC state on $name', (chain)
     assert.deepEqual(await state.getStorage(contract, slot), Uint8Array.of(4))
   })
 
+  it('does not reset checkpoint stacks while a checkpoint is open', async () => {
+    const state = new RPCStateManager({ common: new Common({ chain }), provider, blockTag })
+    await state.checkpoint()
+    assert.throws(() => state.clearCaches(), /checkpoints are open/)
+    assert.throws(() => state.setBlockTag(2n), /checkpoints are open/)
+    assert.strictEqual(state.checkpointDepth, 1)
+    await state.revert()
+    assert.strictEqual(state.checkpointDepth, 0)
+  })
+
   it.each(['setBlockTag', 'clearCaches'] as const)(
     'invalidates original storage as well as current storage on %s',
     async (reset) => {
