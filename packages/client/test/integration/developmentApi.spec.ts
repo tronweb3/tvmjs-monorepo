@@ -301,7 +301,9 @@ describe('namespaced development APIs', () => {
     async (opcode) => {
       const child = utils.accounts.generateAccount().address.hex
       await node.tre.setAccountCode(child, '00')
-      const extra = opcode === 'd0' ? '60006000' : opcode === 'f1' || opcode === 'f2' ? '6000' : ''
+      // CALLTOKEN requires a valid TRC-10 token ID (> 1_000_000) even when value is 0.
+      const extra =
+        opcode === 'd0' ? '620f42416000' : opcode === 'f1' || opcode === 'f2' ? '6000' : ''
       const args = `6000600060006000${extra}73${child.slice(2)}`
       const overhead = 40
       for (const reserved of [0, 1000]) {
