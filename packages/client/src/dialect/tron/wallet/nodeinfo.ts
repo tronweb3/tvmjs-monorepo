@@ -1,6 +1,7 @@
-import os from 'node:os'
-import v8 from 'node:v8'
+import * as os from 'node:os'
+import * as v8 from 'node:v8'
 
+import { compactResource } from '../../../core/resourceMath.ts'
 import { WITNESS_ADDRESS } from '../../../core/witness.ts'
 import { isVisible } from '../address.ts'
 import { Float } from '../proto.ts'
@@ -14,11 +15,12 @@ import type { Handler, Registry } from '../../registry.ts'
 const BLOCK_INTERVAL_MS = 3_000
 
 /**
- * The node-info response carries a release identifier and matching build
- * number. They stay fixed for response compatibility; this client's own
- * identity is available from the admin route and Server header.
+ * Fixed response baseline, from java-tron's framework/.../program/Version.java
+ * at 5c449a18a2bb995d3b688d1587e664d909b473c7. Execution forkVersion selects
+ * guards independently; this client's identity is on admin and Server headers.
  */
-const NODE_INFO_CODE_VERSION = '4.8.2'
+const NODE_INFO_CODE_VERSION = '4.8.2.3'
+const NODE_INFO_VERSION_NUM = '18830'
 
 /**
  * The stored maintenance time, which only ever moves when a block crosses a
@@ -149,7 +151,7 @@ export function registerNodeInfoHandlers(registry: Registry): void {
       configNodeInfo: {
         codeVersion: NODE_INFO_CODE_VERSION,
         // the build number that ships with the advertised codeVersion
-        versionNum: '18817',
+        versionNum: NODE_INFO_VERSION_NUM,
         p2pVersion: '11111',
         // the P2P listen port, which this node does not open; the HTTP port
         // belongs to a different field
@@ -169,7 +171,7 @@ export function registerNodeInfoHandlers(registry: Registry): void {
         minTimeRatio: new Float(0),
         maxTimeRatio: new Float(5),
         allowCreationOfContracts: 1,
-        allowAdaptiveEnergy: 0,
+        allowAdaptiveEnergy: node.config.chainParameters.allowAdaptiveEnergy,
       },
       machineInfo: machineInfo(),
       cheatWitnessInfoMap: {},
@@ -213,7 +215,7 @@ export function registerNodeInfoHandlers(registry: Registry): void {
           key: 'getCreateNewAccountFeeInSystemContract',
           value: params.createNewAccountFeeInSystemContract,
         },
-        { key: 'getCreateNewAccountBandwidthRate', value: 1 },
+        { key: 'getCreateNewAccountBandwidthRate', value: params.createNewAccountBandwidthRate },
         { key: 'getAllowCreationOfContracts', value: 1 },
         { key: 'getRemoveThePowerOfTheGr', value: -1 },
         { key: 'getEnergyFee', value: params.energyFee },
@@ -222,16 +224,16 @@ export function registerNodeInfoHandlers(registry: Registry): void {
         { key: 'getAllowUpdateAccountName', value: params.allowUpdateAccountName },
         { key: 'getAllowSameTokenName', value: params.allowSameTokenName },
         { key: 'getAllowDelegateResource', value: params.allowDelegateResource },
-        { key: 'getTotalEnergyLimit', value: params.totalEnergyCurrentLimit },
+        { key: 'getTotalEnergyLimit', value: params.totalEnergyLimit },
         { key: 'getAllowTvmTransferTrc10', value: 1 },
-        { key: 'getTotalEnergyCurrentLimit', value: params.totalEnergyCurrentLimit },
+        { key: 'getTotalEnergyCurrentLimit', value: node.totalEnergyCurrentLimit },
         { key: 'getAllowMultiSign', value: params.allowMultiSign },
-        { key: 'getAllowAdaptiveEnergy', value: 0 },
+        { key: 'getAllowAdaptiveEnergy', value: params.allowAdaptiveEnergy },
         {
           key: 'getTotalEnergyTargetLimit',
-          value: Math.floor(params.totalEnergyCurrentLimit / 14400),
+          value: compactResource(node.totalEnergyTargetLimit),
         },
-        { key: 'getTotalEnergyAverageUsage', value: 0 },
+        { key: 'getTotalEnergyAverageUsage', value: node.totalEnergyAverageUsage },
         { key: 'getUpdateAccountPermissionFee', value: params.updateAccountPermissionFee },
         { key: 'getMultiSignFee', value: params.multiSignFee },
         { key: 'getAllowAccountStateRoot', value: 0 },
@@ -241,15 +243,21 @@ export function registerNodeInfoHandlers(registry: Registry): void {
         { key: 'getAllowTvmIstanbul', value: 1 },
         { key: 'getAllowShieldedTRC20Transaction', value: 1 },
         { key: 'getForbidTransferToContract', value: params.forbidTransferToContract },
-        { key: 'getAdaptiveResourceLimitTargetRatio', value: 10 },
-        { key: 'getAdaptiveResourceLimitMultiplier', value: 1000 },
+        {
+          key: 'getAdaptiveResourceLimitTargetRatio',
+          value: params.adaptiveResourceLimitTargetRatio,
+        },
+        {
+          key: 'getAdaptiveResourceLimitMultiplier',
+          value: params.adaptiveResourceLimitMultiplier,
+        },
         { key: 'getChangeDelegation', value: params.allowChangeDelegation },
         { key: 'getWitness127PayPerBlock', value: params.witness127PayPerBlock },
         { key: 'getAllowMarketTransaction', value: 0 },
         { key: 'getMarketSellFee', value: 0 },
         { key: 'getMarketCancelFee', value: 0 },
         { key: 'getAllowPBFT', value: 0 },
-        { key: 'getAllowTransactionFeePool', value: 0 },
+        { key: 'getAllowTransactionFeePool', value: params.allowTransactionFeePool },
         { key: 'getMaxFeeLimit', value: params.maxFeeLimit },
         { key: 'getAllowOptimizeBlackHole', value: 1 },
         { key: 'getAllowNewResourceModel', value: params.allowNewResourceModel },
@@ -262,7 +270,7 @@ export function registerNodeInfoHandlers(registry: Registry): void {
         { key: 'getTotalNetLimit', value: params.totalNetLimit },
         {
           key: 'getAllowHigherLimitForMaxCpuTimeOfOneTx',
-          value: node.runtime.common.activatedProposals.includes(65) ? 1 : 0,
+          value: node.common.isActivatedProposal(65) ? 1 : 0,
         },
         { key: 'getAllowAssetOptimization', value: 1 },
         { key: 'getAllowNewReward', value: 1 },
@@ -283,16 +291,22 @@ export function registerNodeInfoHandlers(registry: Registry): void {
         { key: 'getAllowStrictMath', value: 1 },
         { key: 'getConsensusLogicOptimization', value: 1 },
         { key: 'getAllowTvmCancun', value: 1 },
-        { key: 'getAllowTvmBlob', value: 1 },
+        { key: 'getAllowTvmBlob', value: node.common.isActivatedProposal(89) ? 1 : 0 },
         { key: 'getAllowTvmSelfdestructRestriction', value: 1 },
         { key: 'getProposalExpireTime', value: 259_200_000 },
         {
           key: 'getAllowTvmOsaka',
-          value: node.runtime.common.activatedProposals.includes(96) ? 1 : 0,
+          value: node.common.isActivatedProposal(96) ? 1 : 0,
         },
-        { key: 'getAllowTvmPrague', value: 0 },
-        { key: 'getAllowHardenResourceCalculation', value: 0 },
+        { key: 'getAllowTvmPrague', value: node.common.isActivatedProposal(95) ? 1 : 0 },
+        {
+          key: 'getAllowHardenResourceCalculation',
+          value: node.common.isActivatedProposal(97) ? 1 : 0,
+        },
         { key: 'getAllowHardenExchangeCalculation', value: 0 },
+        // This local profile always uses independent full-slot storage keys.
+        // P99-off legacy row aliases and old-row migration are unsupported.
+        { key: 'getAllowOptimizeTvmStorage', value: 1 },
       ],
     }
   })

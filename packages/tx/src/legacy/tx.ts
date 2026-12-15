@@ -33,47 +33,19 @@ import type {
 export type TxData = AllTypesTxData[typeof TransactionType.Legacy]
 export type TxValuesArray = AllTypesTxValuesArray[typeof TransactionType.Legacy]
 
-function meetsEIP155(_v: bigint, chainId: bigint) {
-  const v = Number(_v)
-  const chainIdDoubled = Number(chainId) * 2
-  return v === chainIdDoubled + 35 || v === chainIdDoubled + 36
-}
-
-/**
- * Validates tx's `v` value and extracts the chain id
- */
-function validateVAndExtractChainID(common: Common, _v?: bigint): bigint | undefined {
-  let chainIdBigInt
-  const v = _v !== undefined ? Number(_v) : undefined
-  // Check for valid v values in the scope of a signed legacy tx
-  if (v !== undefined) {
-    // v is 1. not matching the EIP-155 chainId included case and...
-    // v is 2. not matching the classic v=27 or v=28 case
-    if (v < 37 && v !== 27 && v !== 28) {
-      throw EthereumJSErrorWithoutCode(
-        `Legacy txs need either v = 27/28 or v >= 37 (EIP-155 replay protection), got v = ${v}`,
-      )
-    }
+function validateLegacyV(common: Common, v?: bigint): void {
+  if (v === undefined || v === 27n || v === 28n) return
+  if (v < 37n) {
+    throw EthereumJSErrorWithoutCode(
+      `Legacy txs need either v = 27/28 or v >= 37 (EIP-155 replay protection), got v = ${v}`,
+    )
   }
-
-  // No unsigned tx and EIP-155 activated and chain ID included
-  if (v !== undefined && v !== 0 && common.isActivatedEIP(607) && v !== 27 && v !== 28) {
-    if (!meetsEIP155(BigInt(v), common.chainId())) {
-      throw EthereumJSErrorWithoutCode(
-        `Incompatible EIP155-based V ${v} and chain id ${common.chainId()}. See the Common parameter of the Transaction constructor to set the chain id.`,
-      )
-    }
-    // Derive the original chain ID
-    let numSub
-    if ((v - 35) % 2 === 0) {
-      numSub = 35
-    } else {
-      numSub = 36
-    }
-    // Use derived chain ID to create a proper Common
-    chainIdBigInt = BigInt(v - numSub) / BIGINT_2
+  // EIP-155 encodes v as 2 * chainId + 35 + parity.
+  if (common.isActivatedEIP(607) && (v - 35n) / BIGINT_2 !== common.chainId()) {
+    throw EthereumJSErrorWithoutCode(
+      `Incompatible EIP155-based V ${v} and chain id ${common.chainId()}. See the Common parameter of the Transaction constructor to set the chain id.`,
+    )
   }
-  return chainIdBigInt
 }
 
 /**
@@ -131,12 +103,7 @@ export class LegacyTx implements TransactionInterface<typeof TransactionType.Leg
     // Everything from BaseTransaction done here
     this.common.updateParams(opts.params ?? paramsTx) // TODO should this move higher?
 
-    const chainId = validateVAndExtractChainID(this.common, this.v)
-    if (chainId !== undefined && chainId !== this.common.chainId()) {
-      throw EthereumJSErrorWithoutCode(
-        `Common chain ID ${this.common.chainId} not matching the derived chain ID ${chainId}`,
-      )
-    }
+    validateLegacyV(this.common, this.v)
 
     this.keccakFunction = this.common.customCrypto.keccak256 ?? keccak_256
 
@@ -144,20 +111,11 @@ export class LegacyTx implements TransactionInterface<typeof TransactionType.Leg
       throw EthereumJSErrorWithoutCode('gas limit * gasPrice cannot exceed MAX_INTEGER (2^256-1)')
     }
 
-    if (this.common.isActivatedEIP(607)) {
-      if (!this.isSigned()) {
-        this.activeCapabilities.push(Capability.EIP155ReplayProtection)
-      } else {
-        // EIP155 spec:
-        // If block.number >= 2,675,000 and v = CHAIN_ID * 2 + 35 or v = CHAIN_ID * 2 + 36
-        // then when computing the hash of a transaction for purposes of signing or recovering
-        // instead of hashing only the first six elements (i.e. nonce, gasprice, startgas, to, value, data)
-        // hash nine elements, with v replaced by CHAIN_ID, r = 0 and s = 0.
-        // v and chain ID meet EIP-155 conditions
-        if (meetsEIP155(this.v!, this.common.chainId())) {
-          this.activeCapabilities.push(Capability.EIP155ReplayProtection)
-        }
-      }
+    if (
+      this.common.isActivatedEIP(607) &&
+      (!this.isSigned() || (this.v !== 27n && this.v !== 28n))
+    ) {
+      this.activeCapabilities.push(Capability.EIP155ReplayProtection)
     }
 
     const freeze = opts?.freeze ?? true
@@ -419,7 +377,14 @@ export class LegacyTx implements TransactionInterface<typeof TransactionType.Leg
    * @returns Array containing validation error messages
    */
   getValidationErrors(): string[] {
-    return Legacy.getValidationErrors(this)
+    const errors = Legacy.getValidationErrors(this)
+    if (
+      !this.isSigned() &&
+      (this.v !== undefined || this.r !== undefined || this.s !== undefined)
+    ) {
+      errors.push('Incomplete legacy signature: v, r and s must all be present')
+    }
+    return errors
   }
 
   /**

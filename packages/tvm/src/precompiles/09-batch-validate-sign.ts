@@ -1,4 +1,3 @@
-import { TVMError } from '../errors.ts'
 import { OOGResult } from '../tvm.ts'
 import type { ExecResult } from '../types.ts'
 import { DataWord } from './dataWord.ts'
@@ -33,17 +32,21 @@ export function precompile09(opts: PrecompileInput): ExecResult {
     const hash = words[0].data
     const returnValue = new Uint8Array(DataWord.WORD_SIZE)
 
-    const signaturesOffset = words[1].intValueSafe() / DataWord.WORD_SIZE
+    const signaturesOffset = Math.floor(words[1].intValueSafe() / DataWord.WORD_SIZE)
+    const addressesOffset = Math.floor(words[2].intValueSafe() / DataWord.WORD_SIZE)
+    // Java checks both declared counts before extracting either array.
+    if (signaturesOffset >= words.length || addressesOffset >= words.length) {
+      throw new RangeError('ABI array offset exceeds calldata bounds')
+    }
     const signatureCount = extractArrayLength(words, signaturesOffset)
-    if (signatureCount === 0 || signatureCount > MAX_SIZE) {
+    const addressCount = extractArrayLength(words, addressesOffset)
+    if (signatureCount === 0 || signatureCount > MAX_SIZE || addressCount > MAX_SIZE) {
       return {
         executionGasUsed: gasUsed,
         returnValue,
       }
     }
 
-    const addressesOffset = words[2].intValueSafe() / DataWord.WORD_SIZE
-    const addressCount = extractArrayLength(words, addressesOffset)
     if (signatureCount !== addressCount) {
       return {
         executionGasUsed: gasUsed,
@@ -68,9 +71,8 @@ export function precompile09(opts: PrecompileInput): ExecResult {
     }
   } catch {
     return {
-      executionGasUsed: opts.gasLimit,
-      returnValue: new Uint8Array(),
-      exceptionError: new TVMError(TVMError.errorMessages.UNKNOWN),
+      executionGasUsed: gasUsed,
+      returnValue: new Uint8Array(DataWord.WORD_SIZE),
     }
   }
 }

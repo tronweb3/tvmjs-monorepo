@@ -3,6 +3,7 @@ import { isIP } from 'node:net'
 
 import { CLIENT_NAME, CLIENT_VERSION } from '../config.ts'
 import { BlockTimeChangeError } from '../core/mining.ts'
+import { TraceError, TraceReplayError } from '../development/traceErrors.ts'
 import { BodyFormatError, allowHeader } from '../dialect/httpDialect.ts'
 import { defaultRegistry } from '../dialect/index.ts'
 import { TextBody } from '../dialect/registry.ts'
@@ -254,9 +255,11 @@ async function serveRPC(
   params: HandlerParams,
 ): Promise<void> {
   const id = (params.id as number | string | null | undefined) ?? null
+  let method: string | undefined
   try {
+    method = String(params.method ?? '')
     const result = await requestWire(provider, {
-      method: String(params.method ?? ''),
+      method,
       params: (params.params ?? []) as HandlerParams,
     })
     sendJSON(dialect, res, 200, { jsonrpc: '2.0', id, result })
@@ -267,13 +270,18 @@ async function serveRPC(
         : err instanceof InvalidParamsError
           ? -32602
           : -32000
+    const error =
+      method === 'debug_traceTransaction' && code === -32000 && !(err instanceof TraceError)
+        ? new TraceReplayError()
+        : err
     sendJSON(dialect, res, 200, {
       jsonrpc: '2.0',
       id,
       error: {
         code,
-        message: String((err as Error).message ?? err),
-        ...(err instanceof BlockTimeChangeError ? { data: err.data } : {}),
+        message: String((error as Error)?.message ?? error),
+        ...(error instanceof BlockTimeChangeError ? { data: error.data } : {}),
+        ...(error instanceof TraceError ? { data: { reason: error.reason } } : {}),
       },
     })
   }

@@ -1,4 +1,4 @@
-# @tvmjs/binarytree `1.2.0` (EXPERIMENTAL)
+# @tvmjs/binarytree `1.2.1` (EXPERIMENTAL)
 
 | Implementation of Binary Trees as specified in [EIP-7864](https://eips.ethereum.org/EIPS/eip-7864). Part of the [TVMJS](https://github.com/tronweb3/tvmjs-monorepo) project, forked from [EthereumJS](https://github.com/ethereumjs/ethereumjs-monorepo). |
 | --- |
@@ -10,6 +10,7 @@
 ## Table of Contents
 
 - [Installation](#installation)
+- [Known Limitations](#known-limitations)
 - [Upstream](#upstream)
 - [License](#license)
 
@@ -20,6 +21,13 @@ To obtain the latest version, simply install the project using `npm`:
 ```shell
 npm install @tvmjs/binarytree
 ```
+
+## Known Limitations
+
+- **Non-existence proofs are not reliable against untrusted provers.** Node hashes do not commit to the node type, so a stem node can be replaced by an internal node with the same hash. `verifyBinaryProof()` may then report an existing key as absent. Existence proofs bind to the authenticated stem and traversal path.
+- **The root format may change.** Removing this ambiguity requires domain-separated hashing, which changes all non-empty roots. Persisted roots from this version may not be readable as-is after that change.
+- TVMJS does not activate EIP-7864 for TRON execution. This package is used only when you construct binary-tree state directly; MPT-based state is unaffected.
+
 ## Upstream
 
 This package is part of the [TVMJS](https://github.com/tronweb3/tvmjs-monorepo) project, a TypeScript implementation of the TRON Virtual Machine (TVM) forked from the [EthereumJS](https://github.com/ethereumjs/ethereumjs-monorepo) monorepo. We gratefully acknowledge the EthereumJS team for building and maintaining the original implementation.

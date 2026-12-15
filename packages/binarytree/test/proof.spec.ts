@@ -75,7 +75,7 @@ describe('binary tree proof', async () => {
 
     const proof = await tree1.createBinaryProof(fakeKey)
     const proofValue = await verifyBinaryProof(tree1.root(), fakeKey, proof)
-    assert.deepEqual(proofValue, undefined, 'verify proof of non-existence should return undefined')
+    assert.isNull(proofValue, 'verify proof of non-existence should return null')
   })
 
   it('should verify non-existence proofs ending at an internal node', async () => {

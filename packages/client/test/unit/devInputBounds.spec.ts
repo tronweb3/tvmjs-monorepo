@@ -1,5 +1,6 @@
 import { rejects } from 'node:assert/strict'
 import { nodeCore } from '../../src/core/nodeAccess.ts'
+import { advanceMiningTime } from '../advanceMiningTime.ts'
 import { createNode } from '../createNode.ts'
 
 import { assert, beforeEach, describe, it, vi } from 'vitest'
@@ -57,10 +58,10 @@ describe('development block and clock inputs', () => {
       for (const seconds of [NaN, -1, 1.5, 61]) {
         await rejects(node.tre.blockTime(seconds), /must be/)
       }
-      await vi.advanceTimersByTimeAsync(1000)
+      await advanceMiningTime(node, 1000)
       assert.strictEqual(nodeCore(node).head().number, height + 1n)
       await node.tre.blockTime(0)
-      await vi.advanceTimersByTimeAsync(1000)
+      await advanceMiningTime(node, 1000)
       assert.strictEqual(nodeCore(node).head().number, height + 1n)
     } finally {
       await node.tre.blockTime(0)

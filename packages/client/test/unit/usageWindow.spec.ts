@@ -18,6 +18,7 @@ describe('windowed usage', () => {
   })
 
   it('decays by whole slots, rounding the average', () => {
+    assert.strictEqual(windowedUsage(1_000_000_000_044, t0, t0 + 7200 * 3000, 0), 750_000_000_033)
     // 60 slots later: round(9688 × 28740 / 28800) = 9668 → floor(278.44) = 278
     assert.strictEqual(windowedUsage(279, t0, t0 + 180_000, 0), 278)
     // a charge on top of the decayed average: floor((9668 + 9688) × 0.0288) = 557

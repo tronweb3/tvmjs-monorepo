@@ -70,9 +70,11 @@ export async function updateMPTFromMerkleProof(
     } as PutBatch
   })
 
+  // The database namespace is not part of the Merkle root.
+  const proofRoot = opStack[0]?.key.subarray(trie['_opts'].keyPrefix?.length ?? 0)
   if (shouldVerifyRoot) {
-    if (opStack[0] !== undefined && opStack[0] !== null) {
-      if (!equalsBytes(trie.root(), opStack[0].key)) {
+    if (proofRoot !== undefined) {
+      if (!equalsBytes(trie.root(), proofRoot)) {
         throw EthereumJSErrorWithoutCode('The provided proof does not have the expected trie root')
       }
     } else {
@@ -85,9 +87,7 @@ export async function updateMPTFromMerkleProof(
   }
 
   await trie['_db'].batch(opStack)
-  if (opStack[0] !== undefined) {
-    return opStack[0].key
-  }
+  return proofRoot
 }
 
 /**
@@ -114,6 +114,8 @@ export async function verifyMPTWithMerkleProof(
   `,
       ['VERIFY_PROOF'],
     )
+  if (proof.length === 0 && equalsBytes(rootHash, trie.EMPTY_TRIE_ROOT)) return null
+
   const proofTrie = new MerklePatriciaTrie({
     root: rootHash,
     useKeyHashingFunction: trie['_opts'].useKeyHashingFunction,

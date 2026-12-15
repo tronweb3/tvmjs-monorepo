@@ -1,5 +1,6 @@
 import { bytesToHex, setLengthRight } from '@tvmjs/util'
 
+import { TVMError } from '../errors.ts'
 import { OOGResult, TVMErrorResult } from '../tvm.ts'
 
 import { getPrecompileName } from './index.ts'
@@ -23,9 +24,10 @@ export function precompile06(opts: PrecompileInput): ExecResult {
   let returnData
   try {
     returnData = (opts._TVM as TVM)['_bn254'].add(input)
-  } catch (e: any) {
+  } catch (e) {
+    if (!(e instanceof TVMError)) throw e
     if (opts._debug !== undefined) {
-      opts._debug(`${pName} failed: ${e.message}`)
+      opts._debug(`${pName} failed: ${e.error}`)
     }
     return TVMErrorResult(e, opts.gasLimit)
   }

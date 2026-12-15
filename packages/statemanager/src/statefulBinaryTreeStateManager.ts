@@ -12,6 +12,7 @@ import {
   BinaryTreeLeafType,
   EthereumJSErrorWithoutCode,
   KECCAK256_NULL,
+  Lock,
   MapDB,
   bigIntToBytes,
   bytesToBigInt,
@@ -23,8 +24,7 @@ import {
   decodeBinaryTreeLeafBasicData,
   encodeBinaryTreeLeafBasicData,
   equalsBytes,
-  generateBinaryTreeChunkSuffixes,
-  generateBinaryTreeCodeStems,
+  getBinaryTreeIndicesForCodeChunk,
   getBinaryTreeKeyForStorageSlot,
   getBinaryTreeStem,
   hexToBigInt,
@@ -59,6 +59,7 @@ const ZEROVALUE = '0x00000000000000000000000000000000000000000000000000000000000
 export class StatefulBinaryTreeStateManager implements StateManagerInterface {
   protected _debug: Debugger
   protected _caches?: Caches
+  private readonly stateLock = new Lock()
 
   preStateRoot: Uint8Array
   originalStorageCache: OriginalStorageCache
@@ -67,6 +68,10 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
   protected _tree: BinaryTree
 
   protected _checkpointCount: number
+
+  get checkpointDepth(): number {
+    return this._checkpointCount
+  }
 
   // Post-state provided from the executionWitness.
   // Should not update. Used for comparing our computed post-state with the canonical one.
@@ -114,7 +119,9 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
    * Gets the account associated with `address` or `undefined` if account does not exist
    * @param address - Address of the `account` to get
    */
-  getAccount = async (address: Address): Promise<Account | undefined> => {
+  getAccount = (address: Address) => this.withStateLock(() => this.readAccount(address))
+
+  private readAccount = async (address: Address): Promise<Account | undefined> => {
     const elem = this._caches?.account?.get(address)
     if (elem !== undefined) {
       return elem.accountRLP !== undefined
@@ -122,6 +129,12 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
         : undefined
     }
 
+    const account = await this.readTreeAccount(address)
+    if (account === undefined) this._caches?.account?.put(address, undefined, false, false)
+    return account
+  }
+
+  private async readTreeAccount(address: Address): Promise<Account | undefined> {
     const stem = getBinaryTreeStem(this.hashFunction, address, 0)
 
     // First retrieve the account "header" values from the trie
@@ -152,7 +165,6 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
       if (this.DEBUG) {
         this._debug(`getAccount address=${address.toString()} from DB (non-existent)`)
       }
-      this._caches?.account?.put(address, account)
     }
 
     if (this.DEBUG) {
@@ -205,13 +217,22 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
    * @param address - Address under which to store `account`
    * @param account - The account to store or undefined if to be deleted
    */
-  putAccount = async (address: Address, account?: Account): Promise<void> => {
+  putAccount = (address: Address, account?: Account) =>
+    this.withStateLock(() => this.writeAccount(address, account))
+
+  private writeAccount = async (address: Address, account?: Account): Promise<void> => {
     if (this.DEBUG) {
       this._debug(
-        `putAccount address=${address} nonce=${account?.nonce} balance=${
-          account?.balance
-        } contract=${account && account.isContract() ? 'yes' : 'no'} empty=${
-          account && account.isEmpty() ? 'yes' : 'no'
+        `putAccount address=${address} nonce=${account?._nonce} balance=${
+          account?._balance
+        } contract=${account?._codeHash !== null && account?.isContract() ? 'yes' : 'no'} empty=${
+          account !== undefined &&
+          account._nonce !== null &&
+          account._balance !== null &&
+          account._codeHash !== null &&
+          account.isEmpty()
+            ? 'yes'
+            : 'no'
         }`,
       )
     }
@@ -220,15 +241,54 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
         await this._writeAccountToTree(address, account)
       } else {
         // Delete account
-        await this.deleteAccount(address)
+        await this.removeAccount(address)
       }
     } else {
       if (account !== undefined) {
-        this._caches?.account?.put(address, account, true)
+        this._caches.account.put(address, account, true)
       } else {
-        this._caches?.account?.del(address)
+        this._caches.deleteAccount(address)
       }
     }
+    if (account !== undefined && this._caches?.code !== undefined) {
+      const cachedCode = this._caches.code.peek(address)
+      if (cachedCode !== undefined) {
+        if (account._codeHash === null) {
+          this._caches.code.invalidate(address)
+        } else {
+          const cachedCodeHash =
+            cachedCode.code !== undefined ? keccak_256(cachedCode.code) : KECCAK256_NULL
+          if (!equalsBytes(cachedCodeHash, account._codeHash)) {
+            this._caches.code.invalidate(address)
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Hydrate unloaded partial-account fields from the tree (or zero defaults for
+   * a brand-new account) so encoding BasicData/CodeHash never throws.
+   */
+  private async hydrateAccount(address: Address, account: Account): Promise<Account> {
+    if (
+      account._version !== null &&
+      account._nonce !== null &&
+      account._balance !== null &&
+      account._codeSize !== null &&
+      account._codeHash !== null
+    ) {
+      return account
+    }
+    const stored = await this.readTreeAccount(address)
+    return createPartialAccount({
+      version: account._version ?? stored?._version ?? 0,
+      nonce: account._nonce ?? stored?._nonce ?? 0n,
+      balance: account._balance ?? stored?._balance ?? 0n,
+      codeSize: account._codeSize ?? stored?._codeSize ?? 0,
+      codeHash: account._codeHash ?? stored?._codeHash ?? KECCAK256_NULL,
+      storageRoot: account._storageRoot ?? stored?._storageRoot ?? KECCAK256_NULL,
+    })
   }
 
   /** Writes account data or a deletion directly to the tree without updating caches. */
@@ -237,13 +297,14 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
     if (account === undefined && equalsBytes(this._tree.root(), this._tree.EMPTY_TREE_ROOT)) {
       return
     }
+    const hydrated = account === undefined ? undefined : await this.hydrateAccount(address, account)
     const stem = getBinaryTreeStem(this.hashFunction, address, 0)
     await this._tree.put(
       stem,
       [BinaryTreeLeafType.BasicData, BinaryTreeLeafType.CodeHash],
       [
-        account === undefined ? null : encodeBinaryTreeLeafBasicData(account),
-        account?.codeHash ?? null,
+        hydrated === undefined ? null : encodeBinaryTreeLeafBasicData(hydrated),
+        hydrated?.codeHash ?? null,
       ],
     )
   }
@@ -252,7 +313,9 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
    * Deletes an account from state under the provided `address`.
    * @param address - Address of the account which should be deleted
    */
-  deleteAccount = async (address: Address): Promise<void> => {
+  deleteAccount = (address: Address) => this.withStateLock(() => this.removeAccount(address))
+
+  private removeAccount = async (address: Address): Promise<void> => {
     if (this.DEBUG) {
       this._debug(`Delete account ${address}`)
     }
@@ -265,185 +328,187 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
   }
 
   modifyAccountFields = async (address: Address, accountFields: AccountFields): Promise<void> => {
-    await modifyAccountFields(this, address, accountFields)
+    await this.withStateLock(() => this.updateAccountFields(address, accountFields))
   }
-  putCode = async (address: Address, value: Uint8Array): Promise<void> => {
-    if (this.DEBUG) {
-      this._debug(`putCode address=${address.toString()} value=${short(value)}`)
-    }
+  private updateAccountFields(address: Address, fields: AccountFields) {
+    return modifyAccountFields(
+      { getAccount: this.readAccount, putAccount: this.writeAccount },
+      address,
+      fields,
+    )
+  }
 
-    this._caches?.code?.put(address, value)
-    await this._writeCodeToTree(address, value)
+  putCode = (address: Address, value: Uint8Array): Promise<void> =>
+    this.withStateLock(async () => {
+      if (this.DEBUG) {
+        this._debug(`putCode address=${address.toString()} value=${short(value)}`)
+      }
+
+      await this._writeCodeToTree(address, value)
+      this._caches?.code?.put(address, value, false)
+    })
+
+  // The first stem shares space with the account header and storage. Each
+  // subsequent stem can hold a full node's worth of consecutive chunks.
+  private *codeChunkBatches(address: Address, count: number) {
+    for (let start = 0; start < count; ) {
+      const { treeIndex, subIndex } = getBinaryTreeIndicesForCodeChunk(start)
+      const length = Math.min(count - start, BINARY_TREE_NODE_WIDTH - subIndex)
+      const stem = getBinaryTreeStem(this.hashFunction, address, treeIndex)
+      const suffixes = Array.from({ length }, (_, i) => subIndex + i)
+      yield { stem, suffixes, start }
+      start += length
+    }
   }
 
   private async _writeCodeToTree(address: Address, value: Uint8Array): Promise<void> {
-    const codeHash = keccak_256(value)
-    if (equalsBytes(codeHash, KECCAK256_NULL)) {
-      // If the code hash is the null hash, no code has to be stored
-      return
-    }
+    const cached = this._caches?.account?.get(address)
+    const stored = await this.readTreeAccount(address)
+    const existing =
+      cached === undefined
+        ? stored
+        : cached.accountRLP === undefined
+          ? undefined
+          : createPartialAccountFromRLP(cached.accountRLP)
+    if (existing === undefined && value.length === 0) return
 
-    if ((await this.getAccount(address)) === undefined) {
-      await this.putAccount(address, new Account())
-    }
-    if (this.DEBUG) {
-      this._debug(`Update codeHash (-> ${short(codeHash)}) for account ${address}`)
-    }
-
-    const codeChunks = chunkifyBinaryTreeCode(value)
-    const chunkStems = generateBinaryTreeCodeStems(codeChunks.length, address, this.hashFunction)
-
-    const chunkSuffixes: number[] = generateBinaryTreeChunkSuffixes(codeChunks.length)
-    // Put the code chunks corresponding to the first stem (up to 128 chunks)
-    await this._tree.put(
-      chunkStems[0],
-      chunkSuffixes.slice(
-        0,
-        chunkSuffixes.length <= BINARY_TREE_CODE_OFFSET
-          ? chunkSuffixes.length
-          : BINARY_TREE_CODE_OFFSET,
-      ),
-      codeChunks.slice(
-        0,
-        codeChunks.length <= BINARY_TREE_CODE_OFFSET ? codeChunks.length : BINARY_TREE_CODE_OFFSET,
-      ),
-    )
-
-    // Put additional chunks under additional stems as applicable
-    for (let stem = 1; stem < chunkStems.length; stem++) {
-      const sliceStart = BINARY_TREE_CODE_OFFSET + BINARY_TREE_NODE_WIDTH * (stem - 1)
-      const sliceEnd =
-        value.length <= BINARY_TREE_CODE_OFFSET + BINARY_TREE_NODE_WIDTH * stem
-          ? value.length
-          : BINARY_TREE_CODE_OFFSET + BINARY_TREE_NODE_WIDTH * stem
-      await this._tree.put(
-        chunkStems[stem],
-        chunkSuffixes.slice(sliceStart, sliceEnd),
-        codeChunks.slice(sliceStart, sliceEnd),
-      )
-    }
-    await this.modifyAccountFields(address, {
-      codeHash,
-      codeSize: value.length,
-    })
-  }
-
-  getCode = async (address: Address): Promise<Uint8Array> => {
-    if (this.DEBUG) {
-      this._debug(`getCode address=${address.toString()}`)
-    }
-
-    const elem = this._caches?.code?.get(address)
-    if (elem !== undefined) {
-      return elem.code ?? new Uint8Array(0)
-    }
-
-    const account = await this.getAccount(address)
-    if (!account) {
-      return new Uint8Array(0)
-    }
-    if (!account.isContract()) {
-      return new Uint8Array(0)
-    }
-
-    // allocate the code
-    const codeSize = account.codeSize
-
-    const stems = generateBinaryTreeCodeStems(
-      Math.ceil(codeSize / BINARY_TREE_CODE_CHUNK_SIZE),
-      address,
-      this.hashFunction,
-    )
-    const chunkSuffixes = generateBinaryTreeChunkSuffixes(
-      Math.ceil(codeSize / BINARY_TREE_CODE_CHUNK_SIZE),
-    )
-
-    const chunksByStem = new Array(stems.length)
-    // Retrieve the code chunks stored in the first leaf node
-    chunksByStem[0] = await this._tree.get(
-      stems[0],
-      chunkSuffixes.slice(
-        0,
-        codeSize <= BINARY_TREE_CODE_OFFSET ? codeSize : BINARY_TREE_CODE_OFFSET,
-      ),
-    )
-
-    // Retrieve code chunks on any additional stems
-    for (let stem = 1; stem < stems.length; stem++) {
-      const sliceStart = BINARY_TREE_CODE_OFFSET + BINARY_TREE_NODE_WIDTH * (stem - 1)
-      const sliceEnd =
-        codeSize <= BINARY_TREE_CODE_OFFSET + BINARY_TREE_NODE_WIDTH * stem
-          ? codeSize
-          : BINARY_TREE_CODE_OFFSET + BINARY_TREE_NODE_WIDTH * stem
-      chunksByStem[stem] = await this._tree.get(
-        stems[stem],
-        chunkSuffixes.slice(sliceStart, sliceEnd),
-      )
-    }
-    const chunks = chunksByStem.flat()
-    const code = new Uint8Array(codeSize)
-    // Insert code chunks into final array (skipping PUSHDATA overflow indicator byte)
-    for (let x = 0; x < chunks.length; x++) {
-      if (chunks[x] === undefined)
-        throw EthereumJSErrorWithoutCode(`expected code chunk at index ${x}, got undefined`)
-
-      let lastChunkByteIndex = BINARY_TREE_CODE_CHUNK_SIZE
-      // Determine code ending byte (if we're on the last chunk)
-      if (x === chunks.length - 1) {
-        // On the last chunk, the slice either ends on a partial chunk (if codeSize doesn't exactly fit in full chunks), or a full chunk
-        lastChunkByteIndex = codeSize % BINARY_TREE_CODE_CHUNK_SIZE || BINARY_TREE_CODE_CHUNK_SIZE
+    // Code is written through. Use the stored header so an unrelated pending
+    // nonce or balance change remains discardable until the account is flushed.
+    const header = stored ?? new Account()
+    const chunks = chunkifyBinaryTreeCode(value)
+    const count = Math.max(chunks.length, Math.ceil(header.codeSize / BINARY_TREE_CODE_CHUNK_SIZE))
+    header.codeHash = keccak_256(value)
+    header.codeSize = value.length
+    const multipleStems = count > BINARY_TREE_NODE_WIDTH - BINARY_TREE_CODE_OFFSET
+    if (multipleStems) this._tree.checkpoint()
+    try {
+      for (const { stem, suffixes, start } of this.codeChunkBatches(address, count)) {
+        // A null leaf removes trailing chunks when code shrinks or is cleared.
+        const values: (Uint8Array | null)[] = suffixes.map((_, i) => chunks[start + i] ?? null)
+        if (start === 0) {
+          suffixes.unshift(BinaryTreeLeafType.BasicData, BinaryTreeLeafType.CodeHash)
+          values.unshift(encodeBinaryTreeLeafBasicData(header), header.codeHash)
+        }
+        await this._tree.put(stem, suffixes, values)
       }
-      code.set(
-        chunks[x]!.slice(1, lastChunkByteIndex + 1),
-        code.byteOffset + x * BINARY_TREE_CODE_CHUNK_SIZE,
+      if (count === 0 && stored !== undefined) await this._writeAccountToTree(address, header)
+      if (multipleStems) await this._tree.commit()
+    } catch (error) {
+      if (multipleStems) await this._tree.revert()
+      throw error
+    }
+    const account = existing ?? new Account()
+    account.codeHash = header.codeHash
+    account.codeSize = header.codeSize
+    // A clean cache fill preserves any pre-existing dirty flag on this account.
+    this._caches?.account?.put(address, account, true, false)
+  }
+
+  getCode = (address: Address): Promise<Uint8Array> =>
+    this.withStateLock(async () => {
+      if (this.DEBUG) {
+        this._debug(`getCode address=${address.toString()}`)
+      }
+
+      const elem = this._caches?.code?.get(address)
+      if (elem !== undefined) {
+        return elem.code ?? new Uint8Array(0)
+      }
+
+      const rawAccount = await this.readAccount(address)
+      if (!rawAccount) {
+        return new Uint8Array(0)
+      }
+      const account =
+        rawAccount._codeHash === null || rawAccount._codeSize === null
+          ? await this.hydrateAccount(address, rawAccount)
+          : rawAccount
+      if (!account.isContract()) {
+        return new Uint8Array(0)
+      }
+
+      const codeSize = account.codeSize
+      const code = new Uint8Array(codeSize)
+      const count = Math.ceil(codeSize / BINARY_TREE_CODE_CHUNK_SIZE)
+      for (const { stem, suffixes, start } of this.codeChunkBatches(address, count)) {
+        const chunks = await this._tree.get(stem, suffixes)
+        for (let i = 0; i < suffixes.length; i++) {
+          const chunk = chunks[i]
+          if (chunk === undefined || chunk === null) {
+            throw EthereumJSErrorWithoutCode(
+              `expected code chunk at index ${start + i}, got ${chunk}`,
+            )
+          }
+          // Skip the PUSHDATA overflow indicator and any padding in the final chunk.
+          const offset = (start + i) * BINARY_TREE_CODE_CHUNK_SIZE
+          code.set(
+            chunk.subarray(1, 1 + Math.min(BINARY_TREE_CODE_CHUNK_SIZE, codeSize - offset)),
+            offset,
+          )
+        }
+      }
+      this._caches?.code?.put(address, code, false)
+
+      return code
+    })
+
+  getCodeSize = (address: Address): Promise<number> =>
+    this.withStateLock(async () => {
+      const cached = this._caches?.code?.get(address)
+      if (cached !== undefined) {
+        return cached.code?.length ?? 0
+      }
+      // Respect dirty/clean account cache entries (including codeSize changes
+      // made before the tree is flushed) rather than reading stale tree data.
+      const account = await this.readAccount(address)
+      return account === undefined ? 0 : this.readCodeSize(address, account)
+    })
+
+  private async readCodeSize(address: Address, account: Account): Promise<number> {
+    if (account._codeSize !== null) return account.codeSize
+    // A partial account may omit the size. Recover it from the tree's BasicData.
+    const stem = getBinaryTreeStem(this.hashFunction, address, 0)
+    const [basicData] = await this._tree.get(stem, [BinaryTreeLeafType.BasicData])
+    return basicData === null || basicData === undefined
+      ? 0
+      : decodeBinaryTreeLeafBasicData(basicData).codeSize
+  }
+
+  getStorage = (address: Address, key: Uint8Array): Promise<Uint8Array> =>
+    this.withStateLock(async () => {
+      if (key.length !== 32) {
+        throw EthereumJSErrorWithoutCode('Storage key must be 32 bytes long')
+      }
+      const cachedValue = this._caches?.storage?.get(address, key)
+      if (cachedValue !== undefined) {
+        const decoded = RLP.decode(cachedValue ?? new Uint8Array(0)) as Uint8Array
+        return decoded
+      }
+
+      const account = await this.readAccount(address)
+      if (!account) {
+        return new Uint8Array()
+      }
+      const storageKey = getBinaryTreeKeyForStorageSlot(
+        address,
+        bytesToBigInt(key),
+        this.hashFunction,
       )
-    }
-    this._caches?.code?.put(address, code)
+      const [value] = await this._tree.get(storageKey.slice(0, 31), [storageKey[31]])
+      // A cached write of zero would create a leaf for a missing slot.
+      if (value !== null && value !== undefined) {
+        this._caches?.storage?.put(address, key, RLP.encode(value), false)
+      }
+      return setLengthLeft(value ?? new Uint8Array(0), 32)
+    })
 
-    return code
-  }
-
-  getCodeSize = async (address: Address): Promise<number> => {
-    const accountBytes = (
-      await this._tree.get(getBinaryTreeStem(this.hashFunction, address), [
-        BinaryTreeLeafType.BasicData,
-      ])
-    )[0]
-    if (accountBytes === null) return 0
-    return decodeBinaryTreeLeafBasicData(accountBytes).codeSize
-  }
-  getStorage = async (address: Address, key: Uint8Array): Promise<Uint8Array> => {
-    if (key.length !== 32) {
-      throw EthereumJSErrorWithoutCode('Storage key must be 32 bytes long')
-    }
-    const cachedValue = this._caches?.storage?.get(address, key)
-    if (cachedValue !== undefined) {
-      const decoded = RLP.decode(cachedValue ?? new Uint8Array(0)) as Uint8Array
-      return decoded
-    }
-
-    const account = await this.getAccount(address)
-    if (!account) {
-      return new Uint8Array()
-    }
-    const storageKey = getBinaryTreeKeyForStorageSlot(
-      address,
-      bytesToBigInt(key),
-      this.hashFunction,
-    )
-    const value = await this._tree.get(storageKey.slice(0, 31), [storageKey[31]])
-
-    this._caches?.storage?.put(address, key, RLP.encode(value[0] ?? new Uint8Array(0)))
-    const decoded = (value[0] ?? new Uint8Array(0)) as Uint8Array
-    return setLengthLeft(decoded, 32)
-  }
-
-  putStorage = async (address: Address, key: Uint8Array, value: Uint8Array): Promise<void> => {
-    this._caches?.storage?.put(address, key, RLP.encode(value))
-    if (this._caches?.storage === undefined) {
-      await this._writeStorageToTree(address, key, value)
-    }
-  }
+  putStorage = (address: Address, key: Uint8Array, value: Uint8Array): Promise<void> =>
+    this.withStateLock(async () => {
+      this._caches?.storage?.put(address, key, RLP.encode(value))
+      if (this._caches?.storage === undefined) {
+        await this._writeStorageToTree(address, key, value)
+      }
+    })
 
   private async _writeStorageToTree(
     address: Address,
@@ -458,43 +523,64 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
     await this._tree.put(storageKey.slice(0, 31), [storageKey[31]], [setLengthLeft(value, 32)])
   }
 
-  clearStorage = async (address: Address): Promise<void> => {
-    this._caches?.storage?.clearStorage(address)
-  }
+  clearStorage = (address: Address): Promise<void> =>
+    this.withStateLock(async () => {
+      this._caches?.storage?.clearStorage(address)
+    })
 
-  checkpoint = async (): Promise<void> => {
-    this._tree.checkpoint()
-    this._caches?.checkpoint()
-    this._checkpointCount++
-  }
-  commit = async (): Promise<void> => {
-    await this._tree.commit()
-    this._caches?.commit()
-    this._checkpointCount--
+  checkpoint = (): Promise<void> =>
+    this.withStateLock(async () => {
+      this._tree.checkpoint()
+      this._caches?.checkpoint()
+      this._checkpointCount++
+    })
+  commit = (): Promise<void> =>
+    this.withStateLock(async () => {
+      if (this._checkpointCount === 0) {
+        throw EthereumJSErrorWithoutCode('Attempted to commit when not checkpointed')
+      }
+      await this._tree.commit()
+      this._caches?.commit()
+      this._checkpointCount--
 
-    if (this._checkpointCount === 0) {
-      await this.flush()
-      this.originalStorageCache.clear()
+      if (this._checkpointCount === 0) {
+        this.originalStorageCache.clear()
+        await this.flushCaches()
+      }
+
+      if (this.DEBUG) {
+        this._debug(`state checkpoint committed`)
+      }
+    })
+  revert = (): Promise<void> =>
+    this.withStateLock(async () => {
+      if (this._checkpointCount === 0) {
+        throw EthereumJSErrorWithoutCode('Attempted to revert when not checkpointed')
+      }
+      await this._tree.revert()
+      this._caches?.revert()
+
+      this._checkpointCount--
+
+      if (this._checkpointCount === 0) {
+        this.originalStorageCache.clear()
+        await this.flushCaches()
+      }
+    })
+
+  flush = () => this.withStateLock(() => this.flushCaches())
+
+  private async withStateLock<T>(work: () => Promise<T>): Promise<T> {
+    await this.stateLock.acquire()
+    try {
+      return await work()
+    } finally {
+      this.stateLock.release()
     }
-
-    if (this.DEBUG) {
-      this._debug(`state checkpoint committed`)
-    }
-  }
-  revert = async (): Promise<void> => {
-    await this._tree.revert()
-    this._caches?.revert()
-
-    this._checkpointCount--
-
-    if (this._checkpointCount === 0) {
-      await this.flush()
-      this.originalStorageCache.clear()
-    }
   }
 
-  flush = async (): Promise<void> => {
-    const codeItems = this._caches?.code?.flush() ?? []
+  private async flushCaches(): Promise<void> {
+    const codeItems = this._caches?.code?.pendingWrites() ?? []
     for (const item of codeItems) {
       const addr = createAddressFromString(`0x${item[0]}`)
 
@@ -506,7 +592,8 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
       await this._writeCodeToTree(addr, code)
     }
 
-    const storageItems = this._caches?.storage?.flush() ?? []
+    this._caches?.code?.markFlushed(codeItems)
+    const storageItems = this._caches?.storage?.pendingWrites() ?? []
     for (const item of storageItems) {
       const address = createAddressFromString(`0x${item[0]}`)
       const keyHex = item[1]
@@ -517,13 +604,14 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
       if (value === undefined) continue
 
       const decoded = RLP.decode(value) as Uint8Array
-      const account = await this.getAccount(address)
+      const account = await this.readAccount(address)
       if (account) {
         await this._writeStorageToTree(address, keyBytes, decoded)
       }
     }
 
-    const accountItems = this._caches?.account?.flush() ?? []
+    this._caches?.storage?.markFlushed(storageItems)
+    const accountItems = this._caches?.account?.pendingWrites() ?? []
     for (const item of accountItems) {
       const address = createAddressFromString(`0x${item[0]}`)
       const elem = item[1]
@@ -534,6 +622,7 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
         await this._writeAccountToTree(address, account)
       }
     }
+    this._caches?.account?.markFlushed(accountItems)
   }
 
   async getComputedValue(
@@ -548,7 +637,9 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
           if (accountData === undefined) {
             return null
           }
-          const basicDataBytes = encodeBinaryTreeLeafBasicData(accountData)
+          const basicDataBytes = encodeBinaryTreeLeafBasicData(
+            await this.hydrateAccount(address, accountData),
+          )
           return bytesToHex(basicDataBytes)
         } else {
           const encodedAccount = this._caches?.account?.get(address)?.accountRLP
@@ -556,7 +647,7 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
             return null
           }
           const basicDataBytes = encodeBinaryTreeLeafBasicData(
-            createPartialAccountFromRLP(encodedAccount),
+            await this.hydrateAccount(address, createPartialAccountFromRLP(encodedAccount)),
           )
           return bytesToHex(basicDataBytes)
         }
@@ -569,13 +660,16 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
             return null
           }
 
-          return bytesToHex(accountData.codeHash)
+          return bytesToHex((await this.hydrateAccount(address, accountData)).codeHash)
         } else {
           const encodedAccount = this._caches?.account?.get(address)?.accountRLP
           if (encodedAccount === undefined) {
             return null
           }
-          return bytesToHex(createPartialAccountFromRLP(encodedAccount).codeHash)
+          return bytesToHex(
+            (await this.hydrateAccount(address, createPartialAccountFromRLP(encodedAccount)))
+              .codeHash,
+          )
         }
       }
 
@@ -729,14 +823,27 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
     return verifyPassed
   }
 
-  getStateRoot(): Promise<Uint8Array> {
-    return Promise.resolve(this._tree.root())
+  async getStateRoot(): Promise<Uint8Array> {
+    return this.withStateLock(async () => {
+      await this.flushCaches()
+      return Uint8Array.from(this._tree.root())
+    })
   }
 
-  setStateRoot(stateRoot: Uint8Array, clearCache?: boolean): Promise<void> {
-    this._tree.root(stateRoot)
-    clearCache === true && this.clearCaches()
-    return Promise.resolve()
+  setStateRoot(stateRoot: Uint8Array, clearCache = true): Promise<void> {
+    const root = Uint8Array.from(stateRoot)
+    return this.withStateLock(async () => {
+      if (this._checkpointCount !== 0) {
+        throw EthereumJSErrorWithoutCode('Cannot set state root with uncommitted checkpoints')
+      }
+      // Flushing can advance the current root. Cached values are reusable only
+      // if they still belong to the requested root after that flush.
+      await this.flushCaches()
+      const rootChanged = !equalsBytes(root, this._tree.root())
+      this._tree.root(root)
+      if (clearCache || rootChanged) this._caches?.clear()
+      this.originalStorageCache.clear()
+    })
   }
   hasStateRoot(root: Uint8Array): Promise<boolean> {
     return this._tree.checkRoot(root)
@@ -749,6 +856,7 @@ export class StatefulBinaryTreeStateManager implements StateManagerInterface {
   }
   clearCaches(): void {
     this._caches?.clear()
+    this.originalStorageCache.clear()
   }
   shallowCopy(_downlevelCaches?: boolean): StateManagerInterface {
     throw EthereumJSErrorWithoutCode('Method not implemented.')

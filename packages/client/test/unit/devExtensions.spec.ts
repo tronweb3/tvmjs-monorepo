@@ -439,8 +439,11 @@ describe('debug_storageRangeAt argument rules', () => {
       await fails('debug_storageRangeAt', [999, 1, address, '', 5]),
       'only the latest/current state is supported, txIndex must be 0',
     )
-    // an index before the first names no earlier state, so it passes
-    assert.isObject(await call('debug_storageRangeAt', ['latest', -1, address, '', 5]))
+    // the API exposes only the current state and requires the sole valid index
+    assert.strictEqual(
+      await fails('debug_storageRangeAt', ['latest', -1, address, '', 5]),
+      'only the latest/current state is supported, txIndex must be 0',
+    )
 
     assert.strictEqual(
       await fails('debug_storageRangeAt', [999, 0, address, '', 5]),

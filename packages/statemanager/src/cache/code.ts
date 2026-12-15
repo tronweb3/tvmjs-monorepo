@@ -1,5 +1,5 @@
 import { OrderedMap } from '@js-sdsl/ordered-map'
-import { bytesToUnprefixedHex } from '@tvmjs/util'
+import { EthereumJSErrorWithoutCode, bytesToUnprefixedHex } from '@tvmjs/util'
 import debugDefault from 'debug'
 import { LRUCache } from 'lru-cache'
 
@@ -19,6 +19,7 @@ type CodeCacheElement = {
 export class CodeCache extends Cache {
   _lruCache: LRUCache<string, CodeCacheElement> | undefined
   _orderedMapCache: OrderedMap<string, CodeCacheElement> | undefined
+  private _evicted = new Map<string, CodeCacheElement>()
 
   /**
    * Diff cache collecting the state of the cache
@@ -37,6 +38,9 @@ export class CodeCache extends Cache {
       this._lruCache = new LRUCache({
         max: opts.size,
         updateAgeOnGet: true,
+        dispose: (value, key, reason) => {
+          if (reason === 'evict' && this._dirtyKeys.has(key)) this._evicted.set(key, value)
+        },
       })
     } else {
       this._orderedMapCache = new OrderedMap()
@@ -46,21 +50,31 @@ export class CodeCache extends Cache {
     this._debug = debugDefault('statemanager:cache:code')
   }
 
+  private _getElement(key: string): CodeCacheElement | undefined {
+    return this._lruCache
+      ? (this._lruCache.get(key) ?? this._evicted.get(key))
+      : this._orderedMapCache!.getElementByKey(key)
+  }
+
+  private _setElement(key: string, value: CodeCacheElement): void {
+    if (this._lruCache) {
+      this._evicted.delete(key)
+      this._lruCache.set(key, value)
+    } else {
+      this._orderedMapCache!.setElement(key, value)
+    }
+  }
+
   /**
    * Saves the state of the code cache before making changes to it.
    *
    * @param cacheKeyHex Account key for which code is being modified.
    */
   _saveCachePreState(cacheKeyHex: string) {
+    if (this._checkpoints === 0) return
     const diffMap = this._diffCache[this._checkpoints]
     if (!diffMap.has(cacheKeyHex)) {
-      let oldElem: CodeCacheElement | undefined
-      if (this._lruCache) {
-        oldElem = this._lruCache.get(cacheKeyHex)
-      } else {
-        oldElem = this._orderedMapCache!.getElementByKey(cacheKeyHex)
-      }
-      diffMap.set(cacheKeyHex, oldElem)
+      diffMap.set(cacheKeyHex, this._getElement(cacheKeyHex))
     }
   }
 
@@ -69,12 +83,13 @@ export class CodeCache extends Cache {
    *
    * @param address - Address of account code is being modified for.
    * @param code - Bytecode or undefined if code doesn't exist.
+   * @param dirty - Whether this is a pending write rather than a database read.
    */
-  put(address: Address, code: Uint8Array | undefined): void {
+  put(address: Address, code: Uint8Array | undefined, dirty = true): void {
     // Using deprecated bytesToUnprefixedHex for performance: used as Map keys for cache lookups.
     const addressHex = bytesToUnprefixedHex(address.bytes)
     this._saveCachePreState(addressHex)
-    this._setDirty(addressHex, true)
+    if (dirty) this._setDirty(addressHex, true)
     const elem = {
       code,
     }
@@ -82,11 +97,7 @@ export class CodeCache extends Cache {
     if (this.DEBUG) {
       this._debug(`Put code ${addressHex}`)
     }
-    if (this._lruCache) {
-      this._lruCache.set(addressHex, elem)
-    } else {
-      this._orderedMapCache!.setElement(addressHex, elem)
-    }
+    this._setElement(addressHex, elem)
     this._stats.writes += 1
   }
 
@@ -102,12 +113,7 @@ export class CodeCache extends Cache {
       this._debug(`Get code ${addressHex}`)
     }
 
-    let elem: CodeCacheElement | undefined
-    if (this._lruCache) {
-      elem = this._lruCache.get(addressHex)
-    } else {
-      elem = this._orderedMapCache!.getElementByKey(addressHex)
-    }
+    const elem = this._getElement(addressHex)
     this._stats.reads += 1
     if (elem) {
       this._stats.hits += 1
@@ -128,17 +134,34 @@ export class CodeCache extends Cache {
     if (this.DEBUG) {
       this._debug(`Delete code ${addressHex}`)
     }
-    if (this._lruCache) {
-      this._lruCache.set(addressHex, {
-        code: undefined,
-      })
-    } else {
-      this._orderedMapCache!.setElement(addressHex, {
-        code: undefined,
-      })
-    }
+    this._setElement(addressHex, { code: undefined })
 
     this._stats.deletions += 1
+  }
+
+  /**
+   * Returns the cached entry without updating read/hit statistics.
+   */
+  peek(address: Address): CodeCacheElement | undefined {
+    const addressHex = bytesToUnprefixedHex(address.bytes)
+    return this._getElement(addressHex)
+  }
+
+  /**
+   * Removes the cached code entry without storing an empty tombstone so a
+   * subsequent read reloads bytecode from the database for the account's codeHash.
+   */
+  invalidate(address: Address): void {
+    const addressHex = bytesToUnprefixedHex(address.bytes)
+    if (this._getElement(addressHex) === undefined && !this._dirtyKeys.has(addressHex)) return
+    this._saveCachePreState(addressHex)
+    this._setDirty(addressHex, false)
+    if (this._lruCache) {
+      this._evicted.delete(addressHex)
+      this._lruCache.delete(addressHex)
+    } else {
+      this._orderedMapCache!.eraseElementByKey(addressHex)
+    }
   }
 
   /**
@@ -146,6 +169,12 @@ export class CodeCache extends Cache {
    * or deleted, without discarding checkpoint rollback history.
    */
   flush(): [string, CodeCacheElement][] {
+    const items = this.pendingWrites()
+    this.markFlushed(items)
+    return items
+  }
+
+  pendingWrites(): [string, CodeCacheElement][] {
     if (this.DEBUG) {
       this._debug(`Flushing cache on checkpoint ${this._checkpoints}`)
     }
@@ -153,24 +182,25 @@ export class CodeCache extends Cache {
     const items: [string, CodeCacheElement][] = []
 
     for (const cacheKeyHex of this._dirtyKeys) {
-      let elem: CodeCacheElement | undefined
-      if (this._lruCache) {
-        elem = this._lruCache.get(cacheKeyHex)
-      } else {
-        elem = this._orderedMapCache!.getElementByKey(cacheKeyHex)
+      const elem = this._getElement(cacheKeyHex)
+      if (elem === undefined) {
+        throw EthereumJSErrorWithoutCode('internal error: pending code should be defined')
       }
-
-      if (elem !== undefined) {
-        // A pending outer value must survive eviction before this checkpoint reverts.
-        if (this._checkpoints > 0) this._saveCachePreState(cacheKeyHex)
-        items.push([cacheKeyHex, elem])
-      }
-    }
-    this._clearDirty()
-    if (this._checkpoints === 0) {
-      this._diffCache[0].clear()
+      // A pending outer value must survive eviction before this checkpoint reverts.
+      if (this._checkpoints > 0) this._saveCachePreState(cacheKeyHex)
+      items.push([cacheKeyHex, elem])
     }
     return items
+  }
+
+  markFlushed(items: [string, CodeCacheElement][]) {
+    for (const [address, value] of items) {
+      if (this._getElement(address) === value) this._setDirty(address, false)
+    }
+    if (this._dirtyKeys.size === 0) {
+      this._evicted.clear()
+      if (this._checkpoints === 0) this._diffCache[0].clear()
+    }
   }
 
   /**
@@ -187,16 +217,13 @@ export class CodeCache extends Cache {
       const elem = entry[1]
       if (elem === undefined) {
         if (this._lruCache) {
+          this._evicted.delete(addressHex)
           this._lruCache.delete(addressHex)
         } else {
           this._orderedMapCache!.eraseElementByKey(addressHex)
         }
       } else {
-        if (this._lruCache) {
-          this._lruCache.set(addressHex, elem)
-        } else {
-          this._orderedMapCache!.setElement(addressHex, elem)
-        }
+        this._setElement(addressHex, elem)
       }
     }
   }
@@ -210,6 +237,7 @@ export class CodeCache extends Cache {
       this._debug(`Commit to checkpoint ${this._checkpoints}`)
     }
     const diffMap = this._diffCache.pop()!
+    if (this._checkpoints === 0) return
     for (const entry of diffMap.entries()) {
       const addressHex = entry[0]
       const oldEntry = this._diffCache[this._checkpoints].has(addressHex)
@@ -269,7 +297,15 @@ export class CodeCache extends Cache {
    * Clears the cache.
    */
   clear(): void {
+    if (this._checkpoints > 0) {
+      const keys = this._lruCache
+        ? [...this._lruCache.keys()]
+        : Array.from(this._orderedMapCache!, ([key]) => key)
+      for (const key of keys) this._saveCachePreState(key)
+      for (const key of this._evicted.keys()) this._saveCachePreState(key)
+    }
     this._clearDirty()
+    this._evicted.clear()
     if (this.DEBUG) {
       this._debug(`Clear cache`)
     }
@@ -277,6 +313,9 @@ export class CodeCache extends Cache {
       this._lruCache.clear()
     } else {
       this._orderedMapCache!.clear()
+    }
+    if (this._checkpoints === 0) {
+      this._diffCache[0].clear()
     }
   }
 }

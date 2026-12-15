@@ -8,7 +8,7 @@ import * as api from '../../src/index.ts'
 // Only the package entry point is used here: no core access or injected state.
 const NODE_MEMBERS = ['config', 'runtime', 'tre', 'admin', 'debug'] as const
 
-function transferAmount(tx: Partial<api.TronTransaction>) {
+function transferAmount(tx: Partial<api.StoredTronTransaction>) {
   const contract = tx.raw_data!.contract[0]
   if (contract.type !== 'TransferContract') assert.fail('Expected a transfer contract')
   return contract.parameter.value.amount

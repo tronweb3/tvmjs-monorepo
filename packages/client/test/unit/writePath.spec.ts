@@ -130,14 +130,22 @@ describe('write path core', () => {
       create: true,
       deployAddress,
       rootTransactionId: hexToBytes(`0x${rootTransactionId}`),
-      data: hexToBytes(INC_INITCODE),
-      energyLimit: 100n,
+      // Store slot 0, then return 20000 bytes. The constructor fits the budget,
+      // but the code deposit does not; its completed storage write must revert.
+      data: hexToBytes('0x6001600055614e206000f3'),
+      energyLimit: 100_000n,
     })
 
     assert.isTrue(result.reverted)
     assert.isTrue(result.createdAddress?.equals(deployAddress))
     assert.strictEqual((await nodeCore(node).getCode(deployAddress)).length, 0)
     assert.isUndefined(await nodeCore(node).getAccount(deployAddress))
+    assert.strictEqual(
+      bytesToBigInt(
+        await nodeCore(node).stateManager.getStorage(deployAddress, new Uint8Array(32)),
+      ),
+      0n,
+    )
   })
 
   it('rejects an EIP-3541 runtime-code prefix before it reaches chain state', async () => {

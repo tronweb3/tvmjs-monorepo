@@ -1,0 +1,177 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "allowHardenResourceCalculation": true,
+    "unfreezeDelayDays": 14,
+    "precision": "1000000",
+    "windowSizePrecision": "1000"
+  },
+  "provenance": {
+    "reference": {
+      "repository": "https://github.com/tronprotocol/java-tron",
+      "tag": "GreatVoyage-v4.8.2.3",
+      "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+    },
+    "platform": "linux/arm64",
+    "image": "eclipse-temurin@sha256:76751c16a2a07ec0960e659a2603491f8c79d95592173f6c0df8bf8ebab257cc",
+    "javaVersion": "17.0.21+9",
+    "gradleVersion": "7.6.4",
+    "sourceArchiveSha256": "e54f66da7331c0af521941a7627f9898d1111cb66f534df09355d973f48078c1",
+    "sourceFileCount": 1566,
+    "sourceDigestAlgorithm": "sha256 of sorted archive-relative UTF-8 paths, NUL, raw sha256(file), over java/gradle/properties/proto files",
+    "sourceSha256": "d92a1ae2bf9aff978ab6cb90e564ad130bed836d96b5a041d4474261e886d61c",
+    "collectorSha256": "bda5c5b00d8f4771401acc6c02c8695e94571308cd6fdb5f4791683ac5013db1",
+    "runnerSha256": "8fe7e0d17a0ea5e3ef0eef20d26a519ef96f40b5b42d43ca2f5423360c5639f9",
+    "gradleInitSha256": "a6bc6099b2e849fa283badaace8beee8300b05df09b7e6b9b5f0ad335b0f9ab0",
+    "gradleDistributionSha256": "bed1da33cca0f557ab13691c77f38bb67388119e4794d113e051039b80af9bb1",
+    "gradleVerificationSha256": "65ebe544c1c8140b756b5ebc9f19032a08d1e72db34d52ae36a465e5e2ffb965",
+    "inputSha256": "09ab774a749c0e61f8726245dba776d0cff4b66d30072481d0bacbdc23898595",
+    "capturedOutputSha256": "7a6dd4e413dd718c13ea966a062eceb7c644943eae914eaf8c9d02832b0019aa",
+    "upstreamP97TestReportSha256": "6848a50e3793120e87d356516f0f154dd9e83a42ba710b939c81f1632d7d23e3",
+    "captureTestReportSha256": "d27373caf0fb9f6664fbb476a502aaac101be8c00d76f8caf5039854276ec7b2",
+    "scope": "Real upstream ResourceProcessor/EnergyProcessor/AccountCapsule arithmetic; DynamicPropertiesStore is mocked to fix gates. Not a FullNode, VM transaction or wallet differential."
+  },
+  "cases": [
+    {
+      "name": "normal fixed usage",
+      "usage": "1499",
+      "error": null
+    },
+    {
+      "name": "partial recovery",
+      "usage": "557",
+      "error": null
+    },
+    {
+      "name": "complete recovery",
+      "usage": "0",
+      "error": null
+    },
+    {
+      "name": "valid intermediate large product",
+      "usage": "299947916766",
+      "error": null
+    },
+    {
+      "name": "large usage with double decay",
+      "usage": "92217707569872761",
+      "error": null
+    },
+    {
+      "name": "average overflow",
+      "error": "ArithmeticException"
+    },
+    {
+      "name": "overflow checked before expiry",
+      "error": "ArithmeticException"
+    },
+    {
+      "name": "unchecked long average sum",
+      "usage": "-131266229322835086",
+      "error": null
+    },
+    {
+      "name": "fractional quota False",
+      "usage": "333",
+      "error": null
+    },
+    {
+      "name": "large exact quota False",
+      "usage": "9007199254740991",
+      "error": null
+    },
+    {
+      "name": "quota overflow False",
+      "error": "ArithmeticException"
+    },
+    {
+      "name": "half window account False",
+      "window": "16800",
+      "optimized": false,
+      "usage": "600",
+      "error": null
+    },
+    {
+      "name": "half window merge False",
+      "window": "15333",
+      "optimized": false,
+      "usage": "600",
+      "error": null
+    },
+    {
+      "name": "zero usage resets window False",
+      "window": "28800",
+      "optimized": false,
+      "usage": "100",
+      "error": null
+    },
+    {
+      "name": "large account usage False",
+      "window": "28795",
+      "optimized": false,
+      "usage": "92217707569872761",
+      "error": null
+    },
+    {
+      "name": "fractional quota True",
+      "usage": "666",
+      "error": null
+    },
+    {
+      "name": "large exact quota True",
+      "usage": "9007208261940245",
+      "error": null
+    },
+    {
+      "name": "quota overflow True",
+      "error": "ArithmeticException"
+    },
+    {
+      "name": "half window account True",
+      "window": "16800000",
+      "optimized": true,
+      "usage": "600",
+      "error": null
+    },
+    {
+      "name": "half window merge True",
+      "window": "15333334",
+      "optimized": true,
+      "usage": "600",
+      "error": null
+    },
+    {
+      "name": "zero usage resets window True",
+      "window": "28800000",
+      "optimized": true,
+      "usage": "100",
+      "error": null
+    },
+    {
+      "name": "large account usage True",
+      "window": "28795001",
+      "optimized": true,
+      "usage": "92217707569872761",
+      "error": null
+    },
+    {
+      "name": "recovery in short window",
+      "usage": "500",
+      "error": null
+    },
+    {
+      "name": "recovery in optimized window",
+      "usage": "500",
+      "error": null
+    },
+    {
+      "name": "subslot optimized window fallback",
+      "usage": "826",
+      "error": null
+    }
+  ]
+}

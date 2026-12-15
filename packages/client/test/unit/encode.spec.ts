@@ -59,7 +59,7 @@ function rawIntegers(bytes: Uint8Array): Map<number, bigint> {
   return fields
 }
 
-const deployment = (version: number, parameter?: string): SignedTronTx =>
+const deployment = (version?: number, parameter?: string): SignedTronTx =>
   envelope({
     contract: [
       {
@@ -75,7 +75,7 @@ const deployment = (version: number, parameter?: string): SignedTronTx =>
               name: 'example',
               consume_user_resource_percent: 100,
               origin_energy_limit: 1,
-              version,
+              ...(version === undefined ? {} : { version }),
               ...(parameter === undefined ? {} : { parameter }),
             },
           },
@@ -85,6 +85,51 @@ const deployment = (version: number, parameter?: string): SignedTronTx =>
   })
 
 describe('transaction encoding', () => {
+  it('preserves deployment hash fields independently of version', () => {
+    for (const version of [undefined, 0, 1]) {
+      for (const fields of [
+        { code_hash: 'ab'.repeat(32) },
+        { trx_hash: 'cd'.repeat(32) },
+        { code_hash: 'ab'.repeat(32), trx_hash: 'cd'.repeat(32) },
+      ]) {
+        const draft = deployment(version)
+        const expected = transactionToPb(draft)
+        const parameter = expected.getRawData().getContractList()[0].getParameter()
+        const proto = (
+          globalThis as unknown as {
+            TronWebProto: {
+              CreateSmartContract: {
+                deserializeBinary(bytes: Uint8Array): {
+                  getNewContract(): {
+                    setCodeHash(bytes: Uint8Array): void
+                    setTrxHash(bytes: Uint8Array): void
+                  }
+                  serializeBinary(): Uint8Array
+                }
+              }
+            }
+          }
+        ).TronWebProto.CreateSmartContract.deserializeBinary(parameter.getValue_asU8())
+        const fromHex = (hex: string) =>
+          Uint8Array.from(hex.match(/../g)!.map((byte) => Number.parseInt(byte, 16)))
+        if (fields.code_hash) proto.getNewContract().setCodeHash(fromHex(fields.code_hash))
+        if (fields.trx_hash) proto.getNewContract().setTrxHash(fromHex(fields.trx_hash))
+        parameter.setValue(proto.serializeBinary())
+        Object.assign(
+          (draft.raw_data.contract[0].parameter.value as Record<string, unknown>)
+            .new_contract as object,
+          fields,
+        )
+        const actual = transactionToPb(draft)
+        assert.deepEqual(
+          actual.getRawData().serializeBinary(),
+          expected.getRawData().serializeBinary(),
+        )
+        assert.notStrictEqual(transactionId(draft), transactionId(deployment(version)))
+      }
+    }
+  })
+
   for (const type of ['', 'TransferContract', 'AssetIssueContract', 'UnfreezeAssetContract']) {
     const tx = () =>
       envelope({
@@ -306,5 +351,34 @@ describe('transaction encoding', () => {
       contract.getParameter().getTypeUrl(),
       'type.googleapis.com/protocol.TransferContract',
     )
+  })
+
+  it('encodes large AssetIssueContract byte fields without call-stack overflow', () => {
+    const largeHex = 'ab'.repeat(150_000)
+    const tx = envelope({
+      contract: [
+        {
+          type: 'AssetIssueContract',
+          parameter: {
+            type_url: 'type.googleapis.com/protocol.AssetIssueContract',
+            value: {
+              owner_address: address('11'),
+              name: '41',
+              abbr: '41',
+              total_supply: 100,
+              trx_num: 1,
+              num: 1,
+              start_time: 1000,
+              end_time: 2000,
+              description: largeHex,
+              url: '68747470733a2f2f6578616d706c652e636f6d',
+              id: 'x'.repeat(150_000),
+            },
+          },
+        },
+      ],
+    })
+    const raw = transactionToPb(tx).getRawData().serializeBinary()
+    assert.isAbove(raw.length, 300_000)
   })
 })

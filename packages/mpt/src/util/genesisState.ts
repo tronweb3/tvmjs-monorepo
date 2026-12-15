@@ -29,10 +29,14 @@ export async function genesisMPTStateRoot(genesisState: GenesisState) {
         const storageTrie = new MerklePatriciaTrie({ useKeyHashing: true })
         for (const [k, val] of storage) {
           const storageKey = isHexString(k) ? hexToBytes(k) : unprefixedHexToBytes(k)
-          const storageVal = RLP.encode(
-            unpadBytes(isHexString(val) ? hexToBytes(val) : unprefixedHexToBytes(val)),
+          const storageVal = unpadBytes(
+            isHexString(val) ? hexToBytes(val) : unprefixedHexToBytes(val),
           )
-          await storageTrie.put(storageKey, storageVal)
+          if (storageVal.length === 0) {
+            await storageTrie.del(storageKey)
+          } else {
+            await storageTrie.put(storageKey, RLP.encode(storageVal))
+          }
         }
         account.storageRoot = storageTrie.root()
       }

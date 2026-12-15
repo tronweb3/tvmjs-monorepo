@@ -10,6 +10,7 @@ import {
   bigIntToHex,
   bytesToBigInt,
   bytesToHex,
+  createDefaultTronPermissions,
   equalsBytes,
   setLengthLeft,
   setLengthRight,
@@ -25,7 +26,12 @@ import { FORMAT, MAGIC, VERSION } from './eof/constants.ts'
 import { EOFContainerMode, validateEOF } from './eof/container.ts'
 import { setupEOF } from './eof/setup.ts'
 import { ContainerSectionType } from './eof/verify.ts'
-import { TVMError, TVMErrorTypeString } from './errors.ts'
+import {
+  TVMError,
+  TVMErrorTypeString,
+  TronPrecompileDecodeError,
+  checkOutOfTime,
+} from './errors.ts'
 import { type TVMPerformanceLogger, type Timer } from './logger.ts'
 import { Memory } from './memory.ts'
 import { Message } from './message.ts'
@@ -50,6 +56,36 @@ import type {
 } from './types.ts'
 
 const debugGas = debugDefault('tvm:gas')
+// Legacy and TRON opcodes whose names or stack effects differ from the EOF table.
+const legacyStackInputs: Readonly<Record<string, number>> = {
+  CLZ: 1,
+  KECCAK256: 2,
+  CODESIZE: 0,
+  CODECOPY: 3,
+  EXTCODESIZE: 1,
+  EXTCODECOPY: 4,
+  EXTCODEHASH: 1,
+  DIFFICULTY: 0,
+  JUMP: 1,
+  JUMPI: 2,
+  JUMPDEST: 0,
+  PC: 0,
+  GAS: 0,
+  BLOBHASH: 1,
+  BLOBBASEFEE: 0,
+  CALLTOKEN: 8,
+  CALLTOKENVALUE: 0,
+  CALLTOKENID: 0,
+  TOKENBALANCE: 2,
+  ISCONTRACT: 1,
+  CREATE: 3,
+  CREATE2: 4,
+  CALL: 7,
+  CALLCODE: 7,
+  DELEGATECALL: 6,
+  STATICCALL: 6,
+  SELFDESTRUCT: 1,
+}
 const TRON_ADDRESS_PREFIX_WORD = 0x41n << 160n
 
 export interface InterpreterOpts {
@@ -103,6 +139,10 @@ export interface Env {
 
 export interface RunState {
   programCounter: number
+  /** Start of the instruction which raised the execution error, including during gas calculation. */
+  exceptionPC?: number
+  /** Paid memory size at an out-of-gas exception, excluding speculative gas-handler expansion. */
+  exceptionMemoryWordCount?: bigint
   opCode: number
   memory: Memory
   memoryWordCount: bigint
@@ -175,6 +215,7 @@ export class Interpreter {
   private profilerOpts?: TVMProfilerOpts
   private performanceLogger: TVMPerformanceLogger
   private readonly _runCall: (message: Message) => Promise<TVMResult>
+  private readonly _initialGasLimit: bigint
   private _cachedOpcodes?: OpcodeMapEntry[]
 
   // TODO remove gasLeft as constructor argument
@@ -190,6 +231,7 @@ export class Interpreter {
     profilerOpts?: TVMProfilerOpts,
   ) {
     this._tvm = tvm
+    this._initialGasLimit = gasLeft
     this._runCall = runCall
     this._stateManager = stateManager
     this.common = this._tvm.common
@@ -307,65 +349,71 @@ export class Interpreter {
     }
 
     // Iterate through the given ops until something breaks or we hit STOP
-    while (this._runState.programCounter < this._runState.code.length) {
-      const programCounter = this._runState.programCounter
-      let opCode: number
-      let opCodeObj: OpcodeMapEntry | undefined
-      if (this._cachedOpcodes === undefined) {
-        opCode = this._runState.code[programCounter]
-      } else {
-        opCodeObj = this._cachedOpcodes[programCounter]
-        opCode = opCodeObj.opcodeInfo.code
-      }
+    try {
+      while (this._runState.programCounter < this._runState.code.length) {
+        const programCounter = this._runState.programCounter
+        let opCode: number
+        let opCodeObj: OpcodeMapEntry | undefined
+        if (this._cachedOpcodes === undefined) {
+          opCode = this._runState.code[programCounter]
+        } else {
+          opCodeObj = this._cachedOpcodes[programCounter]
+          opCode = opCodeObj.opcodeInfo.code
+        }
 
-      // if its an invalid opcode with binary activated, then check if its because of a missing code
-      // chunk in the witness, and throw appropriate error to distinguish from an actual invalid opcode
-      if (
-        opCode === 0xfe &&
-        this.common.isActivatedEIP(7864) &&
-        // is this a code loaded from state using witnesses
-        this._runState.env.chargeCodeAccesses === true
-      ) {
-        const contract = this._runState.interpreter.getAddress()
-
+        // if its an invalid opcode with binary activated, then check if its because of a missing code
+        // chunk in the witness, and throw appropriate error to distinguish from an actual invalid opcode
         if (
-          !(await this._runState.stateManager.checkChunkWitnessPresent!(contract, programCounter))
+          opCode === 0xfe &&
+          this.common.isActivatedEIP(7864) &&
+          // is this a code loaded from state using witnesses
+          this._runState.env.chargeCodeAccesses === true
         ) {
-          throw Error(`Invalid witness with missing codeChunk for pc=${programCounter}`)
+          const contract = this._runState.interpreter.getAddress()
+
+          if (
+            !(await this._runState.stateManager.checkChunkWitnessPresent!(contract, programCounter))
+          ) {
+            throw Error(`Invalid witness with missing codeChunk for pc=${programCounter}`)
+          }
+        }
+
+        this._runState.opCode = opCode
+
+        try {
+          if (overheadTimer !== undefined) {
+            this.performanceLogger.pauseTimer()
+          }
+          await this.runStep(opCodeObj)
+          if (overheadTimer !== undefined) {
+            this.performanceLogger.unpauseTimer(overheadTimer)
+          }
+        } catch (e: any) {
+          // Revert access witness changes if we revert - per EIP-4762
+          this._runState.env.accessWitness?.revert()
+          if (overheadTimer !== undefined) {
+            this.performanceLogger.unpauseTimer(overheadTimer)
+          }
+          // re-throw on non-VM errors
+          if (!('errorType' in e && e.errorType === TVMErrorTypeString)) {
+            throw e
+          }
+          // STOP is not an exception
+          if (e.error !== TVMError.errorMessages.STOP) {
+            this._runState.exceptionPC = programCounter
+            err =
+              e instanceof TronPrecompileDecodeError
+                ? new TVMError(TVMError.errorMessages.UNKNOWN)
+                : e
+          }
+          break
         }
       }
-
-      this._runState.opCode = opCode
-
-      try {
-        if (overheadTimer !== undefined) {
-          this.performanceLogger.pauseTimer()
-        }
-        await this.runStep(opCodeObj)
-        if (overheadTimer !== undefined) {
-          this.performanceLogger.unpauseTimer(overheadTimer)
-        }
-      } catch (e: any) {
-        // Revert access witness changes if we revert - per EIP-4762
-        this._runState.env.accessWitness?.revert()
-        if (overheadTimer !== undefined) {
-          this.performanceLogger.unpauseTimer(overheadTimer)
-        }
-        // re-throw on non-VM errors
-        if (!('errorType' in e && e.errorType === TVMErrorTypeString)) {
-          throw e
-        }
-        // STOP is not an exception
-        if (e.error !== TVMError.errorMessages.STOP) {
-          err = e
-        }
-        break
+    } finally {
+      if (timer !== undefined) {
+        this.performanceLogger.stopTimer(overheadTimer!, 0)
+        this.performanceLogger.unpauseTimer(timer)
       }
-    }
-
-    if (timer !== undefined) {
-      this.performanceLogger.stopTimer(overheadTimer!, 0)
-      this.performanceLogger.unpauseTimer(timer)
     }
 
     return {
@@ -391,7 +439,7 @@ export class Interpreter {
     let gas = opInfo.feeBigInt
 
     // Cache pre-gas memory size if doing tracing (EIP-7756)
-    const memorySizeCache = this._runState.memoryWordCount
+    let paidMemoryWords = this._runState.memoryWordCount
 
     try {
       if (opInfo.dynamicGas) {
@@ -403,7 +451,10 @@ export class Interpreter {
       if (this._tvm.events.listenerCount('step') > 0 || this._tvm.DEBUG) {
         // Only run this stepHook function if there is an event listener (e.g. test runner)
         // or if the vm is running in debug mode (to display opcode debug logs)
-        await this._runStepHook(gas, this.getGasLeft(), memorySizeCache)
+        await this._runStepHook(gas, this.getGasLeft(), paidMemoryWords)
+      }
+      if (this._tvm.events.listenerCount('stepSummary') > 0) {
+        await this._runStepSummaryHook(gas, this.getGasLeft(), paidMemoryWords)
       }
 
       if (
@@ -427,6 +478,7 @@ export class Interpreter {
 
       // Charge the opcode's full gas cost before jump analysis or execution.
       this.useGas(gas, opInfo)
+      paidMemoryWords = this._runState.memoryWordCount
 
       // Analyze only when executing the first JUMP or JUMPI that can pay its gas cost.
       if (this._runState.shouldDoJumpAnalysis && (opInfo.code === 0x56 || opInfo.code === 0x57)) {
@@ -449,6 +501,11 @@ export class Interpreter {
         opFn.apply(null, [this._runState, this.common])
       }
       this._runState.env.accessWitness?.commit()
+    } catch (error) {
+      if (error instanceof TVMError && error.error === TVMError.errorMessages.OUT_OF_GAS) {
+        this._runState.exceptionMemoryWordCount = paidMemoryWords
+      }
+      throw error
     } finally {
       if (this.profilerOpts?.enabled === true) {
         this.performanceLogger.stopTimer(
@@ -476,15 +533,27 @@ export class Interpreter {
     )
     let error = undefined
     let immediate = undefined
-    if (opcodeInfo.code === 0xfd) {
-      // If opcode is REVERT, read error data and return in trace
-      const [offset, length] = this._runState.stack.peek(2)
-      error = new Uint8Array(0)
-      if (length !== BIGINT_0) {
-        try {
-          error = this._runState.memory.read(Number(offset), Number(length))
-        } catch {
+    if (opcodeInfo.code === 0xfd && this._runState.stack.length >= 2) {
+      // Only read error data for trace if the operation has sufficient gas to pay for execution & memory expansion.
+      // Charging happens after _runStepHook; reading prematurely on insufficient gas leads to unmetered memory expansion & OOM.
+      if (gasLeft >= dynamicFee) {
+        const [offsetBigInt, lengthBigInt] = this._runState.stack.peek(2)
+        if (lengthBigInt === BIGINT_0) {
           error = new Uint8Array(0)
+        } else if (
+          offsetBigInt <= BigInt(Number.MAX_SAFE_INTEGER) &&
+          lengthBigInt <= BigInt(Number.MAX_SAFE_INTEGER)
+        ) {
+          const offset = Number(offsetBigInt)
+          const length = Number(lengthBigInt)
+          // Protect against unreasonable memory allocations in trace hook
+          if (length <= 32 * 1024 * 1024) {
+            try {
+              error = this._runState.memory.peek(offset, length)
+            } catch {
+              error = new Uint8Array(0)
+            }
+          }
         }
       }
     }
@@ -499,6 +568,14 @@ export class Interpreter {
         this._runState.programCounter + 1 + stackDelta[opcodeInfo.code].intermediates,
       )
     }
+
+    // Capture a copy-on-write snapshot accessor only when step memory capture is enabled.
+    // Subsequent writes detach Memory._store, so even deferred reads of `step.memory` after
+    // execution finishes observe the exact memory at this step without eager per-step copies.
+    const getMemory =
+      this._tvm.captureStepMemory && this._tvm.events.listenerCount('step') > 0
+        ? this._runState.memory.snapshot(Number(memorySize) * 32)
+        : () => new Uint8Array(0)
 
     // Create event object for step
     const eventObj: InterpreterStep = {
@@ -516,7 +593,9 @@ export class Interpreter {
       depth: this._env.depth,
       address: this._env.address,
       account: this._env.contract,
-      memory: this._runState.memory._store.subarray(0, Number(memorySize) * 32),
+      get memory(): Uint8Array {
+        return getMemory()
+      },
       memoryWordCount: memorySize,
       codeAddress: this._env.codeAddress,
       stateManager: this._runState.stateManager,
@@ -583,6 +662,91 @@ export class Interpreter {
     await this._tvm['_emit']('step', eventObj)
   }
 
+  /**
+   * Emit a lightweight step summary without cloning the operand stack or memory.
+   */
+  async _runStepSummaryHook(
+    dynamicFee: bigint,
+    gasLeft: bigint,
+    memorySize: bigint,
+  ): Promise<void> {
+    const opcodeInfo = this.lookupOpInfo(this._runState.opCode).opcodeInfo
+    const stack = this._runState.stack
+    const code = opcodeInfo.code
+    let jumpTarget: bigint | undefined
+    let memOffset: bigint | undefined
+    let memLength: bigint | undefined
+
+    switch (code) {
+      case 0x57: // JUMPI: [dest, cond]
+        jumpTarget = stack.peekAt(0)
+        break
+      case 0xfd: // REVERT: [offset, length]
+        memOffset = stack.peekAt(0)
+        memLength = stack.peekAt(1)
+        break
+      case 0x3e: // RETURNDATACOPY: [destOffset, offset, length]
+      case 0x37: // CALLDATACOPY
+      case 0x39: // CODECOPY
+      case 0x5e: // MCOPY
+        memOffset = stack.peekAt(0)
+        memLength = stack.peekAt(2)
+        break
+      case 0x3c: // EXTCODECOPY: [addr, destOffset, offset, length]
+        memOffset = stack.peekAt(1)
+        memLength = stack.peekAt(3)
+        break
+      case 0x52: // MSTORE: [offset, value]
+        memOffset = stack.peekAt(0)
+        memLength = 32n
+        break
+      case 0x53: // MSTORE8: [offset, value]
+        memOffset = stack.peekAt(0)
+        memLength = 1n
+        break
+      case 0xf1: // CALL: [gas, addr, val, inOff, inLen, outOff, outLen]
+      case 0xf2: // CALLCODE
+        memOffset = stack.peekAt(5)
+        memLength = stack.peekAt(6)
+        break
+      case 0xf4: // DELEGATECALL: [gas, addr, inOff, inLen, outOff, outLen]
+      case 0xfa: // STATICCALL
+        memOffset = stack.peekAt(4)
+        memLength = stack.peekAt(5)
+        break
+      case 0xd0: // CALLTOKEN: [gas, addr, val, tokenId, inOff, inLen, outOff, outLen]
+        memOffset = stack.peekAt(6)
+        memLength = stack.peekAt(7)
+        break
+    }
+
+    await this._tvm['_emit']('stepSummary', {
+      pc: this._runState.programCounter,
+      gasLeft,
+      gasRefund: this._runState.gasRefund,
+      opcode: {
+        name: opcodeInfo.fullName,
+        fee: opcodeInfo.fee,
+        dynamicFee,
+        isAsync: opcodeInfo.isAsync,
+        code,
+      },
+      depth: this._env.depth,
+      address: this._env.address,
+      codeAddress: this._env.codeAddress,
+      memoryWordCount: memorySize,
+      stackLength: stack.length,
+      expandedMemoryWordCount: this._runState.memoryWordCount,
+      stackInputs:
+        stackDelta[code]?.name === opcodeInfo.fullName
+          ? stackDelta[code].inputs
+          : legacyStackInputs[opcodeInfo.fullName],
+      ...(jumpTarget === undefined ? {} : { jumpTarget }),
+      ...(memOffset === undefined ? {} : { memOffset }),
+      ...(memLength === undefined ? {} : { memLength }),
+    })
+  }
+
   // Returns all valid jump and jumpsub destinations.
   _getValidJumpDestinations(code: Uint8Array) {
     const jumps = new Uint8Array(code.length)
@@ -635,6 +799,7 @@ export class Interpreter {
    * @throws if out of gas
    */
   useGas(amount: bigint, context?: string | Opcode): void {
+    const gasLeftBefore = this._runState.gasLeft
     this._runState.gasLeft -= amount
     if (this._tvm.DEBUG) {
       let tempString = ''
@@ -647,6 +812,12 @@ export class Interpreter {
     }
     if (this._runState.gasLeft < BIGINT_0) {
       this._runState.gasLeft = BIGINT_0
+      if (context !== undefined && typeof context !== 'string') {
+        throw new TVMError(
+          TVMError.errorMessages.OUT_OF_GAS,
+          `Not enough energy for '${context.fullName}' operation executing: curInvokeEnergyLimit[${this._initialGasLimit}], curOpEnergy[${amount}], usedEnergy[${this._initialGasLimit - gasLeftBefore}]`,
+        )
+      }
       trap(TVMError.errorMessages.OUT_OF_GAS)
     }
   }
@@ -1157,6 +1328,12 @@ export class Interpreter {
 
     const results = await this._runCall(msg)
 
+    // Java executes 0x0a's decoder inside the calling frame. A decoder throw
+    // aborts that frame; an outer CALL may still catch the frame's failure.
+    if (results.execResult.exceptionError instanceof TronPrecompileDecodeError) {
+      throw results.execResult.exceptionError
+    }
+
     if (results.execResult.logs) {
       this._result.logs = this._result.logs.concat(results.execResult.logs)
     }
@@ -1342,6 +1519,16 @@ export class Interpreter {
   async _selfDestruct(toAddress: Address): Promise<void> {
     const selfdestructAddressHex = bytesToHex(this._env.address.bytes)
 
+    // The map holds every self-destruct this frame can see: ancestors and
+    // completed child calls, as java-tron's per-transaction self-destruct marks do.
+    if (this._result.selfdestruct.has(bytesToHex(toAddress.bytes))) {
+      checkOutOfTime(
+        this.common,
+        '4.8.2.2',
+        'CPU timeout for SELFDESTRUCT with selfdestructed beneficiary',
+      )
+    }
+
     // TRON: advance internal nonce for SELFDESTRUCT (java-tron increaseNonce behavior)
     // This happens on EVERY suicide() call, not just the first one
     if (this._env.tronTransactionContext !== undefined) {
@@ -1372,6 +1559,7 @@ export class Interpreter {
       let toAccount = await this._stateManager.getAccount(toAddress)
       if (!toAccount) {
         toAccount = new Account()
+        toAccount.activePermissions = createDefaultTronPermissions(toAddress.bytes)
       }
       const originalBalance = toAccount.balance
       toAccount.balance += contractBalance

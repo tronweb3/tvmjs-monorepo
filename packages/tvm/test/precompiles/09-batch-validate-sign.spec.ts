@@ -114,7 +114,7 @@ describe('Precompiles: BATCH-VALIDATE-SIGN', () => {
     assert.deepEqual(result.returnValue, getError())
   })
 
-  it('returns error if bytes length is not enough to read', async () => {
+  it('returns logical false when legacy calldata is too short to read', async () => {
     const common = new Common({ chain: TronMainnet })
     const addressStr = '0000000000000000000000000000000000000009'
     const FUNC = getActivePrecompiles(common).get(addressStr)!
@@ -130,8 +130,9 @@ describe('Precompiles: BATCH-VALIDATE-SIGN', () => {
       _TVM: await createTVM({ common }),
     })
 
-    assert.deepEqual(result.executionGasUsed, 0xffffn, 'should exhaust gas limit')
-    assert.deepEqual(result.exceptionError, new TVMError(TVMError.errorMessages.UNKNOWN))
+    assert.strictEqual(result.executionGasUsed, 0n)
+    assert.isUndefined(result.exceptionError)
+    assert.deepEqual(result.returnValue, getError())
   })
 
   it('Osaka rejects invalid ABI shape and consumes the forwarded gas', async () => {

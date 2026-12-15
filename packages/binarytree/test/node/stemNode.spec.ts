@@ -80,4 +80,14 @@ describe('StemBinaryNode', () => {
       }
     }
   })
+
+  it('rejects decoding an empty stem node where all 256 values are null', () => {
+    const emptyStem = StemBinaryNode.create(hexToBytes(`0x${'01'.repeat(31)}`))
+    expect(() => StemBinaryNode.fromRawNode(emptyStem.raw())).toThrow(
+      'Invalid stem node: must contain at least one value',
+    )
+    expect(() => decodeBinaryNode(emptyStem.serialize())).toThrow(
+      'Invalid stem node: must contain at least one value',
+    )
+  })
 })

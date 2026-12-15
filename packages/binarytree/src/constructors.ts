@@ -25,26 +25,23 @@ export async function createBinaryTree(opts?: Partial<BinaryTreeOpts>) {
     hashFunction: opts?.hashFunction ?? blake3,
   }
 
-  if (parsedOptions.useRootPersistence === true) {
-    if (parsedOptions.root === undefined) {
-      const root = await parsedOptions.db.get(key, {
-        keyEncoding: KeyEncoding.Bytes,
-        valueEncoding: ValueEncoding.Bytes,
-      })
-      if (typeof root === 'string') {
-        parsedOptions.root = unprefixedHexToBytes(root)
-      } else {
-        parsedOptions.root = root
-      }
+  if (parsedOptions.useRootPersistence === true && parsedOptions.root === undefined) {
+    const root = await parsedOptions.db.get(key, {
+      keyEncoding: KeyEncoding.Bytes,
+      valueEncoding: ValueEncoding.Bytes,
+    })
+    if (typeof root === 'string') {
+      parsedOptions.root = unprefixedHexToBytes(root)
     } else {
-      await parsedOptions.db.put(key, parsedOptions.root, {
-        keyEncoding: KeyEncoding.Bytes,
-        valueEncoding: ValueEncoding.Bytes,
-      })
+      parsedOptions.root = root
     }
   }
 
+  // Construct first so root() validates length before any persistence marker is overwritten.
   const tree = new BinaryTree(parsedOptions)
+  if (parsedOptions.useRootPersistence === true && opts?.root !== undefined) {
+    await tree.persistRoot()
+  }
   // If the root node does not exist, initialize the empty root node
   if (parsedOptions.root === undefined) await tree.createRootNode()
   return tree

@@ -1,0 +1,2977 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "timestampMs": 1800000000000,
+    "transactionFee": 1000,
+    "createAccountFee": 100000,
+    "createNewAccountFeeInSystemContract": 1000000,
+    "totalNetLimit": 100000,
+    "totalNetWeight": "100",
+    "unfreezeDelayDays": 14,
+    "allowCancelAllUnfreezeV2": 1,
+    "allowMultiSign": 1,
+    "allowBlackHoleOptimization": 1,
+    "allowTransactionFeePool": 0,
+    "maxCreateAccountTxSize": 500,
+    "forkVersion": "4.8.2.3",
+    "scope": "Signed TRX/TRC-10/AccountCreate through real Manager.processTransaction, TAPOS/signature checks, BandwidthProcessor and actuators. Account/issuance/stake/usage fixtures are explicitly seeded; synthetic reference block; no governance/consensus/physical roots."
+  },
+  "context": {
+    "holder": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+    "issuer": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+    "receiver": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+    "assetId": 1000001,
+    "assetName": "Bandwidth"
+  },
+  "provenance": {
+    "reference": {
+      "repository": "https://github.com/tronprotocol/java-tron",
+      "tag": "GreatVoyage-v4.8.2.3",
+      "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+    },
+    "platform": "linux/arm64",
+    "image": "eclipse-temurin@sha256:76751c16a2a07ec0960e659a2603491f8c79d95592173f6c0df8bf8ebab257cc",
+    "javaVersion": "17.0.21+9",
+    "gradleVersion": "7.6.4",
+    "sourceArchiveSha256": "e54f66da7331c0af521941a7627f9898d1111cb66f534df09355d973f48078c1",
+    "sourceFileCount": 1566,
+    "sourceDigestAlgorithm": "sha256 of sorted archive-relative UTF-8 paths, NUL, raw sha256(file), over java/gradle/properties/proto files",
+    "sourceSha256": "d92a1ae2bf9aff978ab6cb90e564ad130bed836d96b5a041d4474261e886d61c",
+    "collectorSha256": "af8bb6d04be38fea0826155a63f2ec58506a189fdc12b3853a64474ae0cc03e0",
+    "runnerSha256": "a05d3edeac591457eb7e4974a7c40460e78a9504cc17e4a45fc400ad4e04bcca",
+    "inputGeneratorSha256": "537717e7a39dbb0c5ccbc50d42bddbf1eff7a739930bd5227b43657907a326a4",
+    "gradleInitSha256": "f1993f564d78df633276fb7d996b357f1b98ff2a4adc74b21621a8ddc6cd4afa",
+    "gradleDistributionSha256": "bed1da33cca0f557ab13691c77f38bb67388119e4794d113e051039b80af9bb1",
+    "gradleVerificationSha256": "65ebe544c1c8140b756b5ebc9f19032a08d1e72db34d52ae36a465e5e2ffb965",
+    "inputSha256": "c0c5fa50d4a6ccd82c3d7bf30010261f21e28f09a80b042cea5b33d5553d765c",
+    "capturedOutputSha256": "108cb3317bf9ac4cebf6ae64e5d562597d7ba63fbfb385090f457f756065dd15",
+    "reports": {
+      "TEST-org.tron.core.db.TvmjsBandwidthCaptureTest.xml": "cba3f26d3f27e1483b2d9cbaf8fa418c7b57e91069efcf71c542fd4c6d9e9add"
+    },
+    "scope": "Signed TRX/TRC-10/AccountCreate through real Manager.processTransaction, TAPOS/signature checks, BandwidthProcessor and actuators. Account/issuance/stake/usage fixtures are explicitly seeded; synthetic reference block; no governance/consensus/physical roots."
+  },
+  "cases": [
+    {
+      "name": "asset issuer sponsorship P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "de33bccfc4dad407c84a53694978925f2c271083ba9d754fd2c2d284a3950c4e",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "279",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset public exhausted uses holder free P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "a594582cf9d592285361c951d9eefeb7d8095822963520de07e0dfcd1d02aaa4",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "279",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset holder exhausted uses holder free P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "e4212587ec10f32d9d0427533e9673014bee0d60f7ef5500afa6435d02de461a",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "279",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset issuer exhausted uses holder free P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "6d68a37a96c469dacd6902d48c0d75985253bcb78c15c81a43bad96ae947463f",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "279",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset public exhausted uses holder stake P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "6ecddd8b42bcbf6eaf1b4984df595ae620a36ffa420629fecaaedddebde57064",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset holder exhausted burns P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "a2cb6118028503865dc0001928abcffc5c0f126ca29c19ab1ec0f3c8452d252f",
+          "fee": "279000",
+          "netUsage": "0",
+          "netFee": "279000",
+          "state": {
+            "holder": {
+              "balance": "9721000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset issuer exhausted burns P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "293d1f37b2c5fd7f0060c2aed5686400fd14694f66d6562257a7025bc8bc601c",
+          "fee": "279000",
+          "netUsage": "0",
+          "netFee": "279000",
+          "state": {
+            "holder": {
+              "balance": "9721000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset no bandwidth or balance rejects P97=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account [TMVQGm1qAQYVdetCeGRRkTWYYrLXuHK2HC] has insufficient bandwidth[279] and balance[279000] to create new account",
+          "state": {
+            "holder": {
+              "balance": "0",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "issuer own transfer uses stake P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "5375d2c6bdbfc8e859898618fde343b78a47e9d51ff7b6eee75422d045ec3f59",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "issuer own transfer uses free P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "ad6135a709816c0f24e882115039789c68386405a4597cace7a2e4a49229c419",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "279",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "issuer own repeated sponsorship P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "f0a4900af45fa20cf75e237cef0914fef63901db77698da1dbe9f1609fb0c62a",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        },
+        {
+          "accepted": true,
+          "txID": "1dbcd3b9e9a965aea4f1ee76b1738c31f37fac285d045c6404f1cd3fe8025cac",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "9998",
+              "netUsage": "558",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10002",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "558",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "issuer own holder quota exhausted P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "05641b43359a9430b2aebaed0f892cf8329d33ddc9eeface67311cb661082bc2",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset exact public and holder quota P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "eced04d44a3ac998d18aa18704f7d5e3bb85c8ad3a68181bc885f23616038418",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "279",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset decay before sponsorship P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "488b04114e980d8529e18da6662d7155c87cbac19374c4970902e8890c8fecfe",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "279",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "472",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28391102"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset invalid amount rolls sponsorship back P97=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "assetBalance is not sufficient.",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset legacy name sponsorship P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "6b2f64ad04aad206f0fe578c7d49277888a71327646ed920ee0f2b626563bd44",
+          "fee": "0",
+          "netUsage": "281",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "281",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "281",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "281",
+            "legacyPublicUsage": "281"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset legacy name falls back P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "1889a64ef58aa1831472573bcf553c0e40f46a1ac6ab74b0f9796ab31a50a109",
+          "fee": "0",
+          "netUsage": "281",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "281",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset sequential public exhaustion P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "c2169bcd430befd059baae948650cd71bc0e08b85f6a3d017c4bf4461d6abccc",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "279",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        },
+        {
+          "accepted": true,
+          "txID": "ccda6ec27525c814e2fb9a37f52dbf73e6ae683e39365cc7d659ed8fb0e7565b",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9998",
+              "netUsage": "0",
+              "freeNetUsage": "279",
+              "assetNetUsage": "279",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10002",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account ignores free bandwidth P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "07492433146af458e92d5de407a734580e80852d35e2200644695b658abbc065",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "8899999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account staked rate two P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "a15f0cdc163fced4f6ffddaf4569a4a03d50bdbe27a5cbff83fe62bd77341e9a",
+          "fee": "1000000",
+          "netUsage": "530",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "8999999",
+              "asset": "10000",
+              "netUsage": "530",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account rate two cannot split quota P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "a6c89c1115ae09a23b24545b78909074471bd75f298606295c5ae36096b54e7f",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "8899999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account rate zero P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "ce2d04a546b45f8ee1bf30ba967c07a6b2c4ed7acf72d08eb938a0069e82f3cc",
+          "fee": "1000000",
+          "netUsage": "0",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "8999999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account exact fees P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "63c884e0f7533af900a4c483bdeaca2edd3b09c9f76932eb8720bd1f4a865fcf",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "0",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account system fee insufficient P97=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "Validate TransferContract error, balance is not sufficient.",
+          "state": {
+            "holder": {
+              "balance": "1100000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": null,
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account bandwidth fee insufficient P97=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account [TMVQGm1qAQYVdetCeGRRkTWYYrLXuHK2HC] has insufficient bandwidth[265] and balance[100000] to create new account",
+          "state": {
+            "holder": {
+              "balance": "99999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": null,
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX existing recipient uses free P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "241516769e2fe634a48c1c28e261397bc9cbca28e14af9b9646645b62116b800",
+          "fee": "0",
+          "netUsage": "265",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "9999999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "265",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX free bandwidth decay P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "d7b805dfcdeb287a45320d3b9d781abe540af27d56a0dfd9dc6fda898ded1c41",
+          "fee": "0",
+          "netUsage": "265",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "9999999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "265",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account oversized before billing P97=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "TooBigTransactionException",
+          "message": "Too big new account transaction, TxId 0d60576b5cec190a55032624d17873de2e043334f47ea6dc468921ff715ce7a6, the size is 649 bytes, maxTxSize 500",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": null,
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset creates account ignores sponsorship P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "cdef2f2739d50b07402adb8a7c489ab8bc61e9bccc836e37878e845323b19605",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "8900000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "1",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset creates account staked rate two P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "2ad714727f72b1af0b248abc2a00d82e8dc5d2c65e13482b515c57d982d980ff",
+          "fee": "1000000",
+          "netUsage": "558",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "9000000",
+              "asset": "9999",
+              "netUsage": "558",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "1",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset creates account invalid amount P97=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "assetBalance is not sufficient.",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": null,
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset creates account system fee insufficient P97=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "Validate TransferAssetActuator error, insufficient fee.",
+          "state": {
+            "holder": {
+              "balance": "1099999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": null,
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset legacy creates account P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "11a4770bfd4a7cdc6c21a76cd1f83d459de0eac0192abd309395481d92424cb9",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "8900000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "1",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "explicit account creation fee P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "a837f1ccbd4c2b8757b22d1ee3a1f78c1bd6673205781e63d95f02b1769fa4e1",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "8900000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "explicit account creation rate two P97=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "db3b1a24f507f985473e447d052efced2fc8619a1690d427f5c994e3f6eaab64",
+          "fee": "1000000",
+          "netUsage": "532",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "9000000",
+              "asset": "10000",
+              "netUsage": "532",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "explicit existing account rejects P97=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "Account has existed",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset issuer sponsorship P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "570709ca54bd2621967f4a0f0223625f46c2426e511d176c27029ceda0be8972",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "279",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset public exhausted uses holder free P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "38339d27f99bea091b89f15523c5cbf136c9959b0461fbe8f742b2344f201817",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "279",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset holder exhausted uses holder free P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "d62747a500f513d9aa28fc2a4f012f965efcbe9e7e0e306f3f9fd99a67a233d4",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "279",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset issuer exhausted uses holder free P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "2d17bed82b6ce85856753558491c96f15fc523669954b5d6de804300f0f5a01b",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "279",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset public exhausted uses holder stake P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "ff013956d2f31b838669c2f7c0b2bb5c26be049635578bb9dc61db4448b53705",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset holder exhausted burns P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "162c5cc09b7eeb0a8484073ad4b69816a531a0fc86ad5f06113febd2a4446fc9",
+          "fee": "279000",
+          "netUsage": "0",
+          "netFee": "279000",
+          "state": {
+            "holder": {
+              "balance": "9721000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset issuer exhausted burns P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "d393384c5b9b6387b6479f35820d92eaa1b03e25dbcd1903f7fad6e8bd10c977",
+          "fee": "279000",
+          "netUsage": "0",
+          "netFee": "279000",
+          "state": {
+            "holder": {
+              "balance": "9721000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset no bandwidth or balance rejects P97=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account [TMVQGm1qAQYVdetCeGRRkTWYYrLXuHK2HC] has insufficient bandwidth[279] and balance[279000] to create new account",
+          "state": {
+            "holder": {
+              "balance": "0",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "issuer own transfer uses stake P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "f9304f363f128cccf1cc27c62e6ae0d33dad970e597b8577a741b368d2efd37a",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "issuer own transfer uses free P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "1ea7bcacdcc75cf1f01918bd71d4f46302a8dcbd0df17ea921346cd20828033d",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "279",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "issuer own repeated sponsorship P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "9359a4bebd097e4e88f40228de0c221f74239f488ff6b9d42ae072381a4911b8",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        },
+        {
+          "accepted": true,
+          "txID": "e5af6e5c711d2a895deb9622f8b41697ee813454ad3434b8e66a1f7a2947e225",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "9998",
+              "netUsage": "558",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10002",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "558",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "issuer own holder quota exhausted P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "5f4d97c9eb74e6bd786356caaaec1bfc80e3b311f2204a181eaf559c54c791a7",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset exact public and holder quota P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "6ffa087d811bcc140771c0c236f77784c11f4e59b1503ce44fa4b17b7d979bff",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "279",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset decay before sponsorship P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "e97431e65ff58fb8e51b57d24909a40ace633d974878ac36b520a8e1cbf9df07",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "279",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "472",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28391102"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset invalid amount rolls sponsorship back P97=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "assetBalance is not sufficient.",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset legacy name sponsorship P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "4cad55f58bc0d75e83daef3ba72f2b5de8136be311a0ffc70866ebd78660aaae",
+          "fee": "0",
+          "netUsage": "281",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "281",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "281",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "281",
+            "legacyPublicUsage": "281"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset legacy name falls back P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "6f2840567a9134ac677bb8de4d0b13366fe683419c83fb0d504847a86840ca28",
+          "fee": "0",
+          "netUsage": "281",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "281",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset sequential public exhaustion P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "dbc4972474a96942c8e34ed8c2c0a0f3b2747171224065f7d587e8e041963afa",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "279",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10001",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        },
+        {
+          "accepted": true,
+          "txID": "6a622cd979ebe174c9e85a8d3f85c0933daa1939527128d2fcaf5700c0e047fe",
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "9998",
+              "netUsage": "0",
+              "freeNetUsage": "279",
+              "assetNetUsage": "279",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "279",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10002",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "279",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account ignores free bandwidth P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "2ddbdb3603b325aa4e3270ac86119cd72f6dd0e986d4652c71174c419fba05ab",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "8899999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account staked rate two P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "986c8776979b081f13bc93cd31140e89bdfcdd9b1d0960d6da3ef128af55b85b",
+          "fee": "1000000",
+          "netUsage": "530",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "8999999",
+              "asset": "10000",
+              "netUsage": "530",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account rate two cannot split quota P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "c414486f9786e6b57aaaf4aa06cb50fdd6ed7234c2690ffbf3ddace8b8f22a9c",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "8899999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account rate zero P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "6ed68a10ff77f604969e746985cf72b2cd9f7aa012674395b239a9aadbbd7580",
+          "fee": "1000000",
+          "netUsage": "0",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "8999999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account exact fees P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "45f0cab25269323215c16c69ba0bca504fbf35bcb436030a1f53e7e9dfd62098",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "0",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account system fee insufficient P97=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "Validate TransferContract error, balance is not sufficient.",
+          "state": {
+            "holder": {
+              "balance": "1100000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": null,
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account bandwidth fee insufficient P97=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account [TMVQGm1qAQYVdetCeGRRkTWYYrLXuHK2HC] has insufficient bandwidth[265] and balance[100000] to create new account",
+          "state": {
+            "holder": {
+              "balance": "99999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": null,
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX existing recipient uses free P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "036af19cd0d84b7b3bf16713c4fe98e586b740c169089f382d82b9f28b449a51",
+          "fee": "0",
+          "netUsage": "265",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "9999999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "265",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX free bandwidth decay P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "2cac6baa46e206e19d2016d639b60691c1da8aeb190e5f88bf757dbe54a848cd",
+          "fee": "0",
+          "netUsage": "265",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "9999999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "265",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "1",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account oversized before billing P97=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "TooBigTransactionException",
+          "message": "Too big new account transaction, TxId 855760daa912f609120eb305639e69aec53239de0fe7bce3d729857e226d7d4f, the size is 649 bytes, maxTxSize 500",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": null,
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset creates account ignores sponsorship P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "e449c7720191d82fe158b775d3608e0ef4bc61163c706c1dc04796db0a77b808",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "8900000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "1",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset creates account staked rate two P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "f5d4ad63b3ef3adfe3cea4a215c537f0b8123477fcf1452280d4ffe726f963e1",
+          "fee": "1000000",
+          "netUsage": "558",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "9000000",
+              "asset": "9999",
+              "netUsage": "558",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "1",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset creates account invalid amount P97=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "assetBalance is not sufficient.",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": null,
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset creates account system fee insufficient P97=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "Validate TransferAssetActuator error, insufficient fee.",
+          "state": {
+            "holder": {
+              "balance": "1099999",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": null,
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "asset legacy creates account P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "9b4693adeebf81b3bcf0b311209f9581b7579dc9846a262291050ce812d7e43d",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "8900000",
+              "asset": "9999",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "1",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "explicit account creation fee P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "4c4216bcb658b4a545a913567db78a67e37356fb2efa86851e113566b667d39c",
+          "fee": "1100000",
+          "netUsage": "0",
+          "netFee": "100000",
+          "state": {
+            "holder": {
+              "balance": "8900000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "explicit account creation rate two P97=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "309c8815a4842660101366dec0dea79d1676a886d2aa29be5fffa4dcfbab20fa",
+          "fee": "1000000",
+          "netUsage": "532",
+          "netFee": "0",
+          "state": {
+            "holder": {
+              "balance": "9000000",
+              "asset": "10000",
+              "netUsage": "532",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "0",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    },
+    {
+      "name": "explicit existing account rejects P97=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "Account has existed",
+          "state": {
+            "holder": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "issuer": {
+              "balance": "10000000",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "receiver": {
+              "balance": "0",
+              "asset": "10000",
+              "netUsage": "0",
+              "freeNetUsage": "0",
+              "assetNetUsage": "0",
+              "netWindow": "28800000"
+            },
+            "publicUsage": "0",
+            "legacyPublicUsage": "0"
+          }
+        }
+      ]
+    }
+  ]
+}

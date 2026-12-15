@@ -1,4 +1,6 @@
+import { keccak_256 } from '@noble/hashes/sha3.js'
 import { createBlockFromJSONRPCProvider } from '@tvmjs/block'
+import { Common, TronMainnet } from '@tvmjs/common'
 import { verifyMerkleProof } from '@tvmjs/mpt'
 import { createTVM } from '@tvmjs/tvm'
 import type { TVMRunCallOpts } from '@tvmjs/tvm'
@@ -36,6 +38,107 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
+describe('RPC snapshot cache isolation', () => {
+  const address = new Address(new Uint8Array(20).fill(1))
+  const slot = new Uint8Array(32)
+
+  it.each(['write', 'clear', 'delete'])(
+    'preserves a local %s while storage is loading',
+    async (operation) => {
+      let finish!: (response: string) => void
+      const response = new Promise<string>((resolve) => {
+        finish = resolve
+      })
+      mockRPC(() => response)
+      const state = new RPCStateManager({ provider, blockTag: 1n })
+      const read = state.getStorage(address, slot)
+      if (operation === 'write') await state.putStorage(address, slot, Uint8Array.of(2))
+      if (operation === 'clear') await state.clearStorage(address)
+      if (operation === 'delete') await state.deleteAccount(address)
+      finish('0x01')
+      await read
+      expect(bytesToHex(await state.getStorage(address, slot))).toBe(
+        operation === 'write' ? '0x02' : '0x',
+      )
+    },
+  )
+
+  it.each(['switch', 'switch back', 'clear'])(
+    'isolates pending code reads after a cache reset (%s)',
+    async (reset) => {
+      let finishOld!: (code: string) => void
+      const oldResponse = new Promise<string>((resolve) => {
+        finishOld = resolve
+      })
+      const { requests } = mockRPC(() => (requests.length === 1 ? oldResponse : '0x6002'))
+      const state = new RPCStateManager({ provider, blockTag: 1n })
+
+      const oldRead = state.getCode(address)
+      if (reset === 'clear') state.clearCaches()
+      else {
+        state.setBlockTag(2n)
+        if (reset === 'switch back') state.setBlockTag(1n)
+      }
+      expect(bytesToHex(await state.getCode(address))).toBe('0x6002')
+      finishOld('0x6001')
+      expect(bytesToHex(await oldRead)).toBe('0x6001')
+      expect(bytesToHex(await state.getCode(address))).toBe('0x6002')
+      expect(requests.map((request) => request.params[1])).toEqual([
+        '0x1',
+        reset === 'switch' ? '0x2' : '0x1',
+      ])
+    },
+  )
+
+  it('isolates a pending account read from the next block', async () => {
+    let finishOld!: () => void
+    const oldResponse = new Promise<void>((resolve) => {
+      finishOld = resolve
+    })
+    const { requests } = mockRPC(async ({ params }) => {
+      const tag = params.at(-1)
+      if (tag === '0x1') await oldResponse
+      return {
+        balance: tag,
+        nonce: '0x0',
+        codeHash: '0x' + '11'.repeat(32),
+        storageHash: '0x' + '22'.repeat(32),
+      }
+    })
+    const state = new RPCStateManager({ provider, blockTag: 1n })
+    const oldRead = state.getAccount(address)
+    state.setBlockTag(2n)
+    expect((await state.getAccount(address))?.balance).toBe(2n)
+    finishOld()
+    expect((await oldRead)?.balance).toBe(1n)
+    expect((await state.getAccount(address))?.balance).toBe(2n)
+    expect(requests).toHaveLength(2)
+  })
+
+  it('isolates pending storage reads from both storage caches of the next block', async () => {
+    let finishOld!: () => void
+    const oldResponse = new Promise<void>((resolve) => {
+      finishOld = resolve
+    })
+    const { requests } = mockRPC(async ({ params }) => {
+      if (params.at(-1) === '0x1') {
+        await oldResponse
+        return '0x01'
+      }
+      return '0x02'
+    })
+    const state = new RPCStateManager({ provider, blockTag: 1n })
+    const oldRead = state.originalStorageCache.get(address, slot)
+    state.setBlockTag(2n)
+    expect(bytesToHex(await state.getStorage(address, slot))).toBe('0x02')
+    finishOld()
+    expect(bytesToHex(await oldRead)).toBe('0x01')
+    expect(bytesToHex(await state.getStorage(address, slot))).toBe('0x02')
+    expect(bytesToHex(await state.originalStorageCache.get(address, slot))).toBe('0x02')
+    expect(requests).toHaveLength(2)
+  })
+})
+
 describe('RPC State Manager initialization tests', () => {
   it('should work', () => {
     let state = new RPCStateManager({ provider, blockTag: 1n })
@@ -71,6 +174,61 @@ describe('RPC State Manager initialization tests', () => {
 })
 
 describe('RPC State Manager API tests', () => {
+  it('keeps code and account fields consistent across writes and a revert', async () => {
+    const state = new RPCStateManager({ provider, blockTag: 1n })
+    const address = createAddressFromString('0xd8da6bf26964af9d7eed9e03e53415d37aa96045')
+    const original = (await state.getAccount(address))!
+    const first = hexToBytes('0x6001')
+    const second = hexToBytes('0x6002')
+    async function checkCode(expected: Uint8Array) {
+      const code = await state.getCode(address)
+      const account = (await state.getAccount(address))!
+      assert.deepEqual(code, expected)
+      assert.deepEqual(account.codeHash, keccak_256(code))
+      assert.strictEqual(account.isContract(), expected.length > 0)
+      assert.strictEqual(account.balance, original.balance)
+      assert.strictEqual(account.nonce, original.nonce)
+      assert.deepEqual(account.storageRoot, original.storageRoot)
+    }
+
+    await state.putCode(address, first)
+    await checkCode(first)
+    await state.checkpoint()
+    await state.putCode(address, second)
+    await checkCode(second)
+    await state.putCode(address, new Uint8Array())
+    await checkCode(new Uint8Array())
+    await state.revert()
+    await checkCode(first)
+  })
+
+  it('creates a missing account with the configured code hash', async () => {
+    const digest = new Uint8Array(32).fill(42)
+    const keccak256 = vi.fn(() => digest)
+    const common = new Common({ chain: TronMainnet, customCrypto: { keccak256 } })
+    const state = new RPCStateManager({ provider, blockTag: 1n, common })
+    const address = new Address(new Uint8Array(20).fill(1))
+    const code = hexToBytes('0x6001')
+    assert.isUndefined(await state.getAccount(address))
+    await state.putCode(address, code)
+    assert.deepEqual(await state.getCode(address), code)
+    expect(keccak256).toHaveBeenCalledWith(code)
+    assert.deepEqual((await state.getAccount(address))?.codeHash, digest)
+  })
+
+  it('retains the previous code if the account cannot be read', async () => {
+    const state = new RPCStateManager({ provider, blockTag: 1n })
+    const address = new Address(new Uint8Array(20).fill(2))
+    const previous = await state.getCode(address)
+    vi.spyOn(state, 'getAccountFromProvider').mockRejectedValueOnce(
+      new Error('account unavailable'),
+    )
+    await expect(state.putCode(address, hexToBytes('0x6001'))).rejects.toThrow(
+      'account unavailable',
+    )
+    assert.deepEqual(await state.getCode(address), previous)
+  })
+
   it('should work', async () => {
     const state = new RPCStateManager({ provider, blockTag: 1n })
     const vitalikDotEth = createAddressFromString('0xd8da6bf26964af9d7eed9e03e53415d37aa96045')
@@ -134,12 +292,14 @@ describe('RPC State Manager API tests', () => {
       [bytesToUnprefixedHex(setLengthLeft(bigIntToBytes(2n), 32))]: bytesToHex(utf8ToBytes('abcd')),
     })
 
+    await state.checkpoint()
+    await state.getAccount(address)
+    assert.isDefined(state['_caches'].account?.get(address))
+
     const spy = vi.spyOn(state, 'getAccountFromProvider')
     spy.mockImplementation(() => {
       throw new Error("shouldn't call me")
     })
-
-    await state.checkpoint()
 
     await state.putStorage(
       UniswapERC20ContractAddress,
@@ -204,7 +364,7 @@ describe('RPC State Manager API tests', () => {
     )
 
     assert.strictEqual(
-      state['_caches'].account?.get(UniswapERC20ContractAddress),
+      state['_caches'].account?.get(address),
       undefined,
       'should not retain an account cache entry loaded after the checkpoint',
     )

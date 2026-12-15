@@ -51,12 +51,15 @@ import type { VM } from './vm.ts'
 export type BuildStatus = (typeof BuildStatus)[keyof typeof BuildStatus]
 export const BuildStatus = {
   Reverted: 'reverted',
+  Building: 'building',
+  Unpublished: 'unpublished',
+  Failed: 'failed',
   Build: 'build',
   Pending: 'pending',
 } as const
 
 type BlockStatus =
-  | { status: typeof BuildStatus.Pending | typeof BuildStatus.Reverted }
+  | { status: Exclude<BuildStatus, typeof BuildStatus.Build> }
   | { status: typeof BuildStatus.Build; block: Block }
 
 export class BlockBuilder {
@@ -77,7 +80,11 @@ export class BlockBuilder {
   private transactionResults: RunTxResult[] = []
   private withdrawals?: Withdrawal[]
   private checkpointed = false
+  /** Journal depth owned by the caller before this builder opens its base layer. */
+  private baseCheckpointDepth?: number
+  private busy = false
   private blockStatus: BlockStatus = { status: BuildStatus.Pending }
+  private unpublished?: Awaited<ReturnType<BlockBuilder['finalizeBlock']>>
 
   get transactionReceipts() {
     return this.transactionResults.map((result) => result.receipt)
@@ -124,14 +131,47 @@ export class BlockBuilder {
   }
 
   /**
-   * Throws if the block has already been built or reverted.
+   * Only a pending builder can accept transactions or begin finalization.
    */
   private checkStatus() {
+    this.checkFinalizationStatus()
     if (this.blockStatus.status === BuildStatus.Build) {
       throw EthereumJSErrorWithoutCode('Block has already been built')
     }
     if (this.blockStatus.status === BuildStatus.Reverted) {
       throw EthereumJSErrorWithoutCode('State has already been reverted')
+    }
+  }
+
+  private checkFinalizationStatus() {
+    if (this.blockStatus.status === BuildStatus.Unpublished) {
+      throw EthereumJSErrorWithoutCode('Block state is committed; retry build to publish the block')
+    }
+    if (this.blockStatus.status === BuildStatus.Building) {
+      throw EthereumJSErrorWithoutCode('Block finalization is in progress')
+    }
+    if (this.blockStatus.status === BuildStatus.Failed) {
+      throw EthereumJSErrorWithoutCode('Block finalization failed to persist or restore state')
+    }
+  }
+
+  private checkBusy() {
+    if (this.busy) {
+      throw EthereumJSErrorWithoutCode('Block builder operation is already in progress')
+    }
+  }
+
+  private async unwindTo(targetDepth: number, label: string): Promise<void> {
+    const journal = this.vm.tvm.journal
+    while (journal.checkpointDepth > targetDepth) {
+      const previousDepth = journal.checkpointDepth
+      await journal.revert()
+      if (journal.checkpointDepth >= previousDepth) {
+        throw EthereumJSErrorWithoutCode(`Unable to restore ${label} checkpoint depth`)
+      }
+    }
+    if (journal.checkpointDepth !== targetDepth) {
+      throw EthereumJSErrorWithoutCode(`${label} checkpoint depth fell below its baseline`)
     }
   }
 
@@ -227,55 +267,121 @@ export class BlockBuilder {
     }
     const { skipHardForkValidation, rootTransactionId, tronTransactionIdPolicy } = opts
     this.checkStatus()
+    this.checkBusy()
     validateTronTransactionIdPolicy(tronTransactionIdPolicy)
 
-    if (!this.checkpointed) {
-      await this.vm.tvm.journal.checkpoint()
-      this.checkpointed = true
+    this.busy = true
+    try {
+      const journal = this.vm.tvm.journal
+      if (!this.checkpointed) {
+        const baseDepth = journal.checkpointDepth
+        this.baseCheckpointDepth = baseDepth
+        try {
+          await journal.checkpoint()
+        } catch (error) {
+          this.baseCheckpointDepth = undefined
+          throw error
+        }
+        this.checkpointed = true
+      } else if (
+        this.baseCheckpointDepth === undefined ||
+        journal.checkpointDepth !== this.baseCheckpointDepth + 1
+      ) {
+        this.blockStatus = { status: BuildStatus.Failed }
+        throw EthereumJSErrorWithoutCode(
+          'Block builder checkpoint depth does not match its baseline',
+        )
+      }
+
+      // According to the Yellow Paper, a transaction's gas limit
+      // cannot be greater than the remaining gas in the block
+      const blockGasLimit = toType(this.headerData.gasLimit, TypeOutput.BigInt)
+
+      const blockGasRemaining = blockGasLimit - this.gasUsed
+      if (tx.gasLimit > blockGasRemaining) {
+        throw EthereumJSErrorWithoutCode(
+          'tx has a higher gas limit than the remaining gas in the block',
+        )
+      }
+      const header = {
+        ...this.headerData,
+        gasUsed: this.gasUsed,
+      }
+
+      const blockData = { header, transactions: this.transactions }
+      const block = createBlock(blockData, this.blockOpts)
+
+      const txBaseDepth = journal.checkpointDepth
+      let result: RunTxResult
+      try {
+        result = await runTx(this.vm, {
+          tx,
+          block,
+          skipHardForkValidation,
+          rootTransactionId,
+          tronTransactionIdPolicy,
+        })
+        if (journal.checkpointDepth !== txBaseDepth) {
+          throw EthereumJSErrorWithoutCode('Transaction left an unbalanced state checkpoint')
+        }
+      } catch (error) {
+        try {
+          await this.unwindTo(txBaseDepth, 'Transaction')
+        } catch (revertError) {
+          this.blockStatus = { status: BuildStatus.Failed }
+          const failure = EthereumJSErrorWithoutCode(
+            `Transaction failed and its state checkpoint could not be restored: ${String(revertError)}`,
+          )
+          ;(failure as Error & { cause?: unknown }).cause = error
+          throw failure
+        }
+        throw error
+      }
+      this.transactions.push(tx)
+      this.transactionResults.push(result)
+      this.gasUsed += result.totalGasSpent
+      this._minerValue += result.minerValue
+
+      return result
+    } finally {
+      this.busy = false
     }
-
-    // According to the Yellow Paper, a transaction's gas limit
-    // cannot be greater than the remaining gas in the block
-    const blockGasLimit = toType(this.headerData.gasLimit, TypeOutput.BigInt)
-
-    const blockGasRemaining = blockGasLimit - this.gasUsed
-    if (tx.gasLimit > blockGasRemaining) {
-      throw EthereumJSErrorWithoutCode(
-        'tx has a higher gas limit than the remaining gas in the block',
-      )
-    }
-    const header = {
-      ...this.headerData,
-      gasUsed: this.gasUsed,
-    }
-
-    const blockData = { header, transactions: this.transactions }
-    const block = createBlock(blockData, this.blockOpts)
-
-    const result = await runTx(this.vm, {
-      tx,
-      block,
-      skipHardForkValidation,
-      rootTransactionId,
-      tronTransactionIdPolicy,
-    })
-    this.transactions.push(tx)
-    this.transactionResults.push(result)
-    this.gasUsed += result.totalGasSpent
-    this._minerValue += result.minerValue
-
-    return result
   }
 
   /**
    * Reverts the checkpoint on the StateManager to reset the state from any transactions that have been run.
    */
   async revert() {
-    if (this.checkpointed) {
-      await this.vm.tvm.journal.revert()
-      this.checkpointed = false
+    this.checkFinalizationStatus()
+    this.checkBusy()
+    this.busy = true
+    try {
+      if (this.checkpointed) {
+        const journal = this.vm.tvm.journal
+        const baseDepth = this.baseCheckpointDepth
+        if (baseDepth === undefined) {
+          this.blockStatus = { status: BuildStatus.Failed }
+          throw EthereumJSErrorWithoutCode('Block builder checkpoint baseline is missing')
+        }
+        if (journal.checkpointDepth !== baseDepth + 1) {
+          this.blockStatus = { status: BuildStatus.Failed }
+          throw EthereumJSErrorWithoutCode(
+            'Block builder checkpoint depth does not match its baseline',
+          )
+        }
+        try {
+          await this.unwindTo(baseDepth, 'Block builder')
+        } catch (error) {
+          this.blockStatus = { status: BuildStatus.Failed }
+          throw error
+        }
+        this.checkpointed = false
+        this.baseCheckpointDepth = undefined
+      }
+      this.blockStatus = { status: BuildStatus.Reverted }
+    } finally {
+      this.busy = false
     }
-    this.blockStatus = { status: BuildStatus.Reverted }
   }
 
   /**
@@ -293,7 +399,91 @@ export class BlockBuilder {
    * lifecycle of a pending block so need to be provided only when the block is finalized.
    */
   async build(sealOpts?: SealBlockOpts) {
+    if (this.blockStatus.status === BuildStatus.Unpublished && this.unpublished !== undefined) {
+      const result = this.unpublished
+      this.blockStatus = { status: BuildStatus.Building }
+      try {
+        await this.vm.blockchain.putBlock(result.block)
+      } catch (error) {
+        this.blockStatus = { status: BuildStatus.Unpublished }
+        throw error
+      }
+      this.unpublished = undefined
+      this.blockStatus = { status: BuildStatus.Build, block: result.block }
+      return result
+    }
     this.checkStatus()
+    this.checkBusy()
+    const { journal, blockLevelAccessList } = this.vm.tvm
+    const checkpointDepth = journal.checkpointDepth
+    const callerDepth = this.checkpointed
+      ? (this.baseCheckpointDepth ?? checkpointDepth - 1)
+      : checkpointDepth
+    if (
+      this.checkpointed &&
+      (this.baseCheckpointDepth === undefined || checkpointDepth !== this.baseCheckpointDepth + 1)
+    ) {
+      this.blockStatus = { status: BuildStatus.Failed }
+      throw EthereumJSErrorWithoutCode('Block builder checkpoint depth does not match its baseline')
+    }
+    blockLevelAccessList?.checkpoint()
+    this.blockStatus = { status: BuildStatus.Building }
+    this.busy = true
+    let checkpointOpen = false
+    let committing = false
+    try {
+      await journal.checkpoint()
+      checkpointOpen = true
+      const result = await this.finalizeBlock(sealOpts)
+      const commitState = async () => {
+        committing = true
+        await journal.commit()
+        if (this.checkpointed) {
+          await journal.commit()
+          this.checkpointed = false
+          this.baseCheckpointDepth = undefined
+        }
+        blockLevelAccessList?.commit()
+        this.unpublished = result
+      }
+      const chain = this.vm.blockchain
+      if (this.blockOpts.putBlockIntoBlockchain && chain.putBlockWithState !== undefined) {
+        await chain.putBlockWithState(result.block, commitState)
+      } else {
+        await commitState()
+        if (this.blockOpts.putBlockIntoBlockchain) await chain.putBlock(result.block)
+      }
+      this.unpublished = undefined
+      this.blockStatus = { status: BuildStatus.Build, block: result.block }
+      return result
+    } catch (error) {
+      if (this.unpublished !== undefined) {
+        this.blockStatus = { status: BuildStatus.Unpublished }
+      } else {
+        blockLevelAccessList?.revert(false)
+        this.blockStatus = { status: BuildStatus.Failed }
+        if (!committing) {
+          if (checkpointOpen) {
+            await this.unwindTo(checkpointDepth, 'Block finalization')
+          }
+          if (journal.checkpointDepth === checkpointDepth) {
+            this.blockStatus = { status: BuildStatus.Pending }
+          }
+        } else {
+          // Only discard layers owned by this builder. A failed final commit
+          // can leave either its finalization or its transaction layer open.
+          await this.unwindTo(callerDepth, 'Block builder')
+          this.checkpointed = false
+          this.baseCheckpointDepth = undefined
+        }
+      }
+      throw error
+    } finally {
+      this.busy = false
+    }
+  }
+
+  private async finalizeBlock(sealOpts?: SealBlockOpts) {
     const blockOpts = this.blockOpts
     const consensusType = this.vm.common.hasConsensus() ? this.vm.common.consensusType() : undefined
 
@@ -356,32 +546,48 @@ export class BlockBuilder {
       block = createBlock(blockData, blockOpts)
     }
 
-    if (this.blockOpts.putBlockIntoBlockchain === true) {
-      await this.vm.blockchain.putBlock(block)
-    }
-
-    this.blockStatus = { status: BuildStatus.Build, block }
-    if (this.checkpointed) {
-      await this.vm.tvm.journal.commit()
-      this.checkpointed = false
-    }
-
     return { block, requests }
   }
 
   async initState() {
     if (this.vm.common.isActivatedEIP(2935)) {
-      if (!this.checkpointed) {
-        await this.vm.tvm.journal.checkpoint()
-        this.checkpointed = true
+      this.checkStatus()
+      this.checkBusy()
+      this.busy = true
+      const journal = this.vm.tvm.journal
+      let openedCheckpoint = false
+      let baseDepth = this.baseCheckpointDepth
+      try {
+        if (!this.checkpointed) {
+          baseDepth = journal.checkpointDepth
+          this.baseCheckpointDepth = baseDepth
+          await journal.checkpoint()
+          this.checkpointed = true
+          openedCheckpoint = true
+        }
+
+        const { parentHash, number } = this.headerData
+        // timestamp should already be set in constructor
+        const numberBigInt = toType(number ?? 0, TypeOutput.BigInt)
+        const parentHashSanitized = toType(parentHash, TypeOutput.Uint8Array) ?? new Uint8Array(32)
+
+        await accumulateParentBlockHash(this.vm, numberBigInt, parentHashSanitized)
+      } catch (error) {
+        if (openedCheckpoint && baseDepth !== undefined) {
+          try {
+            await this.unwindTo(baseDepth, 'Block initialization')
+            this.checkpointed = false
+            this.baseCheckpointDepth = undefined
+          } catch {
+            this.blockStatus = { status: BuildStatus.Failed }
+          }
+        } else if (!this.checkpointed) {
+          this.baseCheckpointDepth = undefined
+        }
+        throw error
+      } finally {
+        this.busy = false
       }
-
-      const { parentHash, number } = this.headerData
-      // timestamp should already be set in constructor
-      const numberBigInt = toType(number ?? 0, TypeOutput.BigInt)
-      const parentHashSanitized = toType(parentHash, TypeOutput.Uint8Array) ?? new Uint8Array(32)
-
-      await accumulateParentBlockHash(this.vm, numberBigInt, parentHashSanitized)
     }
   }
 }

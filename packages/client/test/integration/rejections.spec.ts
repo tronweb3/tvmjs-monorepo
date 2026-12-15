@@ -837,7 +837,7 @@ describe('rejected broadcasts leave no trace', () => {
       ).result,
     )
     const usedAfterAccepted = nodeCore(node).getFreeBandwidthUsed(spenderAddr)
-    assert.isAbove(usedAfterAccepted, 0)
+    assert.isTrue(usedAfterAccepted > 0)
 
     // then a rejected one, at a later moment
     clock.advanceMs(6 * 3600 * 1000)

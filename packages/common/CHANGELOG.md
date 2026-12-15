@@ -8,7 +8,16 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 (modification: no type change headlines) and this project adheres to
 [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 1.3.0
+
+- Register opt-in Proposal 99 (`ALLOW_OPTIMIZE_TVM_STORAGE`) to declare the full-slot storage profile for new state. TVM/client require `forkVersion >= 4.8.2.3` when explicitly selected. Defaults remain unchanged; omitting P99 retains full-slot addressing and does not select Java's unsupported legacy aliases, storage format or migration.
+- Register opt-in Proposal 97 (`ALLOW_HARDEN_RESOURCE_CALCULATION`) for the client's supported resource-accounting paths. Copies and configuration comparisons preserve it independently of EIPs; default proposal selections remain unchanged.
+- Document Proposal 95 as the client's TIP-2935 BlockHashHistory gate. Common does not install the system contract, enable EIP-2935/7709 or change BLOCKHASH.
+- Register Proposal 89 (`ALLOW_TVM_BLOB`) for TVM's zero-valued BLOBHASH/BLOBBASEFEE compatibility instructions. Explicit activation is independent of Proposal 96 and does not enable Ethereum Blob capabilities or change the default proposal selections.
+- Add `CommonOpts.forkVersion` (default `'4.8.2.3'`), `Common.forkVersion()` and `Common.isForkVersionPassed()`, the local counterpart of java-tron's `ForkController` for fork-gated execution rules. Versions compare numerically per segment, are preserved by `copy()` and take part in `isCompatibleWith()`; malformed versions throw.
+- Add the optional readonly `StateManagerInterface.checkpointDepth` property for backends that expose the number of open checkpoints.
+
+## 1.2.0
 
 ### Features
 

@@ -109,7 +109,7 @@ describe('TRON token opcodes', () => {
     assert.strictEqual(result.runState!.stack.peek()[0], BIGINT_0)
   })
 
-  it.each([MIN_TOKEN_ID, MAX_TRON_TOKEN_ID + 1n])(
+  it.each([BIGINT_0, MIN_TOKEN_ID, MAX_TRON_TOKEN_ID + 1n])(
     'rejects CALLTOKEN token ID %s outside the valid TRC-10 range',
     async (tokenId) => {
       const tvm = await createTVM()

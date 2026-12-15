@@ -10,6 +10,48 @@ import type { AccountData } from '@tvmjs/util'
 describe('StateManager -> Code', () => {
   for (const accountCacheOpts of [{ size: 1000 }, { size: 0 }]) {
     for (const codeCacheOpts of [{ size: 1000 }, { size: 0 }]) {
+      it('preserves a non-empty codeHash when the bytecode is missing', async () => {
+        const caches = new Caches({ account: accountCacheOpts, code: codeCacheOpts })
+        const state = new MerkleStateManager({ caches })
+        const address = createZeroAddress()
+        const codeHash = new Uint8Array(32).fill(1)
+        await state.putAccount(address, createAccount({ codeHash }))
+        const root = await state.getStateRoot()
+        state.clearCaches()
+
+        assert.isEmpty(await state.getCode(address))
+        assert.deepEqual(caches.code?.pendingWrites() ?? [], [])
+        await state.flush()
+        assert.deepEqual((await state.getAccount(address))!.codeHash, codeHash)
+        assert.deepEqual(await state.getStateRoot(), root)
+        state.clearCaches()
+        assert.deepEqual((await state.getAccount(address))!.codeHash, codeHash)
+      })
+
+      it('loads existing bytecode without dirty writes and still persists later code changes', async () => {
+        const caches = new Caches({ account: accountCacheOpts, code: codeCacheOpts })
+        const state = new MerkleStateManager({ caches })
+        const address = createZeroAddress()
+        const code = Uint8Array.of(0x60, 1, 0)
+        await state.putCode(address, code)
+        const root = await state.getStateRoot()
+        state.clearCaches()
+
+        await state.checkpoint()
+        assert.deepEqual(await state.getCode(address), code)
+        assert.deepEqual(caches.code?.pendingWrites() ?? [], [])
+        await state.revert()
+        assert.deepEqual(await state.getCode(address), code)
+        assert.deepEqual(caches.code?.pendingWrites() ?? [], [])
+        assert.deepEqual(await state.getStateRoot(), root)
+
+        const updated = Uint8Array.of(0x60, 2, 0)
+        await state.putCode(address, updated)
+        await state.flush()
+        state.clearCaches()
+        assert.deepEqual(await state.getCode(address), updated)
+      })
+
       it(`should store codehashes using a prefix`, async () => {
         /*
           This test is mostly an example of why a code prefix is necessary

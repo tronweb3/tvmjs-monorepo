@@ -6,6 +6,9 @@ import { StemBinaryNode } from './stemNode.ts'
 import { type BinaryNode, BinaryNodeType } from './types.ts'
 
 export function decodeRawBinaryNode(raw: Uint8Array[]): BinaryNode {
+  if (raw.length === 0 || !(raw[0] instanceof Uint8Array) || raw[0].length !== 1) {
+    throw EthereumJSErrorWithoutCode('Invalid node type')
+  }
   const nodeType = raw[0][0]
   switch (nodeType) {
     case BinaryNodeType.Internal:

@@ -15,6 +15,20 @@ import { Stack } from '../src/stack.ts'
 import { createAccount } from './utils.ts'
 
 describe('Stack', () => {
+  it('does not expose popped values or accept invalid peek offsets', () => {
+    const stack = new Stack()
+    stack.push(42n)
+    stack.push(7n)
+    assert.strictEqual(stack.peekAt(0), 7n)
+    assert.strictEqual(stack.peekAt(1), 42n)
+    assert.isUndefined(stack.peekAt(2))
+    stack.pop()
+    stack.pop()
+    for (const offset of [-1, -2, 0, 0.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) {
+      assert.isUndefined(stack.peekAt(offset))
+    }
+  })
+
   it('should be empty initially', () => {
     const s = new Stack()
     assert.strictEqual(s.length, 0)

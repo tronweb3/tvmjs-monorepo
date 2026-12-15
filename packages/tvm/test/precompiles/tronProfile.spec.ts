@@ -31,7 +31,9 @@ describe('Precompiles: TRON profile availability', () => {
       for (const activatedProposals of [[], [95], [96], [95, 96]]) {
         for (const eips of [[], [7939]]) {
           const common = new Common({ chain, activatedProposals, eips })
-          assert.sameMembers([...getActivePrecompiles(common).keys()], TRON_PRECOMPILE_ADDRESSES)
+          const expected = [...TRON_PRECOMPILE_ADDRESSES]
+          if (activatedProposals.includes(96)) expected.push('100'.padStart(40, '0'))
+          assert.sameMembers([...getActivePrecompiles(common).keys()], expected)
         }
       }
     })

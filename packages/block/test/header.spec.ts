@@ -26,6 +26,28 @@ import type { PrefixedHexString } from '@tvmjs/util'
 import type { BlockBytes } from '../src/index.ts'
 
 describe('[Block]: Header functions', () => {
+  it('keeps default hash bytes independent across fields, headers and constants', () => {
+    const emptyRoot = KECCAK256_RLP.slice()
+    const emptyUncles = KECCAK256_RLP_ARRAY.slice()
+    const first = createBlockHeader()
+    const second = createBlockHeader()
+    try {
+      first.receiptTrie[0] ^= 0xff
+      assert.deepEqual(first.transactionsTrie, emptyRoot)
+      first.transactionsTrie[0] ^= 0xff
+      first.uncleHash[0] ^= 0xff
+      assert.deepEqual(second.receiptTrie, emptyRoot)
+      assert.deepEqual(second.transactionsTrie, emptyRoot)
+      assert.deepEqual(second.uncleHash, emptyUncles)
+      assert.deepEqual(KECCAK256_RLP, emptyRoot)
+      assert.deepEqual(KECCAK256_RLP_ARRAY, emptyUncles)
+      assert.deepEqual(createBlockHeader().receiptTrie, emptyRoot)
+    } finally {
+      KECCAK256_RLP.set(emptyRoot)
+      KECCAK256_RLP_ARRAY.set(emptyUncles)
+    }
+  })
+
   it('should create with default constructor', () => {
     for (const header of [createBlockHeader(), new Block().header]) {
       expect(header.parentHash).toEqual(new Uint8Array(32))

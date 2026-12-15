@@ -4,6 +4,7 @@ import { RLP } from '@tvmjs/rlp'
 import {
   Account,
   EthereumJSErrorWithoutCode,
+  KECCAK256_NULL,
   bigIntToHex,
   bytesToHex,
   createAccount,
@@ -32,12 +33,15 @@ export class RPCStateManager implements StateManagerInterface {
   protected _provider: string
   protected _caches: Caches
   protected _blockTag: string
+  private _cacheGeneration = 0
   originalStorageCache: OriginalStorageCache
   protected _debug: Debugger
   protected DEBUG: boolean
   private keccakFunction: Function
   private readonly _tokenIdExists?: RPCStateManagerOpts['tokenIdExists']
   private _tokenIdStack: Set<bigint>[] = [new Set()]
+  // A cleared account must not load untouched slots from the provider snapshot.
+  private _clearedStorageStack: Set<string>[] = [new Set()]
   public readonly common: Common
 
   constructor(opts: RPCStateManagerOpts) {
@@ -85,6 +89,7 @@ export class RPCStateManager implements StateManagerInterface {
    * @param blockTag - the new block tag to use when querying the provider
    */
   setBlockTag(blockTag: bigint | 'earliest'): void {
+    this.assertNoCheckpoints('change block tag')
     this._blockTag = blockTag === 'earliest' ? blockTag : bigIntToHex(blockTag)
     this.clearCaches()
     if (this.DEBUG) this._debug(`setting block tag to ${this._blockTag}`)
@@ -95,9 +100,19 @@ export class RPCStateManager implements StateManagerInterface {
    * initially be retrieved from the provider
    */
   clearCaches(): void {
+    this.assertNoCheckpoints('clear caches')
+    // A reset invalidates pending provider reads even when the block tag is reused.
+    this._cacheGeneration++
     this._caches.clear()
     this.originalStorageCache.clear()
     this._tokenIdStack = [new Set()]
+    this._clearedStorageStack = [new Set()]
+  }
+
+  private assertNoCheckpoints(operation: string): void {
+    if (this.checkpointDepth !== 0) {
+      throw EthereumJSErrorWithoutCode(`Cannot ${operation} while checkpoints are open`)
+    }
   }
 
   /**
@@ -107,14 +122,27 @@ export class RPCStateManager implements StateManagerInterface {
    * Returns an empty `Uint8Array` if the account has no associated code.
    */
   async getCode(address: Address): Promise<Uint8Array> {
-    let codeBytes = this._caches.code?.get(address)?.code
-    if (codeBytes !== undefined) return codeBytes
+    const cached = this._caches.code?.get(address)
+    if (cached !== undefined) return cached.code ?? new Uint8Array()
+    // A local account replacement can disagree with the provider's fixed block.
+    // Reload only code that actually belongs to the current account.
+    const account = this._caches.account?.get(address)
+    let expectedHash: Uint8Array | undefined
+    if (account !== undefined) {
+      if (account.accountRLP === undefined) return new Uint8Array()
+      expectedHash = createAccountFromRLP(account.accountRLP).codeHash
+      if (equalsBytes(expectedHash, KECCAK256_NULL)) return new Uint8Array()
+    }
+    const generation = this._cacheGeneration
     const code = await fetchFromProvider(this._provider, {
       method: 'eth_getCode',
       params: [address.toString(), this._blockTag],
     })
-    codeBytes = toBytes(code)
-    this._caches.code?.put(address, codeBytes)
+    const codeBytes = toBytes(code)
+    if (expectedHash !== undefined && !equalsBytes(this.keccakFunction(codeBytes), expectedHash)) {
+      return new Uint8Array()
+    }
+    if (generation === this._cacheGeneration) this._caches.code?.put(address, codeBytes)
     return codeBytes
   }
 
@@ -130,7 +158,8 @@ export class RPCStateManager implements StateManagerInterface {
    * @param value - The value of the `code`
    */
   async putCode(address: Address, value: Uint8Array): Promise<void> {
-    // Store contract code in the cache
+    await this.modifyAccountFields(address, { codeHash: this.keccakFunction(value) })
+    this._cacheGeneration++
     this._caches.code?.put(address, value)
   }
 
@@ -153,15 +182,19 @@ export class RPCStateManager implements StateManagerInterface {
     if (value !== undefined) {
       return value
     }
+    if (this._clearedStorageStack[this._clearedStorageStack.length - 1].has(address.toString())) {
+      return new Uint8Array()
+    }
 
     // Retrieve storage slot from provider if not found in cache
+    const generation = this._cacheGeneration
     const storage = await fetchFromProvider(this._provider, {
       method: 'eth_getStorageAt',
       params: [address.toString(), bytesToHex(key), this._blockTag],
     })
     value = toBytes(storage)
 
-    await this.putStorage(address, key, value)
+    if (generation === this._cacheGeneration) this._caches.storage?.put(address, key, value)
     return value
   }
 
@@ -175,6 +208,7 @@ export class RPCStateManager implements StateManagerInterface {
    * If it is empty or filled with zeros, deletes the value.
    */
   async putStorage(address: Address, key: Uint8Array, value: Uint8Array): Promise<void> {
+    this._cacheGeneration++
     this._caches.storage?.put(address, key, value)
   }
 
@@ -183,7 +217,9 @@ export class RPCStateManager implements StateManagerInterface {
    * @param address - Address to clear the storage of
    */
   async clearStorage(address: Address): Promise<void> {
+    this._cacheGeneration++
     this._caches.storage?.clearStorage(address)
+    this._clearedStorageStack[this._clearedStorageStack.length - 1].add(address.toString())
   }
 
   /**
@@ -214,6 +250,7 @@ export class RPCStateManager implements StateManagerInterface {
       return elem.accountRLP !== undefined ? createAccountFromRLP(elem.accountRLP) : undefined
     }
 
+    const generation = this._cacheGeneration
     const accountFromProvider = await this.getAccountFromProvider(address)
     const account =
       equalsBytes(accountFromProvider.codeHash, new Uint8Array(32)) ||
@@ -221,7 +258,7 @@ export class RPCStateManager implements StateManagerInterface {
         ? undefined
         : createAccountFromRLP(accountFromProvider.serialize())
 
-    this._caches.account?.put(address, account)
+    if (generation === this._cacheGeneration) this._caches.account?.put(address, account)
 
     return account
   }
@@ -262,10 +299,20 @@ export class RPCStateManager implements StateManagerInterface {
       )
     }
     const tokenIds = account === undefined ? [] : Object.keys(account.asset).map(tokenIdFromKey)
+    this._cacheGeneration++
     if (account !== undefined) {
       this._caches.account!.put(address, account)
+      const cachedCode = this._caches.code?.peek(address)
+      if (cachedCode !== undefined) {
+        const cachedCodeHash =
+          cachedCode.code === undefined ? KECCAK256_NULL : this.keccakFunction(cachedCode.code)
+        if (!equalsBytes(cachedCodeHash, account.codeHash)) {
+          this._caches.code?.invalidate(address)
+        }
+      }
     } else {
-      this._caches.account!.del(address)
+      this._caches.deleteAccount(address)
+      this._clearedStorageStack[this._clearedStorageStack.length - 1].add(address.toString())
     }
     const registry = this._tokenIdStack[this._tokenIdStack.length - 1]
     for (const tokenId of tokenIds) registry.add(tokenId)
@@ -303,7 +350,9 @@ export class RPCStateManager implements StateManagerInterface {
     if (this.DEBUG) {
       this._debug(`deleting account corresponding to ${address.toString()}`)
     }
-    this._caches.account?.del(address)
+    this._caches.deleteAccount(address)
+    this._cacheGeneration++
+    this._clearedStorageStack[this._clearedStorageStack.length - 1].add(address.toString())
   }
 
   /**
@@ -321,9 +370,16 @@ export class RPCStateManager implements StateManagerInterface {
    * State changes that follow can then be committed by calling
    * `commit` or `reverted` by calling rollback.
    */
+  get checkpointDepth(): number {
+    return this._tokenIdStack.length - 1
+  }
+
   async checkpoint(): Promise<void> {
     this._caches.checkpoint()
     this._tokenIdStack.push(new Set(this._tokenIdStack[this._tokenIdStack.length - 1]))
+    this._clearedStorageStack.push(
+      new Set(this._clearedStorageStack[this._clearedStorageStack.length - 1]),
+    )
   }
 
   /**
@@ -333,8 +389,13 @@ export class RPCStateManager implements StateManagerInterface {
    * Account, code and storage caches advance to the same checkpoint.
    */
   async commit(): Promise<void> {
+    if (this.checkpointDepth === 0) {
+      throw EthereumJSErrorWithoutCode('Attempted to commit when not checkpointed')
+    }
     this._caches.commit()
     this._tokenIdStack.splice(-2, 1)
+    this._clearedStorageStack.splice(-2, 1)
+    if (this.checkpointDepth === 0) this.originalStorageCache.clear()
   }
 
   /**
@@ -344,8 +405,14 @@ export class RPCStateManager implements StateManagerInterface {
    * Partial implementation , called from the subclass.
    */
   async revert(): Promise<void> {
+    if (this.checkpointDepth === 0) {
+      throw EthereumJSErrorWithoutCode('Attempted to revert when not checkpointed')
+    }
+    this._cacheGeneration++
     this._caches.revert()
     this._tokenIdStack.pop()
+    this._clearedStorageStack.pop()
+    if (this.checkpointDepth === 0) this.originalStorageCache.clear()
   }
 
   async flush(): Promise<void> {

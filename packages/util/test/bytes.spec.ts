@@ -165,6 +165,10 @@ describe('bytesToHex', () => {
     const hex = bytesToHex(bytes)
     assert.strictEqual(hex, '0x5b9ac8')
   })
+  it('encodes only the visible bytes of a subarray', () => {
+    const bytes = Uint8Array.of(0xff, 0x00, 0x0a, 0xfe)
+    assert.strictEqual(bytesToHex(bytes.subarray(1, 3)), '0x000a')
+  })
   it('empty Uint8Array', () => {
     const bytes = new Uint8Array()
     const hex = bytesToHex(bytes)

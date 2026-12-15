@@ -1,6 +1,6 @@
 {
   "name": "@tvmjs/tx",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Implementation of TRON transaction types for the TVM.",
   "keywords": ["ethereum", "transactions", "tron", "tvm"],
   "homepage": "https://github.com/tronweb3/tvmjs-monorepo/tree/master/packages/tx#readme",
@@ -60,9 +60,9 @@
   "dependencies": {
     "@noble/curves": "2.0.1",
     "@noble/hashes": "2.0.1",
-    "@tvmjs/common": "1.2.0",
+    "@tvmjs/common": "1.3.0",
     "@tvmjs/rlp": "1.0.0",
-    "@tvmjs/util": "1.2.0"
+    "@tvmjs/util": "1.3.0"
   },
   "engines": {
     "node": ">=20"

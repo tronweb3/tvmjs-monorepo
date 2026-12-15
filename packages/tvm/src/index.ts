@@ -1,5 +1,5 @@
 import { EOFContainer, validateEOF } from './eof/container.ts'
-import { TVMError } from './errors.ts'
+import { TVMError, TronOutOfTimeError, TronPrecompileDecodeError } from './errors.ts'
 import { Message } from './message.ts'
 import { getOpcodesForHF } from './opcodes/index.ts'
 import {
@@ -22,6 +22,7 @@ import type {
   ExecResult,
   Log,
   SelfdestructMap,
+  StepSummary,
   TVMBLSInterface,
   TVMBN254Interface,
   TVMInterface,
@@ -49,12 +50,15 @@ export type {
   InterpreterStep,
   Log,
   SelfdestructMap,
+  StepSummary,
   PrecompileFunc,
   PrecompileInput,
 }
 
 export {
   EOFContainer,
+  TronOutOfTimeError,
+  TronPrecompileDecodeError,
   TVM,
   TVMError,
   TVMMockBlockchain,

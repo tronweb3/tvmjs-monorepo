@@ -41,6 +41,18 @@ export interface MerkleStateManagerOpts extends BaseStateManagerOpts {
    */
   trie?: MerklePatriciaTrie
   /**
+   * Internal flag indicating whether the instance is a replica (e.g. created by shallowCopy).
+   */
+  isReplica?: boolean
+  /** Automatically persist registry metadata. Defaults to false for replicas, true otherwise. */
+  persistTokenRegistry?: boolean
+  /**
+   * Namespace for persisted token registries. The empty namespace is the main
+   * chain; persistent shallow copies create a fresh namespace. Supply a saved namespace
+   * when reopening a persisted branch.
+   */
+  tokenRegistryNamespace?: Uint8Array
+  /**
    * Option to prefix codehashes in the database. This defaults to `true`.
    * If this is disabled, note that it is possible to corrupt the trie, by deploying code
    * which code is equal to the preimage of a trie-node.
@@ -68,6 +80,16 @@ export interface MerkleStateManagerOpts extends BaseStateManagerOpts {
    * Default: false
    */
   caches?: Caches
+}
+
+/**
+ * Full state identity. Account roots alone do not identify historical token
+ * registrations after all holders of a token have been deleted.
+ */
+export interface MerkleStateSnapshot {
+  stateRoot: Uint8Array
+  tokenRegistryRoot: Uint8Array
+  tokenRegistryNamespace: Uint8Array
 }
 
 /**

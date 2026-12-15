@@ -4,6 +4,7 @@ import { nodeCore } from '../../src/core/nodeAccess.ts'
 import { HTTP_METHOD } from '../../src/dialect/registry.ts'
 import { TronNode } from '../../src/node.ts'
 import { TronProvider, requestWire } from '../../src/provider.ts'
+import { startHttpServer } from '../../src/transport/httpServer.ts'
 
 import type { HandlerParams } from '../../src/dialect/registry.ts'
 
@@ -204,8 +205,11 @@ describe('chain parameters and node info', () => {
   it('report the whole committee table', async () => {
     const reply = await ask('wallet/getchainparameters', {}, 'GET')
     const parameters = reply.chainParameter as { key: string }[]
-    assert.strictEqual(parameters.length, 79)
+    assert.strictEqual(parameters.length, 80)
     assert.isTrue(parameters.every((entry) => typeof entry.key === 'string'))
+    assert.strictEqual(new Set(parameters.map((entry) => entry.key)).size, parameters.length)
+    assert.strictEqual(parameters.at(-1)!.key, 'getAllowOptimizeTvmStorage')
+    assert.isFalse(parameters.some((entry) => entry.key === 'getAllowOptimizeTvmStorageKey'))
   })
 
   it.each([
@@ -213,8 +217,14 @@ describe('chain parameters and node info', () => {
     { activatedProposals: [65] },
     { activatedProposals: [96] },
     { activatedProposals: [65, 96] },
+    { activatedProposals: [89] },
+    { activatedProposals: [65, 89, 96] },
+    { activatedProposals: [97] },
+    { activatedProposals: [99] },
+    { activatedProposals: [65, 89, 95, 96, 97, 99] },
+    { activatedProposals: [65, 95, 96, 97] },
   ])(
-    'reports Osaka from the selected execution proposals: $activatedProposals',
+    'reports implemented gates from the execution proposals: $activatedProposals',
     async ({ activatedProposals }) => {
       const local = new TronProvider(
         await TronNode.create({ runtime: { common: { activatedProposals } } }),
@@ -224,11 +234,24 @@ describe('chain parameters and node info', () => {
       const higherMemoryCost = reply.chainParameter.find(
         (entry) => entry.key === 'getAllowHigherLimitForMaxCpuTimeOfOneTx',
       )
+      const blob = reply.chainParameter.find((entry) => entry.key === 'getAllowTvmBlob')
+      const storage = reply.chainParameter.find(
+        (entry) => entry.key === 'getAllowOptimizeTvmStorage',
+      )
       assert.strictEqual(Number(osaka?.value ?? 0), activatedProposals.includes(96) ? 1 : 0)
       assert.strictEqual(
         Number(higherMemoryCost?.value ?? 0),
         activatedProposals.includes(65) ? 1 : 0,
       )
+      assert.strictEqual(Number(blob?.value ?? 0), activatedProposals.includes(89) ? 1 : 0)
+      assert.strictEqual(
+        Number(
+          reply.chainParameter.find((entry) => entry.key === 'getAllowHardenResourceCalculation')
+            ?.value ?? 0,
+        ),
+        activatedProposals.includes(97) ? 1 : 0,
+      )
+      assert.strictEqual(Number(storage?.value), 1)
     },
   )
 
@@ -237,6 +260,7 @@ describe('chain parameters and node info', () => {
     assert.deepEqual(Object.keys(reply), NODE_INFO_FIELDS)
     assert.strictEqual(reply.activeConnectCount, 0)
     assert.strictEqual(reply.currentConnectCount, 0)
+    assert.deepInclude(reply.configNodeInfo, { codeVersion: '4.8.2.3', versionNum: '18830' })
     assert.deepEqual(
       Object.keys(reply.configNodeInfo as Record<string, unknown>),
       NODE_CONFIG_FIELDS,
@@ -247,6 +271,65 @@ describe('chain parameters and node info', () => {
     assert.isAbove(pools.length, 0)
     assert.deepEqual(Object.keys(pools[0]), ['name', 'initSize', 'useSize', 'maxSize', 'useRate'])
     assert.deepEqual(await ask('wallet/listnodes', {}, 'GET'), { nodes: [] })
+  })
+
+  it.each(['4.7.0', '4.8.2.1', '4.8.2.3'])(
+    'keeps the response release separate from execution fork %s',
+    async (forkVersion) => {
+      const node = await TronNode.create({ runtime: { common: { forkVersion } } })
+      const local = new TronProvider(node)
+      assert.strictEqual(nodeCore(node).common.forkVersion(), forkVersion)
+      const info = await local.request({ method: 'wallet/getnodeinfo' })
+      assert.strictEqual(info.configNodeInfo.codeVersion, '4.8.2.3')
+      assert.strictEqual(info.configNodeInfo.versionNum, '18830')
+      const parameters = await local.request({ method: 'wallet/getchainparameters' })
+      assert.strictEqual(parameters.chainParameter.at(-1)!.key, 'getAllowOptimizeTvmStorage')
+      assert.strictEqual(parameters.chainParameter.at(-1)!.value, 1)
+    },
+  )
+
+  it.each([false, true])('serves selected gates over HTTP GET/POST (P89: %s)', async (blob) => {
+    const node = await TronNode.create({
+      runtime: { common: { activatedProposals: blob ? [65, 89, 96] : [] } },
+    })
+    const local = new TronProvider(node)
+    const started = await startHttpServer(local, { port: 0 })
+    try {
+      const expected = await local.request({ method: 'wallet/getchainparameters' })
+      const core = nodeCore(node)
+      const root = await core.stateManager.getStateRoot()
+      const head = core.head().blockID
+      for (const method of ['GET', 'POST']) {
+        const response = await fetch(`${started.url}/wallet/getchainparameters`, {
+          method,
+          ...(method === 'POST'
+            ? { headers: { 'content-type': 'application/json' }, body: '{}' }
+            : {}),
+        })
+        assert.strictEqual(response.status, 200)
+        const actual = (await response.json()) as {
+          chainParameter: { key: string; value?: number }[]
+        }
+        // Proto3 omits zero values on the wire; the provider retains ordinary numbers.
+        assert.deepEqual(
+          actual.chainParameter.map(({ key, value }) => [key, value ?? 0]),
+          expected.chainParameter.map(({ key, value }) => [key, Number(value ?? 0)]),
+        )
+        const values = new Map(actual.chainParameter.map(({ key, value }) => [key, value ?? 0]))
+        assert.strictEqual(values.get('getAllowTvmBlob'), Number(blob))
+        assert.strictEqual(values.get('getAllowTvmOsaka'), Number(blob))
+        assert.strictEqual(values.get('getAllowHigherLimitForMaxCpuTimeOfOneTx'), Number(blob))
+        assert.strictEqual(values.get('getAllowOptimizeTvmStorage'), 1)
+        assert.isFalse(values.has('getAllowOptimizeTvmStorageKey'))
+      }
+      assert.deepEqual(await core.stateManager.getStateRoot(), root)
+      assert.strictEqual(core.head().blockID, head)
+    } finally {
+      started.server.closeAllConnections()
+      await new Promise<void>((resolve, reject) =>
+        started.server.close((error) => (error === undefined ? resolve() : reject(error))),
+      )
+    }
   })
 
   it('reports the genesis prices', async () => {

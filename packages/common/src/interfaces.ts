@@ -148,6 +148,12 @@ export interface StateManagerInterface {
   /*
    * Checkpointing Functionality
    */
+  /**
+   * Number of open checkpoints. Backends exposing this keep it accurate even when
+   * commit/revert throws after consuming a checkpoint, so callers can recover
+   * without reverting an enclosing transaction.
+   */
+  readonly checkpointDepth?: number
   checkpoint(): Promise<void>
   commit(): Promise<void>
   revert(): Promise<void>

@@ -1,0 +1,1735 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "forkVersion": "4.8.2.3",
+    "allowMultiSign": true,
+    "allowOptimizeTvmStorage": true,
+    "allowTvmConstantinople": true,
+    "allowTvmSolidity059": true,
+    "allowTvmIstanbul": true,
+    "allowTvmLondon": true,
+    "allowTvmShanghai": true,
+    "allowTvmCancun": true,
+    "allowTvmSelfdestructRestriction": true,
+    "allowTvmBlob": "per case",
+    "allowTvmPrague": "per case",
+    "allowTvmOsaka": "per case",
+    "allowHigherLimitForMaxCpuTimeOfOneTx": false,
+    "allowDynamicEnergy": false,
+    "energyLimitHardFork": true,
+    "scope": "Real HistoryBlockHashUtil stores/Storage and VM.play/RepositoryImpl. Startup activation projection, no maintenance governance, wallet settlement, physical roots or machine-time limits."
+  },
+  "context": {
+    "caller": "410000000000000000000000000000000000000100",
+    "contract": "410000000000000000000000000000000000000200",
+    "child": "410000000000000000000000000000000000000300",
+    "history": "410000f90827f1c53a10cb7a02335b175320002935"
+  },
+  "provenance": {
+    "reference": {
+      "repository": "https://github.com/tronprotocol/java-tron",
+      "tag": "GreatVoyage-v4.8.2.3",
+      "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+    },
+    "platform": "linux/arm64",
+    "image": "eclipse-temurin@sha256:76751c16a2a07ec0960e659a2603491f8c79d95592173f6c0df8bf8ebab257cc",
+    "javaVersion": "17.0.21+9",
+    "gradleVersion": "7.6.4",
+    "sourceArchiveSha256": "e54f66da7331c0af521941a7627f9898d1111cb66f534df09355d973f48078c1",
+    "sourceFileCount": 1566,
+    "sourceDigestAlgorithm": "sha256 of sorted archive-relative UTF-8 paths, NUL, raw sha256(file), over java/gradle/properties/proto files",
+    "sourceSha256": "d92a1ae2bf9aff978ab6cb90e564ad130bed836d96b5a041d4474261e886d61c",
+    "collectorSha256": "75d356d396f4c646da00eaa28b4ba2795dbbf998c276e29cd9f7b0d268847afc",
+    "runnerSha256": "8cf07e307b0a701aae8eb3323e49f7e3e1469efd03e7ad52c6fd125c7fbf5205",
+    "inputGeneratorSha256": "548a21eb1e4dc5c404570d843f6510eb8aba49025f2f4d3dbbd5bc6355471739",
+    "gradleInitSha256": "f75a65f9a85ea24842c337185e891fdc0ceb61bb67668a9432ecda9dfc1749f9",
+    "gradleDistributionSha256": "bed1da33cca0f557ab13691c77f38bb67388119e4794d113e051039b80af9bb1",
+    "gradleVerificationSha256": "65ebe544c1c8140b756b5ebc9f19032a08d1e72db34d52ae36a465e5e2ffb965",
+    "inputSha256": "d5e530ebadf78229435e7b1f4b576a9b984f8ccca8a5e2ab869e03f4c8dfe7b2",
+    "capturedOutputSha256": "4ba960d19837c9a4c808e5faf34e77a0c21dc09c40f76e4e5b1e1fd601ba2531",
+    "reports": {
+      "TEST-org.tron.common.runtime.vm.OperationsTest.xml": "bef9ba0e2c3fa25b61b55cdcffb46d1690246710d1066dfce14528f7b504b7d4",
+      "TEST-org.tron.core.db.HistoryBlockHashIntegrationTest.xml": "40e193b7cdd05c66627ceabe8ea8485a618b080e5030eec6c5de69333dc05233",
+      "TEST-org.tron.core.db.HistoryBlockHashVmTest.xml": "9edfd5bed34247781895cd22e067c044edf3baff8e20b3c3a50f8abf1567d710",
+      "TEST-org.tron.core.db.TvmjsHistoryCaptureTest.xml": "4c52a6c18aed4f880a7df6e7fd2b12e012fb88f292ae3867dc24f31e613feb06"
+    },
+    "scope": "Real HistoryBlockHashUtil stores/Storage and VM.play/RepositoryImpl. Startup activation projection, no maintenance governance, wallet settlement, physical roots or machine-time limits."
+  },
+  "cases": [
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash zero P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash max P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash preserves sentinel P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "both P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash underflow P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee overflow P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash full stack P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "6",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash exact budget P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "5",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash short budget P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "2",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee exact budget P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "1",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee short budget P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "storage/log success P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "storage/log revert P89=0 P96=0"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "childStorage": "0",
+      "name": "parent catches child success P89=0 P96=0"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "childStorage": "0",
+      "name": "parent catches child revert P89=0 P96=0"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash zero P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash max P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash preserves sentinel P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "both P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash underflow P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee overflow P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash full stack P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "6",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash exact budget P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "5",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash short budget P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "2",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee exact budget P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "1",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee short budget P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "storage/log success P89=0 P96=1"
+    },
+    {
+      "result": "ILLEGAL_OPERATION",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "storage/log revert P89=0 P96=1"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "childStorage": "0",
+      "name": "parent catches child success P89=0 P96=1"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "childStorage": "0",
+      "name": "parent catches child revert P89=0 P96=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "18",
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash zero P89=1 P96=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "18",
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash max P89=1 P96=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "24",
+      "returnValue": "000000000000000000000000000000000000000000000000000000000000002a",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash preserves sentinel P89=1 P96=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "14",
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee P89=1 P96=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "26",
+      "returnValue": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "both P89=1 P96=0"
+    },
+    {
+      "result": "STACK_TOO_SMALL",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash underflow P89=1 P96=0"
+    },
+    {
+      "result": "STACK_TOO_LARGE",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee overflow P89=1 P96=0"
+    },
+    {
+      "result": "STACK_TOO_LARGE",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash full stack P89=1 P96=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "6",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash exact budget P89=1 P96=0"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "5",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash short budget P89=1 P96=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "2",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee exact budget P89=1 P96=0"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "1",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee short budget P89=1 P96=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20401",
+      "returnValue": "",
+      "logCount": 1,
+      "storage": ["1", "0", "0"],
+      "name": "storage/log success P89=1 P96=0"
+    },
+    {
+      "result": "REVERT",
+      "energy": "20407",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "storage/log revert P89=1 P96=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "80476",
+      "returnValue": "",
+      "logCount": 1,
+      "storage": ["1", "1", "1"],
+      "childStorage": "1",
+      "name": "parent catches child success P89=1 P96=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "65482",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["1", "0", "1"],
+      "childStorage": "0",
+      "name": "parent catches child revert P89=1 P96=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "18",
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash zero P89=1 P96=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "18",
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash max P89=1 P96=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "24",
+      "returnValue": "000000000000000000000000000000000000000000000000000000000000002a",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash preserves sentinel P89=1 P96=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "14",
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee P89=1 P96=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "26",
+      "returnValue": "00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "both P89=1 P96=1"
+    },
+    {
+      "result": "STACK_TOO_SMALL",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash underflow P89=1 P96=1"
+    },
+    {
+      "result": "STACK_TOO_LARGE",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee overflow P89=1 P96=1"
+    },
+    {
+      "result": "STACK_TOO_LARGE",
+      "energy": "100000",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash full stack P89=1 P96=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "6",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash exact budget P89=1 P96=1"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "5",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "hash short budget P89=1 P96=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "2",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee exact budget P89=1 P96=1"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "1",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "base fee short budget P89=1 P96=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20401",
+      "returnValue": "",
+      "logCount": 1,
+      "storage": ["1", "0", "0"],
+      "name": "storage/log success P89=1 P96=1"
+    },
+    {
+      "result": "REVERT",
+      "energy": "20407",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "name": "storage/log revert P89=1 P96=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "80476",
+      "returnValue": "",
+      "logCount": 1,
+      "storage": ["1", "1", "1"],
+      "childStorage": "1",
+      "name": "parent catches child success P89=1 P96=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "65482",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["1", "0", "1"],
+      "childStorage": "0",
+      "name": "parent catches child revert P89=1 P96=1"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install fresh P95=0 rollback=0"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install fresh P95=0 rollback=1"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["11", "12", "13", "14"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["11", "12", "13", "14"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["11", "12", "13", "14"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install ordinary P95=0 rollback=0"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["11", "12", "13", "14"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["11", "12", "13", "14"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["11", "12", "13", "14"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install ordinary P95=0 rollback=1"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install code P95=0 rollback=0"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install code P95=0 rollback=1"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install metadata P95=0 rollback=0"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install metadata P95=0 rollback=1"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": true,
+        "code": "3373fffffffffffffffffffffffffffffffffffffffe14604657602036036042575f35600143038111604257611fff81430311604257611fff9006545f5260205ff35b5f5ffd5b5f35611fff60014303065500",
+        "metadata": {
+          "name": "BlockHashHistory",
+          "originAddress": "413462413af4609098e1e27a490f554f260213d685",
+          "consumeUserResourcePercent": 100,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": true,
+        "accountType": "Contract",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ]
+      },
+      "after": {
+        "installed": true,
+        "code": "3373fffffffffffffffffffffffffffffffffffffffe14604657602036036042575f35600143038111604257611fff81430311604257611fff9006545f5260205ff35b5f5ffd5b5f35611fff60014303065500",
+        "metadata": {
+          "name": "BlockHashHistory",
+          "originAddress": "413462413af4609098e1e27a490f554f260213d685",
+          "consumeUserResourcePercent": 100,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": true,
+        "accountType": "Contract",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ]
+      },
+      "name": "history install fresh P95=1 rollback=0"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": true,
+        "code": "3373fffffffffffffffffffffffffffffffffffffffe14604657602036036042575f35600143038111604257611fff81430311604257611fff9006545f5260205ff35b5f5ffd5b5f35611fff60014303065500",
+        "metadata": {
+          "name": "BlockHashHistory",
+          "originAddress": "413462413af4609098e1e27a490f554f260213d685",
+          "consumeUserResourcePercent": 100,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": true,
+        "accountType": "Contract",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install fresh P95=1 rollback=1"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["11", "12", "13", "14"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": true,
+        "code": "3373fffffffffffffffffffffffffffffffffffffffe14604657602036036042575f35600143038111604257611fff81430311604257611fff9006545f5260205ff35b5f5ffd5b5f35611fff60014303065500",
+        "metadata": {
+          "name": "BlockHashHistory",
+          "originAddress": "413462413af4609098e1e27a490f554f260213d685",
+          "consumeUserResourcePercent": 100,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": true,
+        "accountType": "Contract",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ]
+      },
+      "after": {
+        "installed": true,
+        "code": "3373fffffffffffffffffffffffffffffffffffffffe14604657602036036042575f35600143038111604257611fff81430311604257611fff9006545f5260205ff35b5f5ffd5b5f35611fff60014303065500",
+        "metadata": {
+          "name": "BlockHashHistory",
+          "originAddress": "413462413af4609098e1e27a490f554f260213d685",
+          "consumeUserResourcePercent": 100,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": true,
+        "accountType": "Contract",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ]
+      },
+      "name": "history install ordinary P95=1 rollback=0"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["11", "12", "13", "14"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": true,
+        "code": "3373fffffffffffffffffffffffffffffffffffffffe14604657602036036042575f35600143038111604257611fff81430311604257611fff9006545f5260205ff35b5f5ffd5b5f35611fff60014303065500",
+        "metadata": {
+          "name": "BlockHashHistory",
+          "originAddress": "413462413af4609098e1e27a490f554f260213d685",
+          "consumeUserResourcePercent": 100,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": true,
+        "accountType": "Contract",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "2222222222222222222222222222222222222222222222222222222222222222"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "123",
+        "tokenBalance": "7",
+        "activeThreshold": "2",
+        "acquired": ["11", "12", "13", "14"],
+        "delegated": ["15", "16", "17", "18"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install ordinary P95=1 rollback=1"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install code P95=1 rollback=0"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "600160005500",
+        "metadata": null,
+        "accountExists": true,
+        "accountType": "Normal",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install code P95=1 rollback=1"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install metadata P95=1 rollback=0"
+    },
+    {
+      "before": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "during": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "after": {
+        "installed": false,
+        "code": "",
+        "metadata": {
+          "name": "foreign",
+          "originAddress": "",
+          "consumeUserResourcePercent": 0,
+          "originEnergyLimit": 0,
+          "version": 0
+        },
+        "accountExists": false,
+        "accountType": "",
+        "balance": "0",
+        "tokenBalance": "0",
+        "activeThreshold": "0",
+        "acquired": ["0", "0", "0", "0"],
+        "delegated": ["0", "0", "0", "0"],
+        "slots": [
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "0000000000000000000000000000000000000000000000000000000000000000"
+        ]
+      },
+      "name": "history install metadata P95=1 rollback=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "172",
+      "returnValue": "abababababababababababababababababababababababababababababababab",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history read parent"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "172",
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "logCount": 0,
+      "storage": [
+        "77648812782670860460512307594061302913369283834606025297048026922953510464427",
+        "0",
+        "0"
+      ],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history read oldest"
+    },
+    {
+      "result": "REVERT",
+      "energy": "106",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": [
+        "77648812782670860460512307594061302913369283834606025297048026922953510464427",
+        "0",
+        "0"
+      ],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history read too old"
+    },
+    {
+      "result": "REVERT",
+      "energy": "79",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history read current"
+    },
+    {
+      "result": "REVERT",
+      "energy": "79",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history read future"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "172",
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history read bootstrap unwritten"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "172",
+      "returnValue": "abababababababababababababababababababababababababababababababab",
+      "logCount": 0,
+      "storage": [
+        "77648812782670860460512307594061302913369283834606025297048026922953510464427",
+        "0",
+        "0"
+      ],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history read wrapped"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "172",
+      "returnValue": "abababababababababababababababababababababababababababababababab",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history read near int64"
+    },
+    {
+      "result": "REVERT",
+      "energy": "47",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["0000000000000000000000000000000000000000000000000000000000000000"],
+      "name": "history calldata 0"
+    },
+    {
+      "result": "REVERT",
+      "energy": "47",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["0000000000000000000000000000000000000000000000000000000000000000"],
+      "name": "history calldata 1"
+    },
+    {
+      "result": "REVERT",
+      "energy": "47",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["0000000000000000000000000000000000000000000000000000000000000000"],
+      "name": "history calldata 31"
+    },
+    {
+      "result": "REVERT",
+      "energy": "47",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["0000000000000000000000000000000000000000000000000000000000000000"],
+      "name": "history calldata 33"
+    },
+    {
+      "result": "REVERT",
+      "energy": "47",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["0000000000000000000000000000000000000000000000000000000000000000"],
+      "name": "history calldata 64"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "0",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history energy 0"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "100",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history energy 100"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "172",
+      "returnValue": "abababababababababababababababababababababababababababababababab",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history energy 200"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "172",
+      "returnValue": "abababababababababababababababababababababababababababababababab",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history energy 300"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "5043",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["0000000000000000000000000000000000000000000000000000000000000000"],
+      "name": "history system write 0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20043",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": [
+        "115339776388732929035197660848497720713218148788040405586178452820382218977280",
+        "0",
+        "0"
+      ],
+      "historySlots": ["ff00000000000000000000000000000000000000000000000000000000000000"],
+      "name": "history system write 1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20043",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["7", "0", "0"],
+      "historySlots": ["0000000000000000000000000000000000000000000000000000000000000007"],
+      "name": "history system write 32"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20043",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["7", "0", "0"],
+      "historySlots": ["0000000000000000000000000000000000000000000000000000000000000007"],
+      "name": "history system write 33"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "40638",
+      "returnValue": "abababababababababababababababababababababababababababababababab",
+      "logCount": 1,
+      "storage": [
+        "1",
+        "77648812782670860460512307594061302913369283834606025297048026922953510464427",
+        "0"
+      ],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history forwarded revert=0"
+    },
+    {
+      "result": "REVERT",
+      "energy": "40638",
+      "returnValue": "",
+      "logCount": 0,
+      "storage": ["0", "0", "0"],
+      "historySlots": ["abababababababababababababababababababababababababababababababab"],
+      "name": "history forwarded revert=1"
+    }
+  ]
+}

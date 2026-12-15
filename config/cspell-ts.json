@@ -6,6 +6,22 @@
   ],
   "overrides": [
     {
+      "filename": "**/packages/blockchain/**",
+      "words": ["reentrancy", "uncast", "uncasts"]
+    },
+    {
+      "filename": "**/packages/vm/test/api/EIPs/eip-2565-modexp-gas-cost.spec.ts",
+      "words": ["nagydani", "qube"]
+    },
+    {
+      "filename": "**/packages/client/test/unit/contractName.spec.ts",
+      "ignoreWords": ["edbfbf"]
+    },
+    {
+      "filename": "**/packages/client/test/unit/protobufWire.spec.ts",
+      "ignoreWords": ["aabb"]
+    },
+    {
       "filename": "**/packages/devp2p/**",
       "ignoreWords": [
         "pirl",
@@ -207,6 +223,7 @@
         "txids",
         "undelegate",
         "undelegateresource",
+        "undelegates",
         "undelegation",
         "unfreezeasset",
         "unfreezebalance",
@@ -252,6 +269,12 @@
     }
   ],
   "words": [
+    "discardable",
+    "noncanonical",
+    "unflushed",
+    "holderless",
+    "unmetered",
+    "VOTEWITNESS",
     "baljson",
     "slotnum",
     "unpadding",

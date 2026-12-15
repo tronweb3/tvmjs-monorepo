@@ -1,0 +1,3488 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "timestampMs": 1800000000000,
+    "transactionFee": 1000,
+    "energyFee": 100,
+    "totalNetLimit": 100000,
+    "totalNetWeight": "100",
+    "totalEnergyWeight": "100",
+    "unfreezeDelayDays": 14,
+    "allowCancelAllUnfreezeV2": 1,
+    "blockNumForEnergyLimit": 0,
+    "allowBlackHoleOptimization": 1,
+    "forkVersion": "4.8.2.3",
+    "scope": "Signed real Manager.processTransaction in synthetic candidate blocks, followed by real EnergyProcessor boundary updates and Manager.payReward in processBlock order. Seeded accounts/contracts/stake/resource state and synthetic TAPOS. Not full processBlock consensus/governance/physical-root validation."
+  },
+  "context": {
+    "witness": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+    "caller": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+    "other": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+    "origin": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+    "target": "410000000000000000000000000000000000000200",
+    "contracts": [
+      {
+        "code": "600160005500",
+        "address": "410000000000000000000000000000000000000200"
+      },
+      {
+        "code": "60006000fd",
+        "address": "410000000000000000000000000000000000000201"
+      },
+      {
+        "code": "6001600055",
+        "address": "410000000000000000000000000000000000000202"
+      },
+      {
+        "code": "600260005500",
+        "address": "410000000000000000000000000000000000000203"
+      },
+      {
+        "code": "600360005500",
+        "address": "410000000000000000000000000000000000000204"
+      },
+      {
+        "code": "00",
+        "address": "410000000000000000000000000000000000000205"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "two accounts exhaust shared free quota P97=0",
+      "p97": false,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 400,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000000,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "f7c193c0262b400d29e2d65e6399b6180c40e43e6d667f6c315cf8f1e1f80372",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa71818017080a0f1c2b134124112fe16ebca18aafd38f6f82d8764abd61ae35fa12a386f6042647495873e05682829da52e680e64c646f2d1c4bc97a049ab82e934cb8c3e37c6392f7436bd65e1c"
+            },
+            {
+              "kind": "transfer",
+              "sender": "other",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000001,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "c476737745f9dcb9ff3fffa007938fa58509ecb40f828aadf4fcf6ed5163c307",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15416813eb9362372eef6200f3b1dbc3f819671cba691215411eff47bc3a10a45d4b230b5d10e37751fe6aa71818017081a0f1c2b1341241e3104af60083b9a055bb6db9b49396a645a20f0ffce4cd558e867bdbc50985754172ee379d9d155b0363ec5a2e9525e01b2295df2cbcfdf2e975ed17c1929af51c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003002,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "3fa2dadd7241f6c91d8d3e0ceb6ba22f8ccebd04f17a2c81fe58a3f13c0ccf3c",
+              "wireHex": "0a83010a0200012208111111111111111140d0a3f5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170bab7f1c2b1341241513d59eb38cba23f2d9c4c445f70e6dc91f19b2f78ed194926e020532dbbeb371d96033fc0771508c23ac775fa5302887face53062f6560f0ccd44764a8c14861b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public exact byte boundary P97=0",
+      "p97": false,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 265,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000003,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "4a19fa2b97fe8f971606076d54fe5492e7f7d7f6f3920edd14118b483fa24832",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa71818017083a0f1c2b1341241c987b534eafd290486d0c7ebe64aa374c45f0d69632799aa17b3c9d6d3fda1e533cb5d45a482218f796c6983693693b7735ed811fcc53940d28ad383c256699f1c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "other",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003004,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "e4dfe106d355e4e7bed0b114f0ed1c11810a5aa67af0d513b9c041324e7e1bde",
+              "wireHex": "0a83010a0200012208111111111111111140d0a3f5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15416813eb9362372eef6200f3b1dbc3f819671cba691215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170bcb7f1c2b1341241f8b4211549288481ea5f34eaae278f15ad3dd1dd5815134f156b2ef109388af205033cc1a6a1346667031e4288e0287d969ac1538aa8316bde4c1fbfa892e0b91c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public exhaustion leaves account allowance unused P97=0",
+      "p97": false,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 0,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000005,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "330d99544f2f5e45bb8e01e43a1447ad45072146896edbcdfef97d82838c9ef3",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa71818017085a0f1c2b13412413b543ca899a03bfc123ce127d3d1fd33886948dd96d2a893b6e61a812f056c5a4d286575f0cd229d18dc658ba255c1093a31ab062369cb174bb2250e6ae9f4b41c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stake bypasses exhausted public pool P97=0",
+      "p97": false,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 0,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "1000000",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000006,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "ea747343ee8edc0bbbc9629214b1f3730454ca38927f2e11134fff70c403aa52",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa71818017086a0f1c2b13412410720ab2264bcaa6115b205db28c7c2c698e636baaa83a351dda799c717d06a976fa2364941f34ff70699762e202a2fab893858017f3762c43ec8ec798fd232b21b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rejected actuator restores shared usage P97=0",
+      "p97": false,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 200000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000007,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 200000000
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "cddc99586ca3d817027934117e9b467c85bfed10f0235d44d66ff92adb7b7f85",
+              "wireHex": "0a86010a0200012208111111111111111140988cf5c2b1345a68080112640a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412330a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718188084af5f7087a0f1c2b1341241cd88a1c8fd2af05ae5b1d9bc79e6be3d584650d2a4cf7dcad9fbf810bc5657ad10ba4e248b549376d0ceaf1c4192ec1736362dc191b52476c17d93f7793462dc1c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "other",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003008,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "a1b8b51811fbd272a6fbfdc0df443181454a60316341bac6bdc3f14bbc325833",
+              "wireHex": "0a83010a0200012208111111111111111140d0a3f5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15416813eb9362372eef6200f3b1dbc3f819671cba691215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170c0b7f1c2b1341241187f2e1408cb7bbb9da76a30aac217eb240be23f9ff98abd250ea262dc0ec28049a7d7f5b932deb04dc4d47a2584fbd40e8a5ca96014539238899a6c328d7b0c1b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public exhaustion insufficient balance P97=0",
+      "p97": false,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 0,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "0",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000009,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "6d6e5b25a88e4aabc76a7e101909f8522dad6a9c1c330480f761fa6887caac0c",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa71818017089a0f1c2b13412413f50d83f1da7babc91ae23db88c8619eed379c4967cb340c519b7774ae13dc98526c3b632fda2d09168ee0a912697c1d3dd4c1b43de676b2202d68c0a6791ff21b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public decay admission boundary P97=0",
+      "p97": false,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 400,
+      "publicUsage": "300",
+      "publicAgeMs": 43200000,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000010,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "fc05bbeedab09a8294c16981438219cd4d69127cc345ccd0c5546cea9e5f2766",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa7181801708aa0f1c2b1341241f90f1cf29867ab0fec09f73094c7122de900759f0b23f073031d4eb181a398b008c28860916d84bfd127a053ede74cccd2555e700ae1940b86256c5a5eccce971b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public fractional decay rounds before charging P97=0",
+      "p97": false,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "1",
+      "publicAgeMs": 3000000,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000011,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "6adb7d4067428a7bb4c7fe9f925492e7e6c9e2bd6960590dc68a44ecdcbc020e",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa7181801708ba0f1c2b13412416268b8af8c113dc41a5e492fe8ecd2748b2c633bd4bca757bcdc4896602526d037a88d299584a6743d23e32bf369a738e5cc387618ff955dbecbf763cf524dee1b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty blocks do not persist public decay P97=0",
+      "p97": false,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 400,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000012,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "9f12252e173168100e617b64a2fbd602d9673e767a91cd2978df86418c84347d",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa7181801708ca0f1c2b13412416cbffc0735cc1391f0885331b1eec3202e54ac015fc4da02da7ea4cc5a47cc5402268c7c4abf6b28b7581fb91a4a0f416dfc93311693c396b138a0839940c0041c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800086403000,
+          "transactions": []
+        },
+        {
+          "timestampMs": 1800086406000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "other",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800086403013,
+                "expiration": 1800086466000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "7a2ae866472ec31525c610d420af9960d94b9fb3a4fc9a3cbe796d0f5e5c766e",
+              "wireHex": "0a83010a0200012208111111111111111140d0db8eecb1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15416813eb9362372eef6200f3b1dbc3f819671cba691215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170c5ef8aecb13412417af35a6e967990835379be3c085fcc1ef2aca7f45c46a4041c24d2ecfa8f6d3013581be0c73223bdb0f1dfb26b2e9e8520d2b901b1790b7ef8447a9e2033a7921c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mixed successful reverted exhausted and timeout energy P97=0",
+      "p97": false,
+      "adaptive": true,
+      "pool": true,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000014,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "cc89a03b7a2f85e4e82745b6a6b34a0f5091e13909cdec8fb01957ce49088271",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200708ea0f1c2b134900180ade204124152c23482addf693834b29f437caaa9cbcaa00fea4cbaeec20a4982cde7a5fa41448df1a6db8fe345f99e9d78e9d97aa8f60e4c47abd456d295bfd3655e2eae681b"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "60006000fd",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000015,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000201",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "1bc34e7e324e0823d1a1e91231528e59bd73a8e418129a9deb9b109793aa6bb6",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000201708fa0f1c2b134900180ade204124129082548f144975607e00beeee3e042b1ece84b55a4b5fbf30dde1a264887c8e67680f7a15320a3fb40a58a0c516868d17687f2fe33a5e438b4a6143600de3d61c"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "6001600055",
+              "feeLimit": 10000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000016,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000202",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000
+              },
+              "txID": "7404542e76a037bacbda061910c5eeae6bd06666cf1d31413772073e0c334756",
+              "wireHex": "0a89010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12154100000000000000000000000000000000000002027090a0f1c2b1349001904e1241e8e627e20c696e05dd37dccb406297d66265aa8de8dbfacae0d39802c3c10fd263de2229ef4d18db737826a0cd3e0a032ffe223c315c19fe241b903950b9974e1b"
+            },
+            {
+              "kind": "guard",
+              "sender": "caller",
+              "feeLimit": 1000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000017,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "CreateSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.CreateSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "new_contract": {
+                          "origin_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                          "bytecode": "60006000f3",
+                          "consume_user_resource_percent": 100,
+                          "origin_energy_limit": 1,
+                          "code_hash": "01"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 1000000
+              },
+              "txID": "12822ffca125bec9e9f22dcb17374fa131ea87dd2e7bc3f08c7e843af2fa8b58",
+              "wireHex": "0a99010a0200012208111111111111111140988cf5c2b1345a76081e12720a30747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e437265617465536d617274436f6e7472616374123e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12250a15412b5ad5c4795c026514f8317c7a215e218dccd6cf220560006000f3306440014a01017091a0f1c2b1349001c0843d1241cc4c3fbdf52d005caeb73c5621398d406c1816fe867033cf538050be346520701e69a26bdb36bf807cef86e671050428449d1292dcec64c82852226c6129d49a1b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        },
+        {
+          "timestampMs": 1800000066000,
+          "transactions": []
+        },
+        {
+          "timestampMs": 1800000069000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600260005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000066018,
+                "expiration": 1800000129000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000203",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "193b022c496c53e10e241c247dcb194c4a8e281c1a24c178481a4b43aea16f72",
+              "wireHex": "0a8b010a0200012208111111111111111140e88ff9c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020370e2a3f5c2b134900180ade2041241b26f34d4a574d6e20f69f407154bce8d1c69a19ca65ab16047547b8a687d107b1a71e812320716d950b03685eda3b36171c7c88221761b02ba90e8e9599d161f1b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "same block quota stable and next block contracts P97=0",
+      "p97": false,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "1000000",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000019,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "da9dc799ae5c047a2d9319738f491f5bb1ca359a83ca95c91851593f949d8458",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12154100000000000000000000000000000000000002007093a0f1c2b134900180ade2041241aa487f28326a98f5b6c3656241c59dbd68dd97c85e89741104c880b44cb2aa9b42ff6c6175f8c7f5aa241b4a9ced0d873eb549f3343ede9a06ccfcef430562131b"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600260005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000020,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000203",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "3b335ee78d125d5d2464815d7a613b3bde9543f1fc11472033c6d4b93aa9af3a",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12154100000000000000000000000000000000000002037094a0f1c2b134900180ade20412418917cc9619032681e99e0261ca59947d67499ed890461e43e76942b016cdbec25f56063360f56b0f83a5f76c4c705a97f35724c445510ea4ad7973d6a5b229561c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600360005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003021,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000204",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "51266bad5b4eda46d5c2a5b1fd5b0d1275f462d2c109198925f3817a09738141",
+              "wireHex": "0a8b010a0200012208111111111111111140d0a3f5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020470cdb7f1c2b134900180ade2041241c4e3e8f25dc78715d9ba8893a4e02528bfab81dbed8ab87e87630a01e3ebcf334005915e24e17c7c40f29d79f4f08d7b2bf7b1ecf64f39d19c924798d00da1901c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000066000,
+          "transactions": []
+        },
+        {
+          "timestampMs": 1800000069000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "origin plus partial stake and paid energy P97=0",
+      "p97": false,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "1000000",
+      "originEnergyStake": "1000000",
+      "percent": 90,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 1440000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000022,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "c1fff80c2c62852904a96e988b4245b17f3d3c4f93d8e8e7e3c2a4eaa9ef432d",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12154100000000000000000000000000000000000002007096a0f1c2b134900180ade204124143508ddd0e0b432ee20891334e15e53155e85ff89e7f44431c66ef8eac0ce6672078e2ea63bffdc8dd9d461896e6ccb9090229917012c23bdf9fbe58c48a20e51b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600260005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003023,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000203",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "9b472110bb6bfdb245f891f50ea15a468dea0bf4577ed414a3e552ba6b035db5",
+              "wireHex": "0a8b010a0200012208111111111111111140d0a3f5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020370cfb7f1c2b134900180ade20412415d48182f5e68448ad573297d108d123887e51e8589485937e21d7fc35e8c4a620801a1daa3a1b00d7bada11565ba9169e8d5e08655f57f4821e04a0e04c281191b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000009000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "fractional caller VM budget differs from wallet P97=0",
+      "p97": false,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "999999",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000024,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "326eade8064c9b299144441f7150c456e9259a704d9870128519c73e1bb1704c",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12154100000000000000000000000000000000000002007098a0f1c2b134900180ade2041241c82cd2f8e6e2fb7002b9889ab454cddcdac9c20c1a0bbfaeef4d554b5ed5e06864c0b07d58c52d4dba768abbbfa14e0c28ec531e60fa7a6ebdb29d91d06b7b9b1c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "fractional origin cannot subsidize VM P97=0",
+      "p97": false,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "999999",
+      "percent": 50,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000025,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "95f02d1a29477d8b72a707086dee1450163f693c531dd91928ee7c41f82f0fb9",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12154100000000000000000000000000000000000002007099a0f1c2b134900180ade2041241510c6712e516b2a6faddc71afed4379b171caf51b673b41bfb5e80aa564785c44e98a1e17ee652df6c44debe8ed0a825cca51dd564aae21306a9cda6afa3c9f11c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "mixed whole fractional VM budget P97=0",
+      "p97": false,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "1999999",
+      "originEnergyStake": "1999999",
+      "percent": 50,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 1440000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000026,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "6e7a152afb1c39d2958f2a1454844fa1f90df27a649ba59f417a68e34a98d670",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200709aa0f1c2b134900180ade2041241ae2d9fbc9eb595ec31146fd63190bc002f1c89c5cff10ebfc4145222ecfdcdce56e0098d533678822293d8cac5ea2a79ff78a50a58927f6c8be1e7d066a392971b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "all energy from caller stake P97=0",
+      "p97": false,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "10000000",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000027,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "908467c368dcb93499c991e05c1d4e104064ca3f4e6cdad6b6ec981c47111d79",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200709ba0f1c2b134900180ade2041241ce787387b09d6b2ce9eff6c180f6663dedc84437eaa4b6ba16bbad4340517daf778af8e1b1f73eb1e326159691d8a0b5a79c1678c33610813096ef161cbebeec1c"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600260005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000028,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000203",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "c61b47fdaa6981837a621f6976a1d72b1d0a605cc48a12f218baa8bbf24c248e",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000203709ca0f1c2b134900180ade2041241b14ae9d3de0e929dfd151bde27e5e9ace4a8c92b511c2c016bd01d4493b3a8bf5569046a920fad2f8325d648c2a7409a5e1ff17fb077618ebf0720a9486e95681c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "zero energy origin reservation not block usage P97=0",
+      "p97": false,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "1000000",
+      "percent": 50,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "00",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000029,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000205",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "98ccd223142376653038b7db0a811d4a72d383cd496f4286c1efb6926245af63",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000205709da0f1c2b134900180ade2041241133144280febe3813a1e9fd19b9a2c4969cf070a877cee0fa38dcab7e1d138e740b1196fd303ff0ccdea93ea0cdc3e4d19a64624b60bc05bec9f63c6744901c71b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "adaptive upper clamp on empty blocks P97=0",
+      "p97": false,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 14400000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": []
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "adaptive lower clamp after paid execution P97=0",
+      "p97": false,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 1440000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000030,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "d7dfd363a08a6ad1cd3c15de50949ca125c671ad8cdc89afe6c558f1127d0770",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200709ea0f1c2b134900180ade2041241c5ee8bc4fe5a97d1a09d9412afdc8e3fe13d69a81c77ebb57f169d76a5fc4beb370423a4e9ac63b4ba3cac73869bf01bcdc23074c4877233a0f42df1c398e44d1b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "mixed bandwidth pool depletion and energy P97=0",
+      "p97": false,
+      "adaptive": true,
+      "pool": true,
+      "publicLimit": 600,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "other",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000031,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "0b2957cc551fe0943db910c345a7bc701976b41e99560a0a28320955722d9967",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15416813eb9362372eef6200f3b1dbc3f819671cba691215411eff47bc3a10a45d4b230b5d10e37751fe6aa7181801709fa0f1c2b1341241d503287c805350e3f560d3ed4d20e0fd815b2f5eb76e4c92a1c25e761ad815354d0f38137caad6e061d8fc20049222528e031789ed70eb0967eb716089c4056f1c"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000032,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "7211147861918079f89bf6df276e16185cfdd3ad192624881843afea856568b0",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070a0a0f1c2b134900180ade2041241d8d1ac189a7cfafa6d71e7eb9126b5cf628a3242e09326054f95611929b5b859647966d48b3eeadb23c2eff71b53dfddcfc4bee8698bfbc51193c8843c14c5e21b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003033,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "2b975da921c01f68ed928e921ffccaa681b3505727c0d9d28ef9dda81aca71f4",
+              "wireHex": "0a83010a0200012208111111111111111140d0a3f5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170d9b7f1c2b13412415aad9165eb06add65880e1d231fa36ede4c97050d362c8746ec6d95c6c67697124537ec1505ec75a8f8c51440d8ced531c8bb4ae84c90cbdabbff01334c07fa61b"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "60006000fd",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003034,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000201",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "d9578f0d24b0f5e7edbf5bbfc748658ba7e0afc2019107c4ebd64d01cea0b1cc",
+              "wireHex": "0a8b010a0200012208111111111111111140d0a3f5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020170dab7f1c2b134900180ade20412418a30b837bca8d7676e7fa672c4871166c7843e8d2642f9b03f0476e29b3bd0ac68313f17535b052321020c29a669f270aa2b4a01d72698aa5e74d53d9f2b706e1b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000009000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "disabled adaptation remains unchanged P97=0",
+      "p97": false,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000035,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "d45f8d517d0dfa1ba2648e86dd40c4ea2cecd1162678e43e549155fdc5cf2200",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070a3a0f1c2b134900180ade2041241241012ad3b54114203b1edb0e3fc2d26a6dc1c979b83b9aa48b80907204cfaae6830843b06ff37b3ed52e0f9daa82b2f60f4aa5048fb1bd14590740afed548b61b"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "60006000fd",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000036,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000201",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "0ec3947762c05ec32fc28269970dee805962cc47b3caab16ae23f52ecf02568c",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020170a4a0f1c2b134900180ade2041241755f32e5d37a0df253f26ae5b9bd7fd7af925a9f67314b1f8dcea41b772d94797e29edfe53cfa0795d4ca138130506b628515871a5a1aa3a56fc7037c757ca191b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "two accounts exhaust shared free quota P97=1",
+      "p97": true,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 400,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000037,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "c4f2ebfa524b99922622367406d2edab74d4158736407169cf2f4080388b6c21",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170a5a0f1c2b134124109dc316cea47aaea82577c2d2c059b2f8f928d4bc84813714f8342f38eb81ad5684a45af90a3bcbcb979276ee8aa54f161f15f2545e98333f75d71e069291f6f1b"
+            },
+            {
+              "kind": "transfer",
+              "sender": "other",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000038,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "45fd7af0fe2e922b2f38720f5b9c76c61d08cba397295a8a2e501d993c6e8315",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15416813eb9362372eef6200f3b1dbc3f819671cba691215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170a6a0f1c2b13412416d567ef0f932e2ff43c5938f52370ff8f0f6eb692ed5204da6c1d85c71139cdb0ede55dbfc83a4246575b0816b099c7d33c6e3b312e0700b34cec7e0caa33dcd1b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003039,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "44328ba607a4f8ef7cdbaddcd4a83ba2c86655e9f06a270d6222a752870babb8",
+              "wireHex": "0a83010a0200012208111111111111111140d0a3f5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170dfb7f1c2b13412411c56f19eff557a5af2b01fae4040a96d2e07b8bacd488bc5b2374948f2519e5a32275e826ae157593bd6767126b96c3c26bf24f0e09399439fe46827d1d82d081c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public exact byte boundary P97=1",
+      "p97": true,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 265,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000040,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "54fe27653cc4784d271500241daeca99c587828e38e76eb74029029b0067371d",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170a8a0f1c2b1341241c180669119208ab190112877dc6211f69a6a2719e12b39fb9d9ab5385ea3548975ac3295547c20671c7b31c870ff70fb9373d842787c72e31eec4d2d7e38cca91b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "other",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003041,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "239f76f76230153832cff28fe07ec113970bdc135dfe9aab6d36e188ec3975cb",
+              "wireHex": "0a83010a0200012208111111111111111140d0a3f5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15416813eb9362372eef6200f3b1dbc3f819671cba691215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170e1b7f1c2b13412412d0d9db8a3cd0ad0e1aabcf48e68a9da43110bdce0ed4912c63001e372d3a7bd5b1974cb1152aeedcf581f5e1e208e309126eb4b5e8dbfd8c730ff957df6de001c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public exhaustion leaves account allowance unused P97=1",
+      "p97": true,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 0,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000042,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "ff6d4b32520e3d77208f65832b7371c36bdcfdb59065a0017a9e0bb3e2eb0c78",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170aaa0f1c2b1341241cb4d3ac7d06d2b04f78d680967ae828c97c100851f6ce1a7a9132faa61acb6b2413ddd53bb314241ed4f9db1c15162b3b75b0c8f762dcfa06c232eb64f8645921b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "stake bypasses exhausted public pool P97=1",
+      "p97": true,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 0,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "1000000",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000043,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "6a8e2c704f04fef007f469687cbfc000d834e08f670a688ec27f1480d1fc8705",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170aba0f1c2b134124182375c3b61246b2d754cb02a7958803c6da83ee23acb720986de03c3a64ae3fd74a2025a5771ba64ca61d9293421127f2fe96066d269eec9dc670c1ce5a836be1c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rejected actuator restores shared usage P97=1",
+      "p97": true,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 200000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000044,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 200000000
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "d154a81e7edeb7902627fa22facd12f32558002f7437efdf6ea86301f4ced459",
+              "wireHex": "0a86010a0200012208111111111111111140988cf5c2b1345a68080112640a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412330a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718188084af5f70aca0f1c2b13412411b5315fbe6cd9368870f69e02a2fac15e0f19c071938c8706377070ec9b2052f2fd11f6df192bad2074ad1b17c0f1a8f8c7cddda1f19d8f4d2e139e47a02aea81c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "other",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003045,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "602ee490d0aafb69c891781d722a5e3733baac16b6b1dfd40324a9ca30b2ff8d",
+              "wireHex": "0a83010a0200012208111111111111111140d0a3f5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15416813eb9362372eef6200f3b1dbc3f819671cba691215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170e5b7f1c2b13412412383dd39548f5a2ced7e346c5cc7e9538e7e8949187af63e860d810268fd3b524345ff1c5a6c0f834bfdac64c15e332d0c6127f324834e7553860918af7ac4c91c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public exhaustion insufficient balance P97=1",
+      "p97": true,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 0,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "0",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000046,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "e766c9ea42ed12875a9a8c1fac08bd79cc86878fec2e285181868c3c1b027a9c",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170aea0f1c2b1341241c49313587a953747cde5bd1dcb86445a2bdac0917acd00358a5daf60c377f69c1e1bf14b8c8139d7c2b76ba76c463b14dcfd3b61b658e9cda9569d7b71009b931b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public decay admission boundary P97=1",
+      "p97": true,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 400,
+      "publicUsage": "300",
+      "publicAgeMs": 43200000,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000047,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "52811a614bc0db346709110d347913028a187655af0e24778a8e1ebe434f2de9",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170afa0f1c2b1341241edb3ed5cf95acfcbbc487e7446084c05be040c0f66aa0cb68c359cad152d60536eb86f117343d714e84f53630c8ee98b3aa9dec6043b6406511e84eb6cc92ee61c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "public fractional decay rounds before charging P97=1",
+      "p97": true,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "1",
+      "publicAgeMs": 3000000,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000048,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "62b96487ef463881ef37bdc4835789b778517c4d5b35c225732c34e264e33819",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170b0a0f1c2b13412419dd5b2bf78e35725fb7ca16104fb6615702d462ea851d4cd732586bf9bbf6735532ef836848f8bc55a677450a79248778c88865cc51f252251459dff22b5baa41b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "empty blocks do not persist public decay P97=1",
+      "p97": true,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 400,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000049,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "1b7cb97f8d80f62c8c32c97223bce0cd7059b7563316f1b6ec6c71c2231c7dca",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170b1a0f1c2b1341241638fd197d819ee2f9acd3eea1028de80e476923037fb7c6ca90d804fbc5be66a6df7afca3530cfb39a887426401c369cc2b2abe0804c696a9b55c0f058312db01b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800086403000,
+          "transactions": []
+        },
+        {
+          "timestampMs": 1800086406000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "other",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800086403050,
+                "expiration": 1800086466000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "ab528bc7791df40f1eb1c586af5a6f190882c5faf561e3470ed515970665f39e",
+              "wireHex": "0a83010a0200012208111111111111111140d0db8eecb1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15416813eb9362372eef6200f3b1dbc3f819671cba691215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170eaef8aecb13412418bdb7586da91cb869b34aa690ca13bae7690d6a424ba323aed774e6692d9cf34570445f8817ff656c91a9ae16bc8be7a2722d2a92d73ccae6bf9f24554d076d61b"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "mixed successful reverted exhausted and timeout energy P97=1",
+      "p97": true,
+      "adaptive": true,
+      "pool": true,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000051,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "235d050bb3dcaf40a9f3e7684934853770dbec69251a95423d177e9d4e0d1b9d",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070b3a0f1c2b134900180ade2041241d1f5a8e25243e7c9b36bda9a2f381f9e2436ae6afa5e8040d1cf5dff88cfaaaa5479fd97a96b5cce5a2f6af5e4e0876190b25d93675c6baf775bd303842bc0941c"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "60006000fd",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000052,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000201",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "7bc60ead4f0403cf90beee1922aad01cb483f68bafbc96b0fefba0553f3feca2",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020170b4a0f1c2b134900180ade2041241a3498b9da423ea939e4e070d88698b1c50a42de28579275681a94cdd4831257e637f4a9d32147f209d868e9fe2a51619405cecc9afa2481c9dfcf9bf2c8f06db1b"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "6001600055",
+              "feeLimit": 10000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000053,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000202",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000
+              },
+              "txID": "a70d73fe5b42bf30e47182acab28b6ac928fd8c5b72aa030e9c49331704961b5",
+              "wireHex": "0a89010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020270b5a0f1c2b1349001904e1241b68420e36940fcd2ea939ae13af4f106414d7ac3e6d1024c03975476030c6c49556d83f9e9614b7d50915794da2501923fd0ea690b4ed86f9e85c94184090f0a1c"
+            },
+            {
+              "kind": "guard",
+              "sender": "caller",
+              "feeLimit": 1000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000054,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "CreateSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.CreateSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "new_contract": {
+                          "origin_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                          "bytecode": "60006000f3",
+                          "consume_user_resource_percent": 100,
+                          "origin_energy_limit": 1,
+                          "code_hash": "01"
+                        }
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 1000000
+              },
+              "txID": "13633c9fb8b2e571e709e48628eff3c686df25b33f3f90429181eccdc14ebbec",
+              "wireHex": "0a99010a0200012208111111111111111140988cf5c2b1345a76081e12720a30747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e437265617465536d617274436f6e7472616374123e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12250a15412b5ad5c4795c026514f8317c7a215e218dccd6cf220560006000f3306440014a010170b6a0f1c2b1349001c0843d12417e814da09c9ae6fc25ae4c3f0c063ed80cbb3376464fd16445851484e20750e50741231a81ce0dbee9ba9f339f2f9fea9d31a9dc9ac6526a7fd18e4444911f401b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        },
+        {
+          "timestampMs": 1800000066000,
+          "transactions": []
+        },
+        {
+          "timestampMs": 1800000069000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600260005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000066055,
+                "expiration": 1800000129000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000203",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "6ab621186a465ec435e86f6fbafd5fc7af99c64f22da75be22145bb8a232ec83",
+              "wireHex": "0a8b010a0200012208111111111111111140e88ff9c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12154100000000000000000000000000000000000002037087a4f5c2b134900180ade2041241bf3a82d49b225fa99cf7b8c111ae5c226d6a0ace75ddabf06642b28626567d7a04e772e35e595eec4e44c54123ef0b891a55f02eabb624921fdf96b3e55c8ce51c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "same block quota stable and next block contracts P97=1",
+      "p97": true,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "1000000",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000056,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "62e588541f4e80aa61a8b3643599e2c514909ae6b50bf19d03b321825195e86f",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070b8a0f1c2b134900180ade2041241be6a219e76c528cf13dadfe28aa19f4113878e14905ced75a8e6e1b9a4e13479497235d510d4b2dc54bd95547d8cbaaf23c4c424c47ea93b6c54b33ce3fe53511b"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600260005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000057,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000203",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "cff59e0a093bf02a2f805eaeeda0b21d82c0bfbf55d1ebf8ff717eabd5980c8f",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020370b9a0f1c2b134900180ade2041241613eadb23a1040f7d998298953f1729d226790c3995d92495359a55a35ac9fcd3ae013b648ca4b758b55aa0d98c8f4d2262667e106d53157ca0d6250a16166981c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600360005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003058,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000204",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "ab8c8715c7005fdc1f78cc1caeeb3e72bbe8ea661e3b8cb3aa001cddd650cd02",
+              "wireHex": "0a8b010a0200012208111111111111111140d0a3f5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020470f2b7f1c2b134900180ade204124121a9bea5700e4274d0bcc1c27e634d6fc89728b25bbb758aab392fdd671d414e38f699db45610d2112d50a0cd5873ba6cb3362a92d446181ff647d0d339bbea81c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000066000,
+          "transactions": []
+        },
+        {
+          "timestampMs": 1800000069000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "origin plus partial stake and paid energy P97=1",
+      "p97": true,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "1000000",
+      "originEnergyStake": "1000000",
+      "percent": 90,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 1440000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000059,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "2a3be78bcf6fce096cbaea04b793092d6eb091d25d59066cb5f4277ad7e2570a",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070bba0f1c2b134900180ade204124191380e9935c69d89ba8c7bd2b45f27733afea6b727c4e384b1ed366f07846b4f743d59ba8b1f4edad194c9db609f5cbe2f142ff92388cea4c07998c6f6ce24711c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600260005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003060,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000203",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "6b0ffd71a6a8f1acbe681bea5a77858d08fb4d02a6209cc5e41c9c438db887ff",
+              "wireHex": "0a8b010a0200012208111111111111111140d0a3f5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020370f4b7f1c2b134900180ade2041241d93affb45a8b3546e18a66a61634e4df77f544e1372ddaa5cb1d0c680ae0d5662c2e27e969e79980583d823520a60888bf164a5f59b6a5ae06304ecd97a565bc1c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000009000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "fractional caller VM budget differs from wallet P97=1",
+      "p97": true,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "999999",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000061,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "081be8db662837152bd2428e290da3d9e6a9e82ec466f1d5170eaa44fe5d0ba4",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070bda0f1c2b134900180ade20412413ca79c91db66239ab8113f32f16845de5e5bf6c80196375db6866d8f66912f0210d51bc2e38c00fc451313751df59fcb4bc180e9266c9f18c7db42bf76faf9361b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "fractional origin cannot subsidize VM P97=1",
+      "p97": true,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "999999",
+      "percent": 50,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000062,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "6b212517205f297329050b15c9c0af5967281090a9b8c4c209d46d8975428adb",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070bea0f1c2b134900180ade2041241c3021c0059ae12acfc5d706ace47bc6ebd39c8ea24db56046a289b4d14195ac45e21b42f563d138005f8e940f6e20ad66a2220b3496578770924f7cdeb7d3daa1c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "mixed whole fractional VM budget P97=1",
+      "p97": true,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "1999999",
+      "originEnergyStake": "1999999",
+      "percent": 50,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 1440000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000063,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "b2d4f3879f5a7a02d0ff6bebcb367020f92b93efa7c9cc49477a30f45a32990d",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070bfa0f1c2b134900180ade2041241fdf4979b71d6b4ba1f25e0232f9b2fb8d3f6bf53612a0a9f7419f3c4166200b1584ef3f7cb0e623223dfb2fc0dd4e482ae385be321e21712421c02729c823b9b1b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "all energy from caller stake P97=1",
+      "p97": true,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "10000000",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000064,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "a6c4acbe99602bebb9d262f5709b366a1234becbfbba840fa4b8b6016e25314b",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070c0a0f1c2b134900180ade204124113438d3c1122269909333025c1b611e4b9613839cb4a8acda84c9f685275231c34f88b957d8155fdbf8cbbb85f23b683b560ed7966ac72f6346818e29a7eb1231b"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600260005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000065,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000203",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "c282e9e13c703499064e5c959cdce073ced2aeb48e27f95fbdc09712fb939aec",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020370c1a0f1c2b134900180ade20412411b38cd522bca5bcf94d1496508c31c0c3919a17487eee1f4d7e26584cb6683e02c4dc5ec8818c41d2bcf71a25518fb9ada05ec353985383d48a0d1f2de6f8a251b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "zero energy origin reservation not block usage P97=1",
+      "p97": true,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "1000000",
+      "percent": 50,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "00",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000066,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000205",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "c75c8f9b38238161a798b3ff21e251a017a3c183b276d2de44588e889ee32746",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020570c2a0f1c2b134900180ade20412414c53a7e7f2421e5472a92e400376592bfcfd4de94090842d835234ad6b684e5e203711b0c6d5a800471cf433c2ca358517b2cac3f5f3c5ffb511e5c81bda09641b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "adaptive upper clamp on empty blocks P97=1",
+      "p97": true,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 14400000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": []
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "adaptive lower clamp after paid execution P97=1",
+      "p97": true,
+      "adaptive": true,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 1440000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000067,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "60f3c010e1c8f659a22715dca8e08d193da674aea11d7df666f1654223535bc9",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070c3a0f1c2b134900180ade2041241397a83d3c7522d529a6170acce8c22d7060cd653d6495fcf5b94f8b063ebe6307b9afda7139ce36fcfe435833cf2a75db665d4f9eba1163dc0aeec136ab430611c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "mixed bandwidth pool depletion and energy P97=1",
+      "p97": true,
+      "adaptive": true,
+      "pool": true,
+      "publicLimit": 600,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "other",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000068,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "b7522932f5a3c9a5523bb83fb6a741b557a5661bcd7bedc6450d012bddadcb3b",
+              "wireHex": "0a83010a0200012208111111111111111140988cf5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15416813eb9362372eef6200f3b1dbc3f819671cba691215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170c4a0f1c2b1341241c428612bdad62b7ba9f89aec0a857503d9ddd4050dc425975830ed4561e52cee7357d0c36d261c123e5e3d37990eced46622017ed68aa8d524c466c449e058651c"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000069,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "db9605d9aac0b93514bb6f7484725927d1f1c4f04581051c66941f22cda2ff2a",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070c5a0f1c2b134900180ade2041241ed14895570bfd55ec62c8c5842070fa7481d135033910a18adad990c65d2d87a00ea7ca4e8c2d9bcf44d72ec0d6ba2625dd4b2ac2dc159b23e679a8497e0985f1b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": [
+            {
+              "kind": "transfer",
+              "sender": "caller",
+              "amount": 1,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003070,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TransferContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TransferContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "to_address": "411eff47bc3a10a45d4b230b5d10e37751fe6aa718",
+                        "amount": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "txID": "4a41e330381eee4013c6d5f202b8be2e3497be75008096defdc623065ee160cf",
+              "wireHex": "0a83010a0200012208111111111111111140d0a3f5c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215411eff47bc3a10a45d4b230b5d10e37751fe6aa718180170feb7f1c2b1341241e03ca95c979bfafb200f4293a96fa35f6b3c42b50e921ca7c288b9b329cfe47a7d3a38cfdf7215d0a0fcc744dddb880fe8fbb67c4003f81685a361db9f4cb5301c"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "60006000fd",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000003071,
+                "expiration": 1800000066000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000201",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "7e2e70a82bc4069c78de0641fa9f8cc231d5d432c0bef1580f9520746a2a0551",
+              "wireHex": "0a8b010a0200012208111111111111111140d0a3f5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020170ffb7f1c2b134900180ade20412417acab2e73f537faf61fad7cec2e2412561a199abb660d48567fbb81abd0eb1df7b96ee000c31a324afafddc6053fbc5db4e65c770db6a18a53841e2bf5b532ee1c"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000009000,
+          "transactions": []
+        }
+      ]
+    },
+    {
+      "name": "disabled adaptation remains unchanged P97=1",
+      "p97": true,
+      "adaptive": false,
+      "pool": false,
+      "publicLimit": 100000,
+      "publicUsage": "0",
+      "publicAgeMs": 0,
+      "freeNetLimit": 1000,
+      "callerBalance": "100000000",
+      "callerNetStake": "0",
+      "callerEnergyStake": "0",
+      "originEnergyStake": "0",
+      "percent": 100,
+      "originLimit": 100000,
+      "base": 1440000,
+      "current": 2880000,
+      "multiplier": 10,
+      "ratio": 10,
+      "averageUsage": "0",
+      "averageAgeMs": 0,
+      "blocks": [
+        {
+          "timestampMs": 1800000003000,
+          "transactions": [
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "600160005500",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000072,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000200",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "cf887f73c0f1ec1db1850874f39fd04b09b876d719ede52869c148fb25b4c356",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020070c8a0f1c2b134900180ade20412419a21210d8ad695c56bd097db95fbf17e96c43642661f1e195e8287bfc4cad9ed524724a8f3e2713806a4fbe6f897a1f52fa38a20ef7706fb151e256d12dcbbc61c"
+            },
+            {
+              "kind": "vm",
+              "sender": "caller",
+              "code": "60006000fd",
+              "feeLimit": 10000000,
+              "raw_data": {
+                "ref_block_bytes": "0001",
+                "ref_block_hash": "1111111111111111",
+                "timestamp": 1800000000073,
+                "expiration": 1800000063000,
+                "contract": [
+                  {
+                    "type": "TriggerSmartContract",
+                    "parameter": {
+                      "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                      "value": {
+                        "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                        "contract_address": "410000000000000000000000000000000000000201",
+                        "data": ""
+                      }
+                    }
+                  }
+                ],
+                "fee_limit": 10000000
+              },
+              "txID": "a33be019724daca0bf170897c6dc5addb48cd660a1220dd7faf427f84368745d",
+              "wireHex": "0a8b010a0200012208111111111111111140988cf5c2b1345a67081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf121541000000000000000000000000000000000000020170c9a0f1c2b134900180ade20412414c5558b5ffd42758a4e6a29ea2ec2e55134badf74af6a4c3c6476d18b2d099013089c324abf40963f6dfb3166ec62ff35522d9ec9869a42b15adc44b41e02d2c1b"
+            }
+          ]
+        },
+        {
+          "timestampMs": 1800000006000,
+          "transactions": []
+        }
+      ]
+    }
+  ]
+}

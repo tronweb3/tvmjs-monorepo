@@ -359,7 +359,7 @@ describe('tre_* / debug_* over POST /tre (JSON-RPC 2.0)', () => {
 
     // call shape: [block, txIndex, address, startKey, limit] — only the head
     // is queryable, under any of its names
-    const result = (await treSend('debug_storageRangeAt', ['latest', 0, contract, '0x01', 1])) as {
+    const result = (await treSend('debug_storageRangeAt', ['latest', 0, contract, null, 1])) as {
       storage: Record<string, { key: unknown; value: unknown }>
       nextKey?: unknown
     }
@@ -368,19 +368,19 @@ describe('tre_* / debug_* over POST /tre (JSON-RPC 2.0)', () => {
     assert.notStrictEqual(result.nextKey, undefined)
     const [first] = Object.keys(result.storage)
 
-    // a row key is the first half of the account hash, then the low half of
-    // the slot — written bare, as is every other hex on this route
+    // A synthetic cursor commits to the full slot; it is written as bare hex.
     const accountHash = utils.ethersUtils
       .keccak256(hexToBytes(`0x${TronWeb.address.toHex(contract) as string}`))
       .slice(2)
-    assert.strictEqual(first, `${accountHash.slice(0, 32)}${'00'.repeat(16)}`)
+    const slotHash = utils.ethersUtils.keccak256(`0x${accountHash}${'00'.repeat(32)}`).slice(2)
+    assert.strictEqual(first, `${accountHash.slice(0, 32)}${slotHash}`)
     // an entry states the key it is filed under
     assert.strictEqual(result.storage[first].key, first)
     // a value is the full word, leading zeros and all
     assert.strictEqual(result.storage[first].value, `${'00'.repeat(31)}05`)
     // one entry fits under the limit, so there is no page after it
     assert.strictEqual(result.nextKey, null)
-    assert.deepEqual(await node.debug.storageRangeAt('latest', 0, contract, '0x01', 1), result)
+    assert.deepEqual(await node.debug.storageRangeAt('latest', 0, contract, null, 1), result)
   })
 
   // The wallet surface's code version names no implementation on purpose, so
@@ -404,7 +404,7 @@ describe('tre_* / debug_* over POST /tre (JSON-RPC 2.0)', () => {
     const info = (await (await fetch(`${baseUrl}/wallet/getnodeinfo`)).json()) as {
       configNodeInfo: { codeVersion: string }
     }
-    assert.strictEqual(info.configNodeInfo.codeVersion, '4.8.2')
+    assert.strictEqual(info.configNodeInfo.codeVersion, '4.8.2.3')
   })
 
   it('serves one block per wallet, each numbered from its own zero', async () => {

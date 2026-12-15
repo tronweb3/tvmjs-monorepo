@@ -1,3 +1,5 @@
+import { keccak_256 } from '@noble/hashes/sha3.js'
+import { Common, TronMainnet } from '@tvmjs/common'
 import { bytesToHex, hexToBytes, utf8ToBytes } from '@tvmjs/util'
 import { assert, describe, it } from 'vitest'
 
@@ -70,5 +72,35 @@ describe('bloom', () => {
       bytesToHex(bloom.bitvector),
       '0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000081100200000000000000000000000000000000000000000000000000000000008000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000002000000000000000004000000000000000000000',
     )
+  })
+
+  it('correctly computes bloom with custom keccak producing offset views', () => {
+    const customKeccakWithOffset = (msg: Uint8Array) => {
+      const full = new Uint8Array(128)
+      full.fill(0xff, 0, 32)
+      full.set(keccak_256(msg), 32)
+      return full.subarray(32, 64)
+    }
+
+    const common = new Common({ chain: TronMainnet })
+    common.customCrypto.keccak256 = customKeccakWithOffset
+
+    const standardBloom = new Bloom()
+    const customBloom = new Bloom(undefined, common)
+
+    const topic = utf8ToBytes('Transfer(address,address,uint256)')
+
+    standardBloom.add(topic)
+    customBloom.add(topic)
+
+    assert.deepEqual(
+      customBloom.bitvector,
+      standardBloom.bitvector,
+      'Custom bloom with offset view must match standard bloom',
+    )
+    assert.isTrue(customBloom.check(topic))
+
+    const verifier = new Bloom(customBloom.bitvector)
+    assert.isTrue(verifier.check(topic))
   })
 })

@@ -221,8 +221,8 @@ export class DBManager {
   /**
    * Performs a batch operation on db.
    */
-  async batch(ops: DBOp[]) {
-    const convertedOps: BatchDBOp[] = ops.map((op) => {
+  async batch(ops: DBOp[], additionalOps: BatchDBOp<Uint8Array | string>[] = []) {
+    const convertedOps: BatchDBOp<Uint8Array | string>[] = ops.map((op) => {
       const type = op.baseDBOp.type ?? (op.baseDBOp.value !== undefined ? 'put' : 'del')
       const convertedOp = {
         key: op.baseDBOp.key,
@@ -236,7 +236,7 @@ export class DBManager {
       if (type === 'put') return convertedOp as PutBatch
       else return convertedOp as DelBatch
     })
-    await this._db.batch(convertedOps)
+    await this._db.batch(convertedOps.concat(additionalOps))
 
     // Publish cache changes only after the database batch succeeds.
     for (const op of ops) {

@@ -6,7 +6,32 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 (modification: no type change headlines) and this project adheres to
 [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 1.3.0
+
+- Discard TRC-10 registrations tied only to discarded account writes in `MerkleStateManager.clearCaches()`. Preserve historical IDs, flushed writes and checkpoint rollback.
+- Invalidate mismatched bytecode when `SimpleStateManager` or `RPCStateManager` replaces an account. Check provider bytecode against the local account hash before caching it.
+- Keep binary tree code chunks, hash and size together when replacing or clearing code. Remove trailing chunks on shorter writes and preserve unrelated pending account fields.
+- Resolve code size from the binary tree when a cached partial account does not include that field.
+- Keep read-only account, code and storage cache fills clean across `MerkleStateManager` and `StatefulBinaryTreeStateManager`, preserve cache pre-state on `clear()` inside open checkpoints, reject `StatefulBinaryTreeStateManager.setStateRoot()` while checkpoints are open, clear `originalStorageCache` across state root transitions, snapshots, `adoptState()` and outermost checkpoint boundaries, and fix `SimpleStateManager` lifecycle checks.
+- Invalidate stale cached bytecode when `putAccount()` changes `codeHash`, skip recording `_diffCache[0]` entries outside open checkpoints so long-lived caches stay bounded by LRU limits, fix `StatefulBinaryTreeStateManager.getCodeSize()` on missing accounts and write code to the tree before caching it, clear account code and storage caches on `putAccount(address, undefined)`, and reject `RPCStateManager.commit()`/`revert()` without an active checkpoint.
+- Expose the Merkle checkpoint depth and isolate storage tries from account-trie pruning and root persistence, preserving rollback nodes without persisting storage roots as world roots.
+- Clear token-registry checkpoint snapshots when an outer commit consumes its checkpoint, and use the pre-checkpoint snapshot when shallow-copying an open checkpoint.
+- Keep copied TRC-10 registrations consistent with accounts at the copied trie root, including writes made before a flush.
+- Retain pending binary tree cache writes when flushing to the tree fails so callers can retry.
+
+- Deep-copy nested account permissions in `SimpleStateManager` checkpoints and shallow copies so mutable keys, thresholds and weights cannot leak across rollback or branches. Pin `@tvmjs/util@1.3.0` for exact int64 permission serialization.
+
+- Prevent `MerkleStateManager.shallowCopy()` from pruning shared nodes or overwriting the persisted world root, including on branches with their own token registry.
+- Preserve the parent's latest TRC-10 registry when a temporary copy commits a checkpoint that read an older or missing registration record. This relies on the `CheckpointDB` fix in `@tvmjs/mpt@1.0.3`.
+- Add `MerkleStateManager.adoptState()` to transfer an execution copy's account root and complete token registry without scanning accounts. When root persistence is enabled, publish the root and registry in one database batch before switching the receiver's live state.
+- Capture the source root and token registry together during adoption. Serialize Merkle state transitions with asynchronous reads, writes and checkpoints so a concurrent checkpoint retains its rollback history.
+- Keep automatic token-registry persistence disabled for temporary shallow copies; use `shallowCopy(true, { persistTokenRegistry: true })` for a persistent branch. Exact state snapshots retain holderless token history independently of the account root.
+- Publish this version before `@tvmjs/tvm@1.3.0`, `@tvmjs/vm@1.2.1` and `@tvmjs/client@1.1.0`, which pin this state manager version.
+- Pin `@tvmjs/common@1.3.0`, `@tvmjs/mpt@1.0.3` and `@tvmjs/binarytree@1.2.1` so installed state managers receive the proof, pruning and checkpoint fixes used in workspace validation. Publish those dependencies first.
+- Flush pending account, code and storage writes before returning the binary tree state root. Concurrent root reads wait for the flush, and open checkpoints can still be reverted.
+- Flush pending writes before `StatefulBinaryTreeStateManager.setStateRoot()` switches roots. Clear caches by default and honor `clearCache=false` only when the requested root matches the flushed tree.
+
+## 1.2.0
 
 ### Features
 

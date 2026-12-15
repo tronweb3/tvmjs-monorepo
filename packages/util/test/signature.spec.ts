@@ -1,13 +1,17 @@
+import { secp256k1 } from '@noble/curves/secp256k1.js'
 import { assert, describe, it } from 'vitest'
 
 import {
+  SECP256K1_ORDER_DIV_2,
   bigIntToBytes,
   ecrecover,
   fromRPCSig,
   hashPersonalMessage,
   hexToBytes,
   isValidSignature,
+  privateToAddress,
   privateToPublic,
+  publicToAddress,
   toCompactSig,
   toRPCSig,
   utf8ToBytes,
@@ -191,6 +195,15 @@ describe('isValidSignature', () => {
 })
 
 describe('message sig', () => {
+  it.each([27n, 28n])('enforces the exact compact low-s boundary for v=%s', (v) => {
+    const r = bigIntToBytes(SECP256K1_ORDER_DIV_2)
+    const s = bigIntToBytes(SECP256K1_ORDER_DIV_2)
+    assert.isTrue(isValidSignature(v, r, s))
+    assert.deepEqual(fromRPCSig(toCompactSig(v, r, s)), { v, r, s })
+    for (const invalid of [0n, SECP256K1_ORDER_DIV_2 + 1n, 1n << 255n]) {
+      assert.throws(() => toCompactSig(v, r, bigIntToBytes(invalid)), /low s/)
+    }
+  })
   const r = hexToBytes('0x99e71a99cb2270b8cac5254f9e99b6210c6c10224a1579cf389ef88b20a1abe9')
   const s = hexToBytes('0x129ff05af364204442bdb53ab6f18a99ab48acc9326fa689f228040429e3ca66')
 
@@ -247,6 +260,32 @@ describe('message sig', () => {
       r,
       s,
     })
+  })
+
+  it.each([
+    { v: 37n, hashByte: 1 },
+    { v: 38n, hashByte: 3 },
+  ])('preserves the signer when converting EIP-155 v=$v to EIP-2098', ({ v, hashByte }) => {
+    const privateKey = new Uint8Array(32).fill(1)
+    const hash = new Uint8Array(32).fill(hashByte)
+    const signature = secp256k1.sign(hash, privateKey, { prehash: false, format: 'recovered' })
+    const r = signature.subarray(1, 33)
+    const s = signature.subarray(33)
+    const compact = toCompactSig(v, r, s, 1n)
+    const restored = fromRPCSig(compact)
+    assert.strictEqual(restored.v, 27n + BigInt(signature[0]))
+    assert.deepEqual(
+      publicToAddress(ecrecover(hash, restored.v, restored.r, restored.s)),
+      privateToAddress(privateKey),
+    )
+  })
+
+  it('stores compact parity in the high bit of the padded s field', () => {
+    const shortS = Uint8Array.of(1)
+    const restored = fromRPCSig(toCompactSig(38n, r, shortS, 1n))
+    assert.strictEqual(restored.v, 28n)
+    assert.deepEqual(restored.s, hexToBytes(`0x${'00'.repeat(31)}01`))
+    assert.deepEqual(shortS, Uint8Array.of(1))
   })
 
   it('should return hex strings that the RPC can use (chainId=150)', () => {

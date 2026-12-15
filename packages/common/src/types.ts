@@ -175,6 +175,13 @@ export interface BaseOpts {
    * chain preset's defaults.
    */
   activatedProposals?: number[]
+  /**
+   * java-tron fork version whose fork-gated execution rules apply, e.g.
+   * `'4.8.2.2'`. It plays the role of java-tron's `ForkController`: a rule
+   * introduced in a fork applies when this version is at or above it.
+   * Default: `'4.8.2.3'`.
+   */
+  forkVersion?: string
 }
 
 /**

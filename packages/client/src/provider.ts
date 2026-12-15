@@ -4,6 +4,12 @@ import { requestInput } from './requestInput.ts'
 import { responseSnapshot } from './response.ts'
 
 import type { NodeCore } from './core/node.ts'
+import type {
+  DiagnosticTraceOptions,
+  StructLoggerTraceOptions,
+  TransactionDiagnosticTrace,
+  TransactionTrace,
+} from './development/debug.ts'
 import type { HandlerParams } from './dialect/registry.ts'
 import type { TronNode } from './node.ts'
 import type { ProviderRequest, ProviderResult } from './rpc.ts'
@@ -36,9 +42,10 @@ async function dispatch(
         throw new MethodNotFoundError(`the method ${method} does not exist/is not available`)
       }
       const input = wire ? (params ?? {}) : requestInput(definition, params)
-      return core.withWriteLock(async () =>
-        responseSnapshot(await definition.handler(core, input as HandlerParams), wire),
-      )
+      const handle = async () =>
+        responseSnapshot(await definition.handler(core, input as HandlerParams), wire)
+      // Trace snapshots the VM under the node lock, then replays on its own copy.
+      return definition.name === 'debug_traceTransaction' ? handle() : core.withWriteLock(handle)
     },
     definition?.name,
   )
@@ -63,6 +70,17 @@ export class TronProvider {
     return nodes.get(this)!
   }
 
+  request(request: {
+    method: 'debug_traceTransaction'
+    params: readonly [txid: string, options?: StructLoggerTraceOptions]
+  }): Promise<TransactionTrace>
+  request(request: {
+    method: 'debug_traceTransaction'
+    params: readonly [txid: string, options: DiagnosticTraceOptions]
+  }): Promise<TransactionDiagnosticTrace>
+  request<M extends string, D extends string = string>(
+    request: ProviderRequest<M, D>,
+  ): Promise<ProviderResult<M, D>>
   async request<M extends string, D extends string = string>(
     request: ProviderRequest<M, D>,
   ): Promise<ProviderResult<M, D>> {

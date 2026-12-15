@@ -120,6 +120,15 @@ export interface TVMRunCodeOpts extends TVMRunOpts {
  * Options for running a call (or create) operation with `TVM.runCall()`
  */
 export interface TVMRunCallOpts extends TVMRunOpts {
+  /** VM transaction execution retains the sender nonce and attempted deployment address on OUT_OF_TIME. */
+  isTransaction?: boolean
+  /**
+   * The top-level deployment's `new_contract` carries a non-empty `code_hash`
+   * or `trx_hash`. From java-tron 4.8.2.2 such a deployment fails as a whole
+   * (OUT_OF_TIME) once its code would be saved, unless it reverted or cannot
+   * pay for the code. Ignored for calls and nested creates.
+   */
+  contractHashFields?: boolean
   /**
    * If the code location is a precompile.
    */
@@ -161,16 +170,45 @@ interface NewContractEvent {
   code: Uint8Array
 }
 
+export interface StepSummary {
+  pc: number
+  gasLeft: bigint
+  gasRefund: bigint
+  opcode: {
+    name: string
+    fee: number
+    dynamicFee?: bigint
+    isAsync: boolean
+    code: number
+  }
+  depth: number
+  address: Address
+  codeAddress: Address
+  memoryWordCount: bigint
+  stackLength: number
+  /** Memory size after the opcode's dynamic gas calculation, before the charge. */
+  expandedMemoryWordCount?: bigint
+  /** Number of consumed operands when known for this opcode. */
+  stackInputs?: number
+  /** Destination PC when opcode is JUMPI (0x57). */
+  jumpTarget?: bigint
+  /** Memory offset/length operands for REVERT, return-data copy, or memory-write opcodes. */
+  memOffset?: bigint
+  memLength?: bigint
+}
+
 export type TVMEvent = {
   newContract: (data: NewContractEvent, resolve?: (result?: any) => void) => void
   beforeMessage: (data: Message, resolve?: (result?: any) => void) => void
   afterMessage: (data: TVMResult, resolve?: (result?: any) => void) => void
   step: (data: InterpreterStep, resolve?: (result?: any) => void) => void
+  stepSummary: (data: StepSummary, resolve?: (result?: any) => void) => void
 }
 
 export interface TVMInterface {
   common: Common
   journal: {
+    readonly checkpointDepth: number
     commit(): Promise<void>
     revert(): Promise<void>
     checkpoint(): Promise<void>
@@ -196,6 +234,8 @@ export interface TVMInterface {
   runCall(opts: TVMRunCallOpts): Promise<TVMResult>
   runCode(opts: TVMRunCodeOpts): Promise<ExecResult>
   events?: EventEmitter<TVMEvent>
+  /** When false, `step` events skip copy-on-write memory snapshotting and return empty memory. */
+  captureStepMemory?: boolean
   binaryTreeAccessWitness?: BinaryTreeAccessWitness
   systemBinaryTreeAccessWitness?: BinaryTreeAccessWitness
   blockLevelAccessList?: BlockLevelAccessList
@@ -423,6 +463,8 @@ export type TVMBLSInterface = {
 /**
  * High level wrapper for BN254 (alt_BN128) libraries
  * used for the BN254 (alt_BN128) EC precompiles
+ * Invalid curve inputs must throw TVMError or return an invalid-length result.
+ * Other exceptions are treated as host failures and abort the execution.
  */
 export type TVMBN254Interface = {
   add: (input: Uint8Array) => Uint8Array
@@ -465,6 +507,8 @@ export type TVMMockBlock = {
 export interface TVMMockBlockchainInterface {
   getBlock(blockId: number): Promise<TVMMockBlock>
   putBlock(block: TVMMockBlock): Promise<void>
+  /** Validate the candidate, then commit its state before publishing the block. */
+  putBlockWithState?(block: TVMMockBlock, commitState: () => Promise<void>): Promise<void>
   shallowCopy(): TVMMockBlockchainInterface
 }
 

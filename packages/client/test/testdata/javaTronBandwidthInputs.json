@@ -1,0 +1,3776 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "timestampMs": 1800000000000,
+    "transactionFee": 1000,
+    "createAccountFee": 100000,
+    "createNewAccountFeeInSystemContract": 1000000,
+    "totalNetLimit": 100000,
+    "totalNetWeight": "100",
+    "unfreezeDelayDays": 14,
+    "allowCancelAllUnfreezeV2": 1,
+    "allowMultiSign": 1,
+    "allowBlackHoleOptimization": 1,
+    "allowTransactionFeePool": 0,
+    "maxCreateAccountTxSize": 500,
+    "forkVersion": "4.8.2.3",
+    "scope": "Signed TRX/TRC-10/AccountCreate through real Manager.processTransaction, TAPOS/signature checks, BandwidthProcessor and actuators. Account/issuance/stake/usage fixtures are explicitly seeded; synthetic reference block; no governance/consensus/physical roots."
+  },
+  "context": {
+    "holder": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+    "issuer": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+    "receiver": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+    "assetId": 1000001,
+    "assetName": "Bandwidth"
+  },
+  "cases": [
+    {
+      "name": "asset issuer sponsorship P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000000,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "de33bccfc4dad407c84a53694978925f2c271083ba9d754fd2c2d284a3950c4e",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017080a0f1c2b1341241a2d6687773aa01aadd331ce0ff644a85f617fcf7eec17bed34a82a878ea59f7c2f2a7f00a3059949b08796d5b2792a28081f31ab45e52e86ba88823edab882f41c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset public exhausted uses holder free P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 0,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000001,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "a594582cf9d592285361c951d9eefeb7d8095822963520de07e0dfcd1d02aaa4",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017081a0f1c2b134124166510ab04302a8a8fa25244db6db9111f177ef42ab76b74c479649875fdbc5e759e07d3cb551dddc2161b7f9de63686ffd294951ec08427c216fd7bfaeb221041b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset holder exhausted uses holder free P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 0,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000002,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "e4212587ec10f32d9d0427533e9673014bee0d60f7ef5500afa6435d02de461a",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017082a0f1c2b1341241df230bc4f7732cde123c2520105c3172c28605eb71751bcc03e43b1842022c9033a3b9d6d3400d4aa142a11157b9ef1ee43fdbface1cca289e5008e44ec2c4d11b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset issuer exhausted uses holder free P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "0",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000003,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "6d68a37a96c469dacd6902d48c0d75985253bcb78c15c81a43bad96ae947463f",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017083a0f1c2b134124163550427d3384451528ef61a9383d33d19b9d9c029037459eb038bd20163ab3c510416868e2573f25cc334bf4eb65ba167ac34d1ffb3727c65779f2bea2ebb211c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset public exhausted uses holder stake P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "1000000",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 0,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000004,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "6ecddd8b42bcbf6eaf1b4984df595ae620a36ffa420629fecaaedddebde57064",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017084a0f1c2b134124126ec596c45c2fd8e13a4032ad23897a32294054d20544413e4f4d45a9eefac4a31f48a401e453500d0ade8532b4332c69e15ec01777c0f49a12349ec00fd984c1c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset holder exhausted burns P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 0,
+      "holderAssetLimit": 0,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000005,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "a2cb6118028503865dc0001928abcffc5c0f126ca29c19ab1ec0f3c8452d252f",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017085a0f1c2b1341241143d204fb3b7a029283c209f49d5d25c629f37605c1b2257df4207a22a7ae8ca7f7d946b724e811c624d3aa7eff0eadcaec3c2b56da950a1fe88c706d1a12d6f1c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset issuer exhausted burns P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "0",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 0,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000006,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "293d1f37b2c5fd7f0060c2aed5686400fd14694f66d6562257a7025bc8bc601c",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017086a0f1c2b134124189cf42c62ea80efb4ca2455ebd77f0dce576f889b3f4aa3d38f84e3a153164cc4161ad084966595bdc1716aeffa88924ec2538c2608dea098150f86e24fd89fa1c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset no bandwidth or balance rejects P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "0",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "0",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 0,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000007,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "7f254d5b3eab935f28304ceb15204d1813ea325f9f605805204a1540a7839ea3",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017087a0f1c2b134124139d766a59c70b3762fee3785b84be70de24a68ab3fdcbe6e5e4d5810131d1312058baaba16574cf70ad92dc0dcbaeb374253c3b78cf22e6370ab4b6c5adfbcaf1b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "issuer own transfer uses stake P97=0",
+      "kind": "asset",
+      "sender": "issuer",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000008,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "5375d2c6bdbfc8e859898618fde343b78a47e9d51ff7b6eee75422d045ec3f59",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215412b5ad5c4795c026514f8317c7a215e218dccd6cf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017088a0f1c2b1341241d8f5b0bdc40ee240a89b6b1ef489e1710a3e0cf47b035f2a24c75424b486eb845add1478d94ebd32268dfc86917e90551d9b2093efbdf7f3838c6f45588ca13b1c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "issuer own transfer uses free P97=0",
+      "kind": "asset",
+      "sender": "issuer",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "0",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000009,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "ad6135a709816c0f24e882115039789c68386405a4597cace7a2e4a49229c419",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215412b5ad5c4795c026514f8317c7a215e218dccd6cf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017089a0f1c2b134124109920c1bc0570c9a1c0d087710ec48cc9823453cbfd004b8fd5e80ee657d2dbc75f8fd4ffc0191b9cb90d919f6fa7a2eaff7b78f3107cc2eb43a98a3827d2b2d1b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "issuer own repeated sponsorship P97=0",
+      "kind": "asset",
+      "sender": "issuer",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 2,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000010,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "f0a4900af45fa20cf75e237cef0914fef63901db77698da1dbe9f1609fb0c62a",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215412b5ad5c4795c026514f8317c7a215e218dccd6cf1a15416813eb9362372eef6200f3b1dbc3f819671cba692001708aa0f1c2b134124102f7dca0c39214a9bc3a9bf7bb534362edfce2e051736ec222f7caa9530aabb61edda9416c3d9d1be6756c73624372b75f50917a6038a2fa29259776814d4ec11c",
+          "bytes": 279
+        },
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000011,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "1dbcd3b9e9a965aea4f1ee76b1738c31f37fac285d045c6404f1cd3fe8025cac",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215412b5ad5c4795c026514f8317c7a215e218dccd6cf1a15416813eb9362372eef6200f3b1dbc3f819671cba692001708ba0f1c2b1341241278d8a9ae4cfa398e163cf7f4963a1ddffcf13c2a6ffc4e09019c28f6734cf306dda885017a9813700b7a9c6465331a057816b055fcac56929f00bb25c05e58d1b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "issuer own holder quota exhausted P97=0",
+      "kind": "asset",
+      "sender": "issuer",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 0,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000012,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "05641b43359a9430b2aebaed0f892cf8329d33ddc9eeface67311cb661082bc2",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215412b5ad5c4795c026514f8317c7a215e218dccd6cf1a15416813eb9362372eef6200f3b1dbc3f819671cba692001708ca0f1c2b134124153f3e193b1ad3996bf270d0a241de5c5642436df6357ede608f96e766abaa8646e50b344711ca6aae1d4567a5a7f383984813617c05877e701379def07f35fae1b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset exact public and holder quota P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 279,
+      "publicLimit": 279,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000013,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "eced04d44a3ac998d18aa18704f7d5e3bb85c8ad3a68181bc885f23616038418",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba692001708da0f1c2b13412414596cdcab0fa05c32e7343140c6fe261171a7c23f473acaa2c9ae69cdae649e008f429e527bbd13f6c62c69513cdb78178fd8f61108bddfee5958f3f50b744351b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset decay before sponsorship P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "200",
+      "freeUsage": "0",
+      "holderAssetUsage": "1",
+      "publicUsage": "1",
+      "ageMs": 3000000,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000014,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "488b04114e980d8529e18da6662d7155c87cbac19374c4970902e8890c8fecfe",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba692001708ea0f1c2b13412417d2a42715fcbfad2e564912d52f054a2898711283daeb8ce15eb29604cab0aa110a8f991f5e9f2a8fa9c1f7e507bac4e11d08f09e682f3824f67c99c175d63b41c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset invalid amount rolls sponsorship back P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "10001",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000015,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 10001,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "745735953db4ba68ee2a59eb55f4fec9ce5fcb2f79f505d81bf2d23a2f8565c3",
+          "wireHex": "0a92010a0200012208111111111111111140e0f4f4c2b1345a74080212700a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e7472616374123a0a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920914e708fa0f1c2b134124173a85a4f00bc6c103fad6a0c731ea5b10b28753742d92ac1e60d7c34ef39df13518b85f4ee59746e49193f618221a639ba239a519e52b560ef34ad05c19335d01c",
+          "bytes": 280
+        }
+      ]
+    },
+    {
+      "name": "asset legacy name sponsorship P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": true,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000016,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "42616e647769647468"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "6b2f64ad04aad206f0fe578c7d49277888a71327646ed920ee0f2b626563bd44",
+          "wireHex": "0a93010a0200012208111111111111111140e0f4f4c2b1345a75080212710a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e7472616374123b0a0942616e6477696474681215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017090a0f1c2b13412411ffd0a7d718059f5460a7299c22bb45f793624ea42d4e079bf70da5f4d5a080e773f67b5ba652c7e2f38d41bc06f9c6ec8b4674733374dcbfc0e3837647bfae41c",
+          "bytes": 281
+        }
+      ]
+    },
+    {
+      "name": "asset legacy name falls back P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": true,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 0,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000017,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "42616e647769647468"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "1889a64ef58aa1831472573bcf553c0e40f46a1ac6ab74b0f9796ab31a50a109",
+          "wireHex": "0a93010a0200012208111111111111111140e0f4f4c2b1345a75080212710a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e7472616374123b0a0942616e6477696474681215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017091a0f1c2b134124182d9fc4ea8c9e0c627281ce0d04fb3341668799dbf1f99a18135e27fd716a39545cf4cd92e9072d641f9d019348b2016ed506ebc4627c4af4d2d39b52f25cb901b",
+          "bytes": 281
+        }
+      ]
+    },
+    {
+      "name": "asset sequential public exhaustion P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 400,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 2,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000018,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "c2169bcd430befd059baae948650cd71bc0e08b85f6a3d017c4bf4461d6abccc",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017092a0f1c2b134124148e07246b637589562bc394176765f181ebe99f1314ddddf06cc19282eac5f3d0432a836ae69afaf696c3f8c3b481f33fd71ffd5d32b3542b42d0f0d57f873a51b",
+          "bytes": 279
+        },
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000019,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "ccda6ec27525c814e2fb9a37f52dbf73e6ae683e39365cc7d659ed8fb0e7565b",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920017093a0f1c2b1341241f309af6d713c5f2460b7ca59f699ceceb8924a57be89517d3802a6b047192a4675c466b9f111357eeef8ba38cfe3bde2ff54befd927abf78ca5ca0059bdc1c0f1c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account ignores free bandwidth P97=0",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000020,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "07492433146af458e92d5de407a734580e80852d35e2200644695b658abbc065",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6918017094a0f1c2b1341241e2dddeb0d59d1567119d8770ed94158a80dd26c56afac8ee6bb62f2d1c84dfd63412fb5bb3d287766fdb5e84fd6310edc8174a2b9336f35017f234dedd2a1a9f1b",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account staked rate two P97=0",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "1000000",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 2,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000021,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "a15f0cdc163fced4f6ffddaf4569a4a03d50bdbe27a5cbff83fe62bd77341e9a",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6918017095a0f1c2b13412417b780fc39dc96bddc530416bee7a0888db08c4361a9412c8f0f692c68f5188c6076a23de3a9aa048e94fa3f20ea46199cb22b243de0a382ed282f05bd450ecfe1c",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account rate two cannot split quota P97=0",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "500000",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 2,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000022,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "a6c89c1115ae09a23b24545b78909074471bd75f298606295c5ae36096b54e7f",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6918017096a0f1c2b13412417c1da7b2e9acbbe38b2513a6bf0f07b27363f7763da18aa1ed7aabad07ab914d1f49cd7c98ca38891878922f56d8b645c04553f2a52e8b7c1368e27761555f5a1b",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account rate zero P97=0",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 0,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000023,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "ce2d04a546b45f8ee1bf30ba967c07a6b2c4ed7acf72d08eb938a0069e82f3cc",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6918017097a0f1c2b134124199e8dbc375031b913f907861d9f42378febd3be438f9db8b06442f3a942d37e119aae223f255d7fd23b46e7493866a9a99a1bdfedec7e7212b750aba0d375d871b",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account exact fees P97=0",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "1100001",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000024,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "63c884e0f7533af900a4c483bdeaca2edd3b09c9f76932eb8720bd1f4a865fcf",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6918017098a0f1c2b13412415010f32a316f72c7fb68d9cf9a615b4584f321d5cd0cabccf10e7d378449228b77b051d2656abc8e9e2e0e7c649a9ad8c55f0cec20f4f41b7ccb959f5a1742761b",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account system fee insufficient P97=0",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "1100000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000025,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "590c769152d29acc960242e994c55a3a5882cace7f3b1dec0bff9fbe3f5c6cff",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6918017099a0f1c2b1341241322724142bc235c6e55fa705a7da61ddbaa9e249a01a5b8ccb531340711e7cde4936a47e4cdffea3a695bafe275c9fba377bb56de69955bf5cac2fa694afae901c",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account bandwidth fee insufficient P97=0",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "99999",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000026,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "d8d7dc268f560f62c0b4893d0d4e11d794fe7a0eaa1a76d7920f10c2755c5516",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba691801709aa0f1c2b134124103c2bcfe8cd1a227d4eab7f576166f5848682012989645e649695321d2bb471271a5bf4e199617b35fed52134c169bec487209907bed8219401b993759b662ec1c",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX existing recipient uses free P97=0",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000027,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "241516769e2fe634a48c1c28e261397bc9cbca28e14af9b9646645b62116b800",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba691801709ba0f1c2b1341241dc6bbc584da42f824d4eb8c3fd08b55d42686a76d830b82b364484872484ab274e98a8b04aa19e7b6a147ce0c0bc3a79b3f017de044d4d5dc392eb20d86917ac1c",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX free bandwidth decay P97=0",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "1",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 3000000,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000028,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "d7b805dfcdeb287a45320d3b9d781abe540af27d56a0dfd9dc6fda898ded1c41",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba691801709ca0f1c2b1341241a3d14a3f185084951dd92ae6df60e9322e7ab8cd040d5dbb1354c75333cdc65464492f30b876563682f003b6efe142df7c17c36ead134d1e831795c9b6b18d681b",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account oversized before billing P97=0",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "memoBytes": 510,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000029,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101"
+          },
+          "txID": "0d60576b5cec190a55032624d17873de2e043334f47ea6dc468921ff715ce7a6",
+          "wireHex": "0a84050a0200012208111111111111111140e0f4f4c2b13452fe030101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101015a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba691801709da0f1c2b13412416ca4c47b32629e383c075f8d09a838763021860827e18469eea6f4621fbff1343ff31d45bbc7b3c4d88ecc9ac7b5c893b6c968315271b8cbefd0a2b761f120701c",
+          "bytes": 778
+        }
+      ]
+    },
+    {
+      "name": "asset creates account ignores sponsorship P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000030,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "cdef2f2739d50b07402adb8a7c489ab8bc61e9bccc836e37878e845323b19605",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba692001709ea0f1c2b13412411058c1edf7f5f70f60e212c2595e6f0f774b7c243a2085720ab3db476b34625a19b4f44800f0f6ae1e97cae8378d9b12a128a16de61e4701af237fee1d7fcd0d1c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset creates account staked rate two P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "1000000",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 2,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000031,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "2ad714727f72b1af0b248abc2a00d82e8dc5d2c65e13482b515c57d982d980ff",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba692001709fa0f1c2b13412419d92237dc0f39d7c97607bd3ecfe2e6ff01aa879f562276b9b05d0829f122abc381cfd83f65bae0016aa2b88503f4100b0fddc600aa559e0f9bbd5047e4b04f61c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset creates account invalid amount P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "10001",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000032,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 10001,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "1f7d89c1342bf8b645fed9cc02d78c8f726d60ad2b23b45b2def4d4cd5e27e27",
+          "wireHex": "0a92010a0200012208111111111111111140e0f4f4c2b1345a74080212700a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e7472616374123a0a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920914e70a0a0f1c2b134124158f723d8da8e76931149986ab8917885e9848c33062a17ab9b7dfd33059013551eb3ef81862b6913ab33e8c7c508880eefa9a23168b247030d66ccdc99da80b21b",
+          "bytes": 280
+        }
+      ]
+    },
+    {
+      "name": "asset creates account system fee insufficient P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "1099999",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000033,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "64ceccc2b0a427c85afb8e11896b94d27bffa88078323a150a5adc75189cb710",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170a1a0f1c2b134124173b0032fc19b73d0d6fb115d179534f22c38d7d2fed239bf78aefff40cce1f51122484bb4cc1689e3b24ba337f9a7cb3c3e3935e7f0c6754a25afc98564f7cb11b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset legacy creates account P97=0",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": true,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000034,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "42616e647769647468"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "11a4770bfd4a7cdc6c21a76cd1f83d459de0eac0192abd309395481d92424cb9",
+          "wireHex": "0a93010a0200012208111111111111111140e0f4f4c2b1345a75080212710a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e7472616374123b0a0942616e6477696474681215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170a2a0f1c2b1341241622aeca7fa1963fc9c0a754740fdf024a513fe57e64e676879381110565ac08a7b55b494f46da4717b7bd9ab075b8e8e9a22059d6b334b3614d75b64830d12d41b",
+          "bytes": 281
+        }
+      ]
+    },
+    {
+      "name": "explicit account creation fee P97=0",
+      "kind": "account",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000035,
+            "contract": [
+              {
+                "type": "AccountCreateContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.AccountCreateContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "account_address": "416813eb9362372eef6200f3b1dbc3f819671cba69"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "a837f1ccbd4c2b8757b22d1ee3a1f78c1bd6673205781e63d95f02b1769fa4e1",
+          "wireHex": "0a84010a0200012208111111111111111140e0f4f4c2b1345a6612640a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e4163636f756e74437265617465436f6e7472616374122e0a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6970a3a0f1c2b134124143f2830865c67af4f9f4e3c8f8fc399ca135ddca707531b6bfe39d0aca65b25676a99b23c76237056026989066a59a17d0192be1ea6e121cf92b7d81fe1ab0851b",
+          "bytes": 266
+        }
+      ]
+    },
+    {
+      "name": "explicit account creation rate two P97=0",
+      "kind": "account",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "1000000",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 2,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000036,
+            "contract": [
+              {
+                "type": "AccountCreateContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.AccountCreateContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "account_address": "416813eb9362372eef6200f3b1dbc3f819671cba69"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "db3b1a24f507f985473e447d052efced2fc8619a1690d427f5c994e3f6eaab64",
+          "wireHex": "0a84010a0200012208111111111111111140e0f4f4c2b1345a6612640a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e4163636f756e74437265617465436f6e7472616374122e0a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6970a4a0f1c2b1341241c9abbd1ebbcd4870807988e8c663b0b44f23e5d532df71ea9b8a1c1e30a49ec5539692f0a889df6c08242ea1cf313799a1b5fb0a14cfb551c430bd6cd8df3f431b",
+          "bytes": 266
+        }
+      ]
+    },
+    {
+      "name": "explicit existing account rejects P97=0",
+      "kind": "account",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": false,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000037,
+            "contract": [
+              {
+                "type": "AccountCreateContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.AccountCreateContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "account_address": "416813eb9362372eef6200f3b1dbc3f819671cba69"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "a27142a6d80209c63c11d3993fa4abe0d0b8f7ced686a6b0f2f6e9a3345eda82",
+          "wireHex": "0a84010a0200012208111111111111111140e0f4f4c2b1345a6612640a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e4163636f756e74437265617465436f6e7472616374122e0a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6970a5a0f1c2b1341241106401db71c714491c53d346732aab016b285af253150eb2851c1481fcb230f40390610bd36777750c9e1e2927cf993bdd1eecc9c60cfed33497c46eb284b9881b",
+          "bytes": 266
+        }
+      ]
+    },
+    {
+      "name": "asset issuer sponsorship P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000038,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "570709ca54bd2621967f4a0f0223625f46c2426e511d176c27029ceda0be8972",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170a6a0f1c2b1341241e88782c1797a8e15f31cbaabd78f7025ff0da10ca397a133e56986404870d2f33c3d45c8e618cbce2ca4a8074b9eac8c609021624b91f425667d04cc9fb2aff81b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset public exhausted uses holder free P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 0,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000039,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "38339d27f99bea091b89f15523c5cbf136c9959b0461fbe8f742b2344f201817",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170a7a0f1c2b134124188e9b580ee088491543de8b46457fad095d9ca148444416730a2ce993f59d1082c7a7a3d44b920ea36cb6c60db52bebba988bf0fb7b7b22827acc184861265801b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset holder exhausted uses holder free P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 0,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000040,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "d62747a500f513d9aa28fc2a4f012f965efcbe9e7e0e306f3f9fd99a67a233d4",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170a8a0f1c2b1341241d21bd11289075063d983ef4bb7f1b735bc8f92054ad677a34a93fab8c055aff2332abd0fe0b727ae3be588db5d503b2b87a3cf994991abad830cd55f9dcf32ff1b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset issuer exhausted uses holder free P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "0",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000041,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "2d17bed82b6ce85856753558491c96f15fc523669954b5d6de804300f0f5a01b",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170a9a0f1c2b1341241de9d5a1bbc1804c75bf7914b42cf1fcae7e58f24d489aa6883e8b282fce62dc56fea17dd3624879dae1493556d9c57d2a40623b4069ffb8991fc8eca7253368d1c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset public exhausted uses holder stake P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "1000000",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 0,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000042,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "ff013956d2f31b838669c2f7c0b2bb5c26be049635578bb9dc61db4448b53705",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170aaa0f1c2b1341241e668ac11f562f8744ab3ceebe9eb807b3d0d9cee71e2c32afcadc93a4f8c4abe2fc67fb98c895adefb5f51b169fb323e20268e83db4e51a01ea375e471b8b5e01c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset holder exhausted burns P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 0,
+      "holderAssetLimit": 0,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000043,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "162c5cc09b7eeb0a8484073ad4b69816a531a0fc86ad5f06113febd2a4446fc9",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170aba0f1c2b1341241b3b747d03a622294e9a87a67f1c74952c9eca054d9725a25def92e0405bc853922409e357ff57701f31957dc490794654c575364eb4fbd80802ef797d7854b8a1b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset issuer exhausted burns P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "0",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 0,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000044,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "d393384c5b9b6387b6479f35820d92eaa1b03e25dbcd1903f7fad6e8bd10c977",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170aca0f1c2b134124198e577d1c0c0b6a3c5c112757a0917032ce68665c4d5b7f6bb5cfadb74c2f0a6109eab007ec12a5f6a8b7a92e48e71a6e9482cf1d2d8ab08275ac62859510f911c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset no bandwidth or balance rejects P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "0",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "0",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 0,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000045,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "a47eedfdd3f64f6750d358518483f5a58cf7974817fe3b151352f99176f3908b",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170ada0f1c2b1341241fcc5994d1597f2c935db3619aa2d4d8579067cccb6dfe0debb2e4d54f28da70a01f04db2c9ff760f6dbe0c51872f382b6e376940cd4a7ef2d5bedb6eeea62f911b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "issuer own transfer uses stake P97=1",
+      "kind": "asset",
+      "sender": "issuer",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000046,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "f9304f363f128cccf1cc27c62e6ae0d33dad970e597b8577a741b368d2efd37a",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215412b5ad5c4795c026514f8317c7a215e218dccd6cf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170aea0f1c2b1341241f5af5f444c869ca6abc9375a6bb7d9b94fcd1c50a3374f4eca34216e7eb5cc50278df21ad8dc5c927732717ee40c09ce215815d67a1f11f01d8a234b4dc1c92c1c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "issuer own transfer uses free P97=1",
+      "kind": "asset",
+      "sender": "issuer",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "0",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000047,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "1ea7bcacdcc75cf1f01918bd71d4f46302a8dcbd0df17ea921346cd20828033d",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215412b5ad5c4795c026514f8317c7a215e218dccd6cf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170afa0f1c2b13412416cf634ce7a819494fed983eead03d3838be185e686e96244ddce6b03b27389ba791854014e0812b35293c1cb616a57c721340fc58948b499ee74dc96db266a441c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "issuer own repeated sponsorship P97=1",
+      "kind": "asset",
+      "sender": "issuer",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 2,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000048,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "9359a4bebd097e4e88f40228de0c221f74239f488ff6b9d42ae072381a4911b8",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215412b5ad5c4795c026514f8317c7a215e218dccd6cf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170b0a0f1c2b1341241fff38b4f3f3ecaed328140452c162831f41fcb6407dcff6beddd2d727b3413d22cc20f10d5530717c396c9429eb8b6fb9522fb04f84803395b5ecd5b9641bda71c",
+          "bytes": 279
+        },
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000049,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "e5af6e5c711d2a895deb9622f8b41697ee813454ad3434b8e66a1f7a2947e225",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215412b5ad5c4795c026514f8317c7a215e218dccd6cf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170b1a0f1c2b13412416b5bb3c5a126f3b957e1562476a49f96499b553f2ef9d0b80b4ea0e3ab788e4523b740607d0d7992d71386286e9bb0eeb2a098e0358385f8aefbc6f6b4a9a3d81b",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "issuer own holder quota exhausted P97=1",
+      "kind": "asset",
+      "sender": "issuer",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 0,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000050,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "5f4d97c9eb74e6bd786356caaaec1bfc80e3b311f2204a181eaf559c54c791a7",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215412b5ad5c4795c026514f8317c7a215e218dccd6cf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170b2a0f1c2b1341241f00ee0114f6c96b9ad893a471cfd2439e4e007afe7e7fe22d08190234b29361f74b96cffc7ffa20e61a32ce1750de31370dd96980f29f0976f86d5f1d3c4ff5a1c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset exact public and holder quota P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 279,
+      "publicLimit": 279,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000051,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "6ffa087d811bcc140771c0c236f77784c11f4e59b1503ce44fa4b17b7d979bff",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170b3a0f1c2b134124199b148f2a741104c2da8473655e637a16143947807fbd032495286c037a5a7ca39b4ebdad93076cc413fcd81c3b6f15a147653617dffa0d8252a9fc6015406d61c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset decay before sponsorship P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "200",
+      "freeUsage": "0",
+      "holderAssetUsage": "1",
+      "publicUsage": "1",
+      "ageMs": 3000000,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000052,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "e97431e65ff58fb8e51b57d24909a40ace633d974878ac36b520a8e1cbf9df07",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170b4a0f1c2b1341241772098201b3eda8136856a3c4ae605e8966885b6f85501ae98de05e0977c07ab770439951bb48f1f11976bce3d67bdb06960094728b5022d771b6cc33ec1f5f81c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset invalid amount rolls sponsorship back P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "10001",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000053,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 10001,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "08c9a484ba309dd7c2e7cf43913070421215c12cca546c5ef05ffafc33b4e704",
+          "wireHex": "0a92010a0200012208111111111111111140e0f4f4c2b1345a74080212700a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e7472616374123a0a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920914e70b5a0f1c2b13412413affb5ed167f4ba1d129f97500ac8caf4b5e82dce6aeef385ba77ee3975943157e05aa44ff1a27baf18631212cc0e5cb3c855464b95db36b27b26ee05a0cc4221c",
+          "bytes": 280
+        }
+      ]
+    },
+    {
+      "name": "asset legacy name sponsorship P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": true,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000054,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "42616e647769647468"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "4cad55f58bc0d75e83daef3ba72f2b5de8136be311a0ffc70866ebd78660aaae",
+          "wireHex": "0a93010a0200012208111111111111111140e0f4f4c2b1345a75080212710a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e7472616374123b0a0942616e6477696474681215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170b6a0f1c2b13412411056311b768605bf51971890e1b7d401253d4b351b94c32a27f72281a4b6465f3fe572af934ba37444f04ad708aff48743492bda0ef99e49f97e5fecb1fd17811c",
+          "bytes": 281
+        }
+      ]
+    },
+    {
+      "name": "asset legacy name falls back P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": true,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 0,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000055,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "42616e647769647468"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "6f2840567a9134ac677bb8de4d0b13366fe683419c83fb0d504847a86840ca28",
+          "wireHex": "0a93010a0200012208111111111111111140e0f4f4c2b1345a75080212710a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e7472616374123b0a0942616e6477696474681215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170b7a0f1c2b134124170a8d0c219994130ee723f8878d93a2ae120fcb5bbdc95b43d18d14abf32a64924ba63e7d816e69e4422e76890672e1457232bfd140a9531102dd210a913531b1b",
+          "bytes": 281
+        }
+      ]
+    },
+    {
+      "name": "asset sequential public exhaustion P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 400,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 2,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000056,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "dbc4972474a96942c8e34ed8c2c0a0f3b2747171224065f7d587e8e041963afa",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170b8a0f1c2b13412415cbe8a89beacfb3574863099840d75a2133a61e9c43604271b3ab2dc647437c7124f6ab48ca547107a05416a08956dce9eaf265f956562fc616af9d359b407031b",
+          "bytes": 279
+        },
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000057,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "6a622cd979ebe174c9e85a8d3f85c0933daa1939527128d2fcaf5700c0e047fe",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170b9a0f1c2b13412411d7cc80fae726904cf22518d75f2fd8bb08b67bec6a4c0a8d108c42ea05cf95905f711cf795e6f5a9443cd90b9066bdb7a205c165fb88d378eac1267f1af70ce1c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account ignores free bandwidth P97=1",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000058,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "2ddbdb3603b325aa4e3270ac86119cd72f6dd0e986d4652c71174c419fba05ab",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170baa0f1c2b134124162524d076bdcb6f06d353fe88cf9b5ff66aaa9b9fce28de5ae3b6fda6a8ac11f636cd7bb38c576bd69920cf08021471538823ea3b9fe858a5a5df44bf6728c971c",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account staked rate two P97=1",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "1000000",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 2,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000059,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "986c8776979b081f13bc93cd31140e89bdfcdd9b1d0960d6da3ef128af55b85b",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170bba0f1c2b1341241bc3be352aab3fb6b748a39fc2dcbafc3ffee263f2abd4272738e20c658d12df76db30bc57b032c8bca28996d8aa7410f1db9315f4cd8f032f569b3d9aede14bb1c",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account rate two cannot split quota P97=1",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "500000",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 2,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000060,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "c414486f9786e6b57aaaf4aa06cb50fdd6ed7234c2690ffbf3ddace8b8f22a9c",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170bca0f1c2b1341241ded7aae744e112e7e48037dd2452fb6874426252856d669c458ebe43536cb2ee3698a08b8238f9a4a22a82cf19a87355acbc77c786b50eab3533389259193ce01c",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account rate zero P97=1",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 0,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000061,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "6ed68a10ff77f604969e746985cf72b2cd9f7aa012674395b239a9aadbbd7580",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170bda0f1c2b1341241386084b1afdc76f5ad24f0ab6ed25d466c627cf1e4f6cc7054382041a8f512a9731765ec4a2290cba6137343d7351794ab55ed1b9bbef48eea6640fe64c5c3f41b",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account exact fees P97=1",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "1100001",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000062,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "45f0cab25269323215c16c69ba0bca504fbf35bcb436030a1f53e7e9dfd62098",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170bea0f1c2b1341241fe9a32835bd0f4f8cb1868a0962e747e03e53e4958b5fc41659d53fb5c11309d7ec6e1ffe55fa7b4e2af7bb66a1a67eb8d8feb0ad4a3b683bb5878e58daf932b1b",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account system fee insufficient P97=1",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "1100000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000063,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "3da1a629ab54924a90d7f37b18a6cee84c61dad7d46be2d887b958daaa284632",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170bfa0f1c2b134124193287695ab7dd8469d8de8e7d747c44f70eab8ea94518e7a9f193dd73d42d04d6601691ceb8d8ed623bf6a1fccbf4041ae072d0006066e060c333c1f7c289efd1c",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account bandwidth fee insufficient P97=1",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "99999",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000064,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "e2c8a67ae41108dece1a062d6fb6687fda27d099e22bd798d789396c42b61bd6",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170c0a0f1c2b1341241a1cfc7eb043bbd37c05453c78453b54e2707d408ed5c2e3bfefcdc0c2083a16668df91ab5eecaab2fd22af53729a9744c652674e46cd8959bc412295b824479f1c",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX existing recipient uses free P97=1",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000065,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "036af19cd0d84b7b3bf16713c4fe98e586b740c169089f382d82b9f28b449a51",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170c1a0f1c2b13412417938de9225a235694ac45bcbf90035444ebfe3ee65f1c278b5ff5253b8c0a58b30d09116cbfbb00cac9f9788b2bd88612b23dac11dcceac15eaa1791fe86d8171b",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX free bandwidth decay P97=1",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "1",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 3000000,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000066,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "2cac6baa46e206e19d2016d639b60691c1da8aeb190e5f88bf757dbe54a848cd",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170c2a0f1c2b1341241e92d67f12e53c065aa456c9d7de135ee7d67a9fdd4a16630e8011638bccae2ac5b115300cd558aa4d6171f098d549de76adb032ba725304b4469db555992cb351c",
+          "bytes": 265
+        }
+      ]
+    },
+    {
+      "name": "TRX creates account oversized before billing P97=1",
+      "kind": "trx",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "memoBytes": 510,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000067,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101"
+          },
+          "txID": "855760daa912f609120eb305639e69aec53239de0fe7bce3d729857e226d7d4f",
+          "wireHex": "0a84050a0200012208111111111111111140e0f4f4c2b13452fe030101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101010101015a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170c3a0f1c2b1341241a33407374fdc8419b9f6cca1fa2d7b85acc22f8badf4a360ecfa04dd8d5dec8837bbc0f5212550860129c76532c58aa46c6ba4eab074870dbd9af259160911e01b",
+          "bytes": 778
+        }
+      ]
+    },
+    {
+      "name": "asset creates account ignores sponsorship P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000068,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "e449c7720191d82fe158b775d3608e0ef4bc61163c706c1dc04796db0a77b808",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170c4a0f1c2b134124189cabd925e2df8fbc0052134ad00bbe97767b730679bb342afd221f034280830164b52aacc3fa508c40f8125f5c2b806115638c86ae8a5e382ba6600908f7bdd1c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset creates account staked rate two P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "1000000",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 2,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000069,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "f5d4ad63b3ef3adfe3cea4a215c537f0b8123477fcf1452280d4ffe726f963e1",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170c5a0f1c2b1341241c664f2c796544951d8b8513380e7ab329c196f870b846be0e6406c868884745f11ee3c38375e7179aad788db24517eeb6f17a5086bdd0a46950dee4cf334f8451c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset creates account invalid amount P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "10001",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000070,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 10001,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "0f083c232d8ba1f1f0c82354a15ae36685f34ebb00a3c87e4436b2494f9a6fca",
+          "wireHex": "0a92010a0200012208111111111111111140e0f4f4c2b1345a74080212700a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e7472616374123a0a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba6920914e70c6a0f1c2b1341241de80849be02ebbf56a2b03b8ab9e0bd86f08016c0f6374bba6bcfac704e790f91de88fb5e94c1ac15ce56ad2a4a84eeee972deeb5bfe2fff91ec14840367ab5e1c",
+          "bytes": 280
+        }
+      ]
+    },
+    {
+      "name": "asset creates account system fee insufficient P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "1099999",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000071,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "31303030303031"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "3675b1c486250680b697f08066d7fe18ca9927a54d6134f0f3b8bacb607e2acc",
+          "wireHex": "0a91010a0200012208111111111111111140e0f4f4c2b1345a730802126f0a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e747261637412390a07313030303030311215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170c7a0f1c2b1341241d34437953edde7e4eb6d98a2ede09c184176fc637699794093221d41626b68ba2cb7c3d3f956fce95d3f3569996b64eb9806fb0011c5a806cecda279710eb6651c",
+          "bytes": 279
+        }
+      ]
+    },
+    {
+      "name": "asset legacy creates account P97=1",
+      "kind": "asset",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": true,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000072,
+            "contract": [
+              {
+                "type": "TransferAssetContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferAssetContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1,
+                    "asset_name": "42616e647769647468"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "9b4693adeebf81b3bcf0b311209f9581b7579dc9846a262291050ce812d7e43d",
+          "wireHex": "0a93010a0200012208111111111111111140e0f4f4c2b1345a75080212710a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e736665724173736574436f6e7472616374123b0a0942616e6477696474681215417e5f4552091a69125d5dfcb7b8c2659029395bdf1a15416813eb9362372eef6200f3b1dbc3f819671cba69200170c8a0f1c2b13412417edcc40ead5080448d274aac00cb47e481c676eedeb4eb3b3d7b5634195e2f05305962707dbec245c04db8fc2349b91eddf45b01c327b0c3ccf3a5b711eeba9b1b",
+          "bytes": 281
+        }
+      ]
+    },
+    {
+      "name": "explicit account creation fee P97=1",
+      "kind": "account",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000073,
+            "contract": [
+              {
+                "type": "AccountCreateContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.AccountCreateContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "account_address": "416813eb9362372eef6200f3b1dbc3f819671cba69"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "4c4216bcb658b4a545a913567db78a67e37356fb2efa86851e113566b667d39c",
+          "wireHex": "0a84010a0200012208111111111111111140e0f4f4c2b1345a6612640a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e4163636f756e74437265617465436f6e7472616374122e0a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6970c9a0f1c2b1341241b281795d97b9038d422f3172e638dc40b935aef1ea957f3c33f91e7112799ef0731fb697550a82ff97a0199e33c63dcd6c5602b011c4877f0a52b922bcb45d281b",
+          "bytes": 266
+        }
+      ]
+    },
+    {
+      "name": "explicit account creation rate two P97=1",
+      "kind": "account",
+      "sender": "holder",
+      "receiverExists": false,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "1000000",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 2,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000074,
+            "contract": [
+              {
+                "type": "AccountCreateContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.AccountCreateContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "account_address": "416813eb9362372eef6200f3b1dbc3f819671cba69"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "309c8815a4842660101366dec0dea79d1676a886d2aa29be5fffa4dcfbab20fa",
+          "wireHex": "0a84010a0200012208111111111111111140e0f4f4c2b1345a6612640a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e4163636f756e74437265617465436f6e7472616374122e0a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6970caa0f1c2b13412418c7a7e52fc709ccde7623a64e05a45aeb501c92b5b8174e2d3ad37a4462f30fc0dcda0e1ea28b7bceef90800e8a4e018b318503d77ef45e8be521e9e6d1e0a741c",
+          "bytes": 266
+        }
+      ]
+    },
+    {
+      "name": "explicit existing account rejects P97=1",
+      "kind": "account",
+      "sender": "holder",
+      "receiverExists": true,
+      "p97": true,
+      "legacy": false,
+      "holderBalance": "10000000",
+      "issuerBalance": "10000000",
+      "holderStake": "0",
+      "issuerStake": "1000000",
+      "holderUsage": "0",
+      "issuerUsage": "0",
+      "freeUsage": "0",
+      "holderAssetUsage": "0",
+      "publicUsage": "0",
+      "ageMs": 0,
+      "freeNetLimit": 600,
+      "holderAssetLimit": 1000,
+      "publicLimit": 1000,
+      "rate": 1,
+      "amount": "1",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000075,
+            "contract": [
+              {
+                "type": "AccountCreateContract",
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.AccountCreateContract",
+                  "value": {
+                    "owner_address": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+                    "account_address": "416813eb9362372eef6200f3b1dbc3f819671cba69"
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "5b70c07f9cc29ec765b6e5225beeb5c93b6b6a0c7fb5c7fb0077a3278d06b9f2",
+          "wireHex": "0a84010a0200012208111111111111111140e0f4f4c2b1345a6612640a32747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e4163636f756e74437265617465436f6e7472616374122e0a15417e5f4552091a69125d5dfcb7b8c2659029395bdf1215416813eb9362372eef6200f3b1dbc3f819671cba6970cba0f1c2b1341241929bc18f3054ffddbeeabda160bd8ca75ffb5695859e6eae7fcee3863de961e461bca013902f7919f51951e763de8aa11f471fc82947a97e129d0a8178acdfdb1b",
+          "bytes": 266
+        }
+      ]
+    }
+  ]
+}

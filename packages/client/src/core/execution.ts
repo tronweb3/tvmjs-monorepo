@@ -1,5 +1,4 @@
-import type { Block } from '@tvmjs/block'
-import type { ExecResult } from '@tvmjs/tvm'
+import type { ExecResult, TVMRunCallOpts } from '@tvmjs/tvm'
 import { EthereumJSErrorWithoutCode } from '@tvmjs/util'
 import type { Address } from '@tvmjs/util'
 import type { VM } from '@tvmjs/vm'
@@ -10,7 +9,7 @@ import type { WriteParams } from './node.ts'
 export interface TransactionExecution {
   params: WriteParams
   stateRoot: Uint8Array
-  block: Block
+  block: NonNullable<TVMRunCallOpts['block']>
   gasLimit: bigint
 }
 
@@ -36,6 +35,7 @@ export async function executeTransaction(
       ...(params.create === true
         ? {
             data: params.data,
+            contractHashFields: params.contractHashFields === true,
           }
         : {
             to: params.to,

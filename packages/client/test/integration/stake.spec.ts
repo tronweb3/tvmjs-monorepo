@@ -221,7 +221,7 @@ describe('Stake 2.0 lifecycle', () => {
     assert.isUndefined(info.receipt?.net_fee)
     // the free ledger did not move: the staked quota answered first
     assert.strictEqual(freeLedger(), freeBefore)
-    assert.isAbove(nodeCore(node).stakedNetUsedOf(owner), 0)
+    assert.isTrue(nodeCore(node).stakedNetUsedOf(owner) > 0)
   })
 
   it('staked energy pays for execution without burning a sun', async () => {
@@ -251,7 +251,7 @@ describe('Stake 2.0 lifecycle', () => {
     assert.isUndefined(info.fee)
     // the whole bill came from the stake
     assert.strictEqual(await tronWeb.trx.getBalance(ownerBase58), balanceBefore)
-    assert.isAbove(nodeCore(node).stakedEnergyUsedOf(owner), 0)
+    assert.isTrue(nodeCore(node).stakedEnergyUsedOf(owner) > 0)
   })
 
   it('delegation moves quota to the receiver and usage travels back on undelegate', async () => {
@@ -284,7 +284,7 @@ describe('Stake 2.0 lifecycle', () => {
     )
     assert.isTrue((spent.broadcast as { result?: boolean }).result)
     const receiverUsed = nodeCore(node).stakedNetUsedOf(peer)
-    assert.isAbove(receiverUsed, 0)
+    assert.isTrue(receiverUsed > 0)
 
     // taking the whole delegation back carries the receiver's usage along
     const ownerUsedBefore = nodeCore(node).stakedNetUsedOf(owner)
@@ -300,7 +300,7 @@ describe('Stake 2.0 lifecycle', () => {
     assert.isTrue((revoked.broadcast as { result?: boolean }).result)
     assert.deepEqual(nodeCore(node).acquiredDelegatedOf(peer), { bandwidth: 0n, energy: 0n })
     assert.strictEqual(nodeCore(node).stakedNetUsedOf(peer), 0)
-    assert.isAbove(nodeCore(node).stakedNetUsedOf(owner), ownerUsedBefore)
+    assert.isTrue(nodeCore(node).stakedNetUsedOf(owner) > ownerUsedBefore)
     // the pair left the index with its last entry
     assert.deepEqual(nodeCore(node).delegationPairKeys(), [])
   })

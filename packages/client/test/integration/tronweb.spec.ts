@@ -243,12 +243,18 @@ describe('TronWeb against @tvmjs/client over HTTP', () => {
 
   it('getNodeInfo / getChainParameters respond', async () => {
     const nodeInfo = await tronWeb.trx.getNodeInfo()
-    assert.strictEqual(nodeInfo.configNodeInfo.codeVersion, '4.8.2')
-    assert.strictEqual((nodeInfo.configNodeInfo as Record<string, unknown>).versionNum, '18817')
+    assert.strictEqual(nodeInfo.configNodeInfo.codeVersion, '4.8.2.3')
+    assert.strictEqual((nodeInfo.configNodeInfo as Record<string, unknown>).versionNum, '18830')
 
     const chainParams = await tronWeb.trx.getChainParameters()
     const energyFee = chainParams.find((p: { key: string }) => p.key === 'getEnergyFee')
     assert.strictEqual(energyFee?.value, config.chainParameters.energyFee)
+    assert.strictEqual(
+      chainParams.find((entry) => entry.key === 'getAllowOptimizeTvmStorage')?.value,
+      1,
+    )
+    // This node does not enable P89 by default, even though the upstream mainnet does.
+    assert.strictEqual(chainParams.find((entry) => entry.key === 'getAllowTvmBlob')?.value ?? 0, 0)
   })
 
   it('a non-REVERT runtime failure drops the success shape entirely', async () => {

@@ -148,12 +148,12 @@ export function extractSigArray(
   assertArrayElementsAvailable(words, offset, count)
   const result = new Array<Uint8Array>(count)
   for (let i = 0; i < count; ++i) {
-    const bytesOffset = words[offset + i + 1].intValueSafe() / DataWord.WORD_SIZE
-    if (!Number.isSafeInteger(bytesOffset) || offset + bytesOffset + 1 >= words.length) {
+    const bytesOffset = Math.floor(words[offset + i + 1].intValueSafe() / DataWord.WORD_SIZE)
+    const start = (bytesOffset + offset + 2) * DataWord.WORD_SIZE
+    if (start > data.length) {
       throw EthereumJSErrorWithoutCode('ABI signature offset exceeds calldata bounds')
     }
     const bytes = new Uint8Array(SIGNATURE_LENGTH)
-    const start = (bytesOffset + offset + 2) * DataWord.WORD_SIZE
     const end = start + SIGNATURE_LENGTH
     bytes.set(data.subarray(start, end), 0)
     result[i] = bytes

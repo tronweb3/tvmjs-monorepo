@@ -31,6 +31,9 @@ async function unset(
   stack: MPTNode[],
 ): Promise<number> {
   if (child instanceof BranchMPTNode) {
+    if (pos >= key.length) {
+      throw EthereumJSErrorWithoutCode('invalid range')
+    }
     /**
      * This node is a branch node,
      * remove all branches on the left or right
@@ -159,47 +162,25 @@ async function unsetInternal(
       // record this node on the stack
       stack.push(node)
 
-      const leftNode = node.getBranch(left[pos])
-      const rightNode = node.getBranch(right[pos])
+      if (pos >= left.length || pos >= right.length) {
+        throw EthereumJSErrorWithoutCode('invalid range')
+      }
 
-      // One of `left` and `right` is `null`, stop searching
-      if (leftNode === null || rightNode === null) {
+      // Stop searching once the left and right key paths diverge at this branch.
+      // Never compare child references: distinct sibling branches can share the same subtree hash.
+      if (left[pos] !== right[pos]) {
         break
       }
 
-      // Stop searching if `left` and `right` are not equal
-      if (!(leftNode instanceof Uint8Array)) {
-        if (rightNode instanceof Uint8Array) {
-          break
-        }
-
-        if (leftNode.length !== rightNode.length) {
-          break
-        }
-
-        let abort = false
-        for (let i = 0; i < leftNode.length; i++) {
-          if (!equalsBytes(leftNode[i], rightNode[i])) {
-            abort = true
-            break
-          }
-        }
-        if (abort) {
-          break
-        }
-      } else {
-        if (!(rightNode instanceof Uint8Array)) {
-          break
-        }
-
-        if (!equalsBytes(leftNode, rightNode)) {
-          break
-        }
+      const next = node.getBranch(left[pos])
+      // Both boundaries follow the same empty slot, so no leaf can exist in [left, right].
+      if (next === null) {
+        throw EthereumJSErrorWithoutCode('invalid range')
       }
 
       // continue to the next node
       parent = node
-      node = await trie.lookupNode(leftNode)
+      node = await trie.lookupNode(next)
       pos += 1
     } else {
       throw EthereumJSErrorWithoutCode('invalid node')
@@ -353,10 +334,19 @@ async function verifyMPTWithMerkleProof(
  * @param key - given path.
  */
 async function hasRightElement(trie: MerklePatriciaTrie, key: Nibbles): Promise<boolean> {
+  if (equalsBytes(trie.root(), trie.EMPTY_TRIE_ROOT)) return false
   let pos = 0
   let node: MPTNode | null = await trie.lookupNode(trie.root())
   while (node !== null) {
     if (node instanceof BranchMPTNode) {
+      if (pos >= key.length) {
+        for (let i = 0; i < 16; i++) {
+          if (node.getBranch(i) !== null) {
+            return true
+          }
+        }
+        return false
+      }
       for (let i = key[pos] + 1; i < 16; i++) {
         if (node.getBranch(i) !== null) {
           return true
@@ -377,7 +367,7 @@ async function hasRightElement(trie: MerklePatriciaTrie, key: Nibbles): Promise<
       pos += node.keyLength()
       node = await trie.lookupNode(node._value)
     } else if (node instanceof LeafMPTNode) {
-      return false
+      return nibblesCompare(node._nibbles, key.slice(pos)) > 0
     } else {
       throw EthereumJSErrorWithoutCode('invalid node')
     }
@@ -506,6 +496,9 @@ export async function verifyMerkleRangeProof(
   }
 
   // Two edge elements proof
+  if (keys.length === 0) {
+    throw EthereumJSErrorWithoutCode('invalid two edge elements proof: keys must not be empty')
+  }
   if (nibblesCompare(firstKey, lastKey) >= 0) {
     throw EthereumJSErrorWithoutCode(
       'invalid two edge elements proof: firstKey should be less than lastKey',
@@ -514,6 +507,16 @@ export async function verifyMerkleRangeProof(
   if (firstKey.length !== lastKey.length) {
     throw EthereumJSErrorWithoutCode(
       'invalid two edge elements proof: the length of firstKey should be equal to the length of lastKey',
+    )
+  }
+  if (nibblesCompare(keys[0], firstKey) < 0) {
+    throw EthereumJSErrorWithoutCode(
+      'invalid two edge elements proof: first key is less than firstKey',
+    )
+  }
+  if (nibblesCompare(keys[keys.length - 1], lastKey) > 0) {
+    throw EthereumJSErrorWithoutCode(
+      'invalid two edge elements proof: last key is greater than lastKey',
     )
   }
 

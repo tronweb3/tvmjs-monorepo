@@ -483,6 +483,124 @@ describe.each(['provider', 'http'] as const)('transaction finalization through %
     }
   })
 
+  it.each([
+    {
+      unfreezeDelayDays: 0,
+      activation: 4,
+      feeLimit: 10_000,
+      result: 'SUCCESS',
+      expectedOrigin: 'all',
+    },
+    {
+      unfreezeDelayDays: 0,
+      activation: 3,
+      feeLimit: 10_000,
+      result: 'OUT_OF_ENERGY',
+      expectedOrigin: 100,
+    },
+    {
+      unfreezeDelayDays: 0,
+      activation: 3,
+      feeLimit: 100_000_000,
+      result: 'SUCCESS',
+      expectedOrigin: 100,
+    },
+    {
+      unfreezeDelayDays: 14,
+      activation: 0,
+      feeLimit: 100_000_000,
+      result: 'SUCCESS',
+      expectedOrigin: 100,
+    },
+    {
+      unfreezeDelayDays: 14,
+      activation: 4,
+      feeLimit: 10_000,
+      result: 'SUCCESS',
+      expectedOrigin: 0,
+    },
+  ])(
+    'applies the origin budget and settlement cap at the configured parent height: %j',
+    async ({ unfreezeDelayDays, activation, feeLimit, result, expectedOrigin }) => {
+      const f = await fixture(60, {
+        chainParameters: { unfreezeDelayDays },
+        runtime: { energyLimitActivationBlock: activation },
+      })
+      try {
+        const originCap = 100
+        const freeze =
+          unfreezeDelayDays > 0
+            ? await f.request<TronTransaction>('wallet/freezebalancev2', {
+                owner_address: f.owner,
+                frozen_balance: 1_000_000_000,
+                resource: 'ENERGY',
+              })
+            : await f.request<TronTransaction>('wallet/freezebalance', {
+                owner_address: f.owner,
+                frozen_balance: 1_000_000_000,
+                frozen_duration: 3,
+                resource: 'ENERGY',
+              })
+        assert.isString(freeze.txID)
+        await f.commit(freeze, 0)
+        // runtime: SSTORE(0, 1); STOP — far more energy than the origin cap
+        const contract = await f.deploy(init('600160005500'), {
+          consume_user_resource_percent: 0,
+          origin_energy_limit: originCap,
+        })
+        assert.strictEqual(nodeCore(f.node).head().number, 3n)
+        const built = await f.request<ContractCallResult>('wallet/triggersmartcontract', {
+          owner_address: f.beneficiary,
+          contract_address: contract.address,
+          fee_limit: feeLimit,
+        })
+        const info = await f.commit(built.transaction!, 1)
+        assert.strictEqual(info.receipt?.result, result)
+        const total = Number(info.receipt?.energy_usage_total ?? 0)
+        const originUsage = Number(info.receipt?.origin_energy_usage ?? 0)
+        assert.isAbove(total, originCap)
+        assert.strictEqual(originUsage, expectedOrigin === 'all' ? total : expectedOrigin)
+      } finally {
+        await f.close()
+      }
+    },
+  )
+
+  it.each([
+    { feeLimit: 199, expectedBudget: 39n },
+    { feeLimit: 1_000_199, expectedBudget: 200_001n },
+  ])('uses $feeLimit sun for a pre-fork staked caller', async (scenario) => {
+    const f = await fixture(0, {
+      runtime: { energyLimitActivationBlock: 100 },
+      chainParameters: { unfreezeDelayDays: 0, totalEnergyCurrentLimit: 200_000 },
+    })
+    try {
+      const contract = await f.deploy(init('00'))
+      await f.commit(
+        await f.request<TronTransaction>('wallet/freezebalance', {
+          owner_address: f.beneficiary,
+          frozen_balance: 1_000_000,
+          frozen_duration: 3,
+          resource: 'ENERGY',
+        }),
+        1,
+      )
+      const built = await f.request<ContractCallResult>('wallet/triggersmartcontract', {
+        owner_address: f.beneficiary,
+        contract_address: contract.address,
+        fee_limit: scenario.feeLimit,
+      })
+      const tx = built.transaction!
+      assert.strictEqual((await f.commit(tx, 1)).receipt?.result, 'SUCCESS')
+      assert.strictEqual(
+        nodeCore(f.node).txs.get(tx.txID)?.execution?.gasLimit,
+        scenario.expectedBudget,
+      )
+    } finally {
+      await f.close()
+    }
+  })
+
   it('rolls back zero-energy preparation on a block failure and commits it on retry', async () => {
     const f = await fixture(60)
     let restore = () => {}
@@ -575,7 +693,14 @@ describe.each(['provider', 'http'] as const)('transaction finalization through %
   it('does not prepare energy for plain TRX transfers', async () => {
     const f = await fixture(0, { chainParameters: { forbidTransferToContract: 0 } })
     try {
-      const contract = await f.deploy(init('00'))
+      const contract = await f.deploy(init('00'), { consume_user_resource_percent: 0 })
+      await f.commit(
+        await f.request<TronTransaction>('wallet/freezebalancev2', {
+          owner_address: f.owner,
+          frozen_balance: 1_000_000,
+          resource: 'ENERGY',
+        }),
+      )
       const core = nodeCore(f.node)
       const addresses = [f.owner, f.beneficiary, contract.address].map(parseTronAddress)
       const before = addresses.map((address) => core.energyUsedAt(address))
@@ -590,6 +715,7 @@ describe.each(['provider', 'http'] as const)('transaction finalization through %
         const info = await f.commit(tx, 1)
         assert.strictEqual(info.id, tx.txID)
         assert.isUndefined(info.result)
+        assert.strictEqual(core.stakedEnergyUsedOf(addresses[0]), 0)
         assert.deepEqual(
           addresses.map((address) => core.energyUsedAt(address)),
           before,
@@ -792,7 +918,8 @@ describe.each(['provider', 'http'] as const)('transaction finalization through %
         )
         const trace = await f.node.debug.traceTransaction(failed.tx.txID)
         assert.isTrue(trace.failed)
-        assert.strictEqual(trace.returnValue, '')
+        // VMActuator retains constructor output when code deposit is unaffordable.
+        assert.strictEqual(trace.returnValue, '00')
       } finally {
         await f.close()
       }

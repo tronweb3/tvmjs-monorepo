@@ -1,5 +1,3 @@
-import { EthereumJSErrorWithoutCode } from '@tvmjs/util'
-
 export class DataWord {
   static readonly WORD_SIZE = 32
 
@@ -35,7 +33,8 @@ export class DataWord {
 
     const intValue = this.intValue()
     if (bytesOccupied > 4 || intValue < 0) {
-      throw EthereumJSErrorWithoutCode('DataWord value does not fit in a safe integer')
+      // Java DataWord.intValueSafe saturates ABI lengths, IDs and offsets.
+      return 0x7fffffff
     }
     return intValue
   }

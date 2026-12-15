@@ -1,4 +1,5 @@
 import { MIN_TOKEN_ID } from '@tvmjs/util'
+import type { ResourceAmount } from './resourceMath.ts'
 
 /** TRC-10 asset metadata (chain state, not a VM concern) */
 export interface AssetMeta {
@@ -24,7 +25,7 @@ export interface AssetMeta {
   frozenSupply?: { frozen_amount: bigint; frozen_days: number }[]
   publicFreeAssetNetLimit: number
   /** shared free-bandwidth pool: spent bytes and when they last moved */
-  publicFreeAssetNetUsage: number
+  publicFreeAssetNetUsage: ResourceAmount
   publicLatestFreeNetTime: number
 }
 

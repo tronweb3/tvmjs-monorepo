@@ -26,32 +26,25 @@ export async function createMPT(opts?: MPTOpts) {
     key = concatBytes(opts.keyPrefix, key)
   }
 
-  if (opts?.db !== undefined && opts?.useRootPersistence === true) {
-    if (opts?.root === undefined) {
+  let root = opts?.root
+  if (opts?.db !== undefined && opts.useRootPersistence === true) {
+    if (root === undefined) {
       // Using deprecated bytesToUnprefixedHex for performance: used as database keys (string encoding).
-      const root = await opts?.db.get(bytesToUnprefixedHex(key), {
+      const storedRoot = await opts.db.get(bytesToUnprefixedHex(key), {
         keyEncoding: KeyEncoding.String,
         valueEncoding: encoding,
       })
-      if (typeof root === 'string') {
-        opts.root = unprefixedHexToBytes(root)
-      } else {
-        opts.root = root
-      }
-    } else {
-      // Using deprecated bytesToUnprefixedHex for performance: used as database keys/values (string encoding).
-      await opts?.db.put(
-        bytesToUnprefixedHex(key),
-        encoding === ValueEncoding.Bytes ? opts.root : bytesToUnprefixedHex(opts.root),
-        {
-          keyEncoding: KeyEncoding.String,
-          valueEncoding: encoding,
-        },
-      )
+      root = typeof storedRoot === 'string' ? unprefixedHexToBytes(storedRoot) : storedRoot
     }
   }
 
-  return new MerklePatriciaTrie(opts)
+  // Construct first so root() validates the supplied length before any
+  // persistence marker is changed. An invalid root must not poison recovery.
+  const trie = new MerklePatriciaTrie({ ...opts, root })
+  if (opts?.db !== undefined && opts.useRootPersistence === true && opts.root !== undefined) {
+    await trie.persistRoot()
+  }
+  return trie
 }
 
 /**

@@ -242,18 +242,12 @@ describe('Review Findings - DataWord', () => {
     assert.equal(words[1].intValueSafe(), 7)
   })
 
-  it('DataWord.intValueSafe throws for values exceeding 4 bytes', async () => {
+  it('DataWord.intValueSafe saturates at Java int32 max', async () => {
     const { DataWord } = await import('../../../../tvm/src/precompiles/dataWord.ts')
-    const data = new Uint8Array(32)
-    // Set 5 bytes of data (exceeds 4-byte safe limit)
-    data[27] = 1
-    data[28] = 0
-    data[29] = 0
-    data[30] = 0
-    data[31] = 0
-
-    const word = new DataWord(data)
-    assert.throws(() => word.intValueSafe())
+    for (const value of [0x7fffffffn, 0x80000000n, 1n << 32n, (1n << 256n) - 1n]) {
+      const data = hexToBytes(`0x${value.toString(16).padStart(64, '0')}`)
+      assert.strictEqual(new DataWord(data).intValueSafe(), 0x7fffffff)
+    }
   })
 
   it('DataWord.equalAddressByteArray compares last 20 bytes', async () => {

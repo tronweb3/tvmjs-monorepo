@@ -74,15 +74,17 @@ export function createSealedCliqueBlockHeader(
 ): BlockHeader {
   const sealedCliqueBlockHeader = new BlockHeader(headerData, {
     ...opts,
-    ...{ skipConsensusFormatValidation: true },
+    freeze: false,
+    skipConsensusFormatValidation: true,
   })
   ;(sealedCliqueBlockHeader.extraData as any) = generateCliqueBlockExtraData(
     sealedCliqueBlockHeader,
     cliqueSigner,
   )
-  if (opts.skipConsensusFormatValidation === false)
+  if (!opts.skipConsensusFormatValidation)
     // We need to validate the consensus format here since we skipped it when constructing the block header
     sealedCliqueBlockHeader['_consensusFormatValidation']()
+  if (opts.freeze ?? true) Object.freeze(sealedCliqueBlockHeader)
   return sealedCliqueBlockHeader
 }
 

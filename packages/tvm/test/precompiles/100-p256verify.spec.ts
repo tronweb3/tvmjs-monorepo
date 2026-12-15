@@ -5,7 +5,7 @@ import { assert, beforeAll, describe, it } from 'vitest'
 import { createTVM, getActivePrecompiles } from '../../src/index.ts'
 import { precompile100 } from '../../src/precompiles/100-p256verify.ts'
 
-import { hexToBytes } from '@tvmjs/util'
+import { Address, bigIntToBytes, bytesToBigInt, hexToBytes, setLengthLeft } from '@tvmjs/util'
 import type { TVM } from '../../src/index.ts'
 import type { PrecompileInput } from '../../src/precompiles/types.ts'
 
@@ -127,6 +127,12 @@ describe('P256VERIFY precompile', () => {
   })
 
   describe('precompile100', () => {
+    it('returns independent success bytes on each call', () => {
+      const opts = { data: testCases[0].input, gasLimit: 10000n, common, _TVM: tvm }
+      precompile100(opts).returnValue.fill(0)
+      assert.deepEqual(precompile100(opts).returnValue, testCases[0].expectedReturn)
+    })
+
     for (const testCase of testCases) {
       it(`should handle ${testCase.name}`, () => {
         const opts: PrecompileInput = {
@@ -145,6 +151,41 @@ describe('P256VERIFY precompile', () => {
   })
 
   describe('integration with TVM', () => {
+    it('accepts high-s signatures and rejects invalid coordinates and signature scalars', async () => {
+      const tvm = await createTVM({
+        common: new Common({ chain: TronMainnet, activatedProposals: [96] }),
+      })
+      const to = new Address(hexToBytes(`0x${'100'.padStart(40, '0')}`))
+      const order = BigInt('0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551')
+      const field = BigInt('0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff')
+      const highS = testCases[0].input.slice()
+      const originalS = bytesToBigInt(highS.subarray(64, 96))
+      const s = originalS > order / 2n ? originalS : order - originalS
+      highS.set(setLengthLeft(bigIntToBytes(s), 32), 64)
+      const valid = await tvm.runCall({ to, data: highS, gasLimit: 6900n })
+      assert.isUndefined(valid.execResult.exceptionError)
+      assert.deepEqual(valid.execResult.returnValue, testCases[0].expectedReturn)
+
+      for (const [offset, value] of [
+        [32, 0n],
+        [32, order],
+        [64, 0n],
+        [64, order],
+        [96, field],
+        [128, field],
+      ] as const) {
+        const data = testCases[0].input.slice()
+        data.set(setLengthLeft(bigIntToBytes(value), 32), offset)
+        const result = await tvm.runCall({ to, data, gasLimit: 6900n })
+        assert.isUndefined(result.execResult.exceptionError)
+        assert.isEmpty(result.execResult.returnValue)
+      }
+      const offCurve = testCases[0].input.slice()
+      offCurve.set(new Uint8Array(64), 96)
+      const result = await tvm.runCall({ to, data: offCurve, gasLimit: 6900n })
+      assert.isUndefined(result.execResult.exceptionError)
+      assert.isEmpty(result.execResult.returnValue)
+    })
     it.each([TronMainnet, TronNile, TronShasta])(
       '$name rejects activation and leaves P256 out of the active precompile table',
       async (chain) => {
@@ -155,6 +196,31 @@ describe('P256VERIFY precompile', () => {
         assert.throws(() => common.setEIPs([7951]), /not supported by the TRON execution profile/)
         assert.isFalse(getActivePrecompiles(common).has(address))
         assert.isFalse(tvm.precompiles.has(address))
+      },
+    )
+
+    it.each([TronMainnet, TronNile, TronShasta])(
+      '$name activates P256 through Proposal 96 and respects the Energy boundary',
+      async (chain) => {
+        const common = new Common({ chain, activatedProposals: [96] })
+        const tvm = await createTVM({ common })
+        const address = new Address(hexToBytes(`0x${'100'.padStart(40, '0')}`))
+        assert.strictEqual(tvm.getPrecompile(address), precompile100)
+        for (const gasLimit of [6899n, 6900n]) {
+          const result = await tvm.runCall({ to: address, data: testCases[0].input, gasLimit })
+          assert.strictEqual(result.execResult.executionGasUsed, gasLimit)
+          if (gasLimit === 6899n) {
+            assert.strictEqual(result.execResult.exceptionError?.error, 'out of gas')
+          } else {
+            assert.isUndefined(result.execResult.exceptionError)
+            assert.deepEqual(result.execResult.returnValue, testCases[0].expectedReturn)
+          }
+        }
+        for (const vector of testCases.slice(1)) {
+          const result = await tvm.runCall({ to: address, data: vector.input, gasLimit: 6900n })
+          assert.isUndefined(result.execResult.exceptionError, vector.name)
+          assert.isEmpty(result.execResult.returnValue, vector.name)
+        }
       },
     )
   })

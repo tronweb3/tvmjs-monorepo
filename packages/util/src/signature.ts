@@ -91,18 +91,22 @@ export const toCompactSig = function (
   r: Uint8Array,
   s: Uint8Array,
   chainId?: bigint,
-): string {
+): PrefixedHexString {
   const recovery = calculateSigRecovery(v, chainId)
   if (!isValidSigRecovery(recovery)) {
     throw EthereumJSErrorWithoutCode('Invalid signature v value')
   }
 
-  const ss = Uint8Array.from([...s])
-  if ((v > BigInt(28) && v % BIGINT_2 === BIGINT_1) || v === BIGINT_1 || v === BigInt(28)) {
-    ss[0] |= 0x80
+  const scalar = bytesToBigInt(s)
+  if (scalar === BIGINT_0 || scalar > SECP256K1_ORDER_DIV_2) {
+    throw EthereumJSErrorWithoutCode('Compact signatures require a canonical low s value')
+  }
+  const signature = concatBytes(setLengthLeft(r, 32), setLengthLeft(s, 32))
+  if (recovery === BIGINT_1) {
+    signature[32] |= 0x80
   }
 
-  return bytesToHex(concatBytes(setLengthLeft(r, 32), setLengthLeft(ss, 32)))
+  return bytesToHex(signature)
 }
 
 /**
@@ -182,7 +186,7 @@ export const isValidSignature = function (
     return false
   }
 
-  if (homesteadOrLater && sBigInt >= SECP256K1_ORDER_DIV_2) {
+  if (homesteadOrLater && sBigInt > SECP256K1_ORDER_DIV_2) {
     return false
   }
 

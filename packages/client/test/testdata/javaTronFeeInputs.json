@@ -1,0 +1,3791 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "timestampMs": 1800000000000,
+    "energyFee": 100,
+    "transactionFee": 1000,
+    "totalNetLimit": 100000,
+    "totalEnergyLimit": 100000,
+    "totalNetWeight": "100",
+    "totalEnergyWeight": "100",
+    "allowMultiSign": 1,
+    "allowBlackHoleOptimization": 1,
+    "unfreezeDelayDays": 14,
+    "allowCancelAllUnfreezeV2": 1,
+    "transactionFeePoolPeriod": 1,
+    "witnessBrokerage": 20,
+    "forkVersion": "4.8.2.3",
+    "scope": "Real signed transactions through Manager.processTransaction with seeded accounts, permissions, stake, contracts and synthetic TAPOS. Manager.payReward invoked for the fee-pool payout with zero base rewards; no consensus/governance/voter claims or physical roots."
+  },
+  "context": {
+    "caller": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+    "receiver": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+    "contract": "410000000000000000000000000000000000000200",
+    "witness": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+    "signers": [
+      "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+      "416813eb9362372eef6200f3b1dbc3f819671cba69",
+      "411eff47bc3a10a45d4b230b5d10e37751fe6aa718"
+    ]
+  },
+  "cases": [
+    {
+      "name": "single active signature P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 1,
+      "permissionId": 2,
+      "threshold": 1,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000000,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "adac2cffe2725185b23ad8c73b0b9d23db1351d7009971ce8e40b6d7263a8bad",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027080a0f1c2b1341241d3f6a0cc084102f491c1572e8685dcc093e5fbffbdea8403021499fb83ba420c5ecdb57cbb73351f85c35dd2ddce3b771c9fcb88cdfb981b2dd8200b2a12d0601b"
+        }
+      ]
+    },
+    {
+      "name": "two active signatures P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000001,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "aa0c4e6ba7c0c8418a1f5bafb531859f83902759bebfaafaab753622bf9511b7",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027081a0f1c2b13412414cdd04a63e55276a8ad15d03d356fcf30851c9ff7af952d017562705b71a22924cd077153b97a268c9b31cbd33ac16f35b171791a2274c40ba80581c5e322a9f1c12418d05952269c3810e4415d9adb4085900ff368aafec5842f44e5572ef94926a57597184b851f9d6b6b3aa53ab6c0e5eba7a003fa73aa6e572029f35df1e9bda1c1b"
+        }
+      ]
+    },
+    {
+      "name": "three signatures charge once P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 3,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000002,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "9974347fa9f800a64b97dcc2d7a185b4f8a0bf1a16af11bb23de771a46b8fbe1",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027082a0f1c2b1341241fdf0ece52dd8036249d0cc3752f806b397b426420baf1bc5734a5dd3df8ffc98672628239baaa294b8108b4d042b0438467e58d1f62f01f1210beee9c650461c1c1241b1335349cd140aa7d0918574ee3b5786d9ed04e9c1eb86f4718ee741c4cdd48863a750867e63e9db4046906f843661d1300082c935eb2c6f49e32a6109a8a94b1c124196edcd0fdcf9a74158203a0997b6137cea2dd417e5bc000aef677f238d43e2d144f232ac7dce31bd34d453802e97f048e2dce21d13729a732dfe1d69dd1163021c"
+        }
+      ]
+    },
+    {
+      "name": "two owner signatures P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 0,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000003,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 0,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "10e5236712ad4b115358971f7e8f1f1eeaca1d65975406525f0e831e269dd11a",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba6918017083a0f1c2b1341241dffd68b28cde8b70d91e8882c2f708c1db4d298788c0a3032133910261ce28e97ac446d35acc717dd83fda234bc06ccfe311267e27a6f7dc819f5d06bae75c611b124138b6333624e0861777591202aca36bb2d1cfbcc1d20d1497a69831ca5def957b7904c2e619f7e1bed83f5faec81faa4faaa969fbb93f1ba8ef677c7e7957d8b91c"
+        }
+      ]
+    },
+    {
+      "name": "zero multisign fee P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 0,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000004,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "208e005d3b2baecc4524a7e5f2fffc76eb5002d20f8aafefdacec5e212e9143e",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027084a0f1c2b13412411035a4416a7d22250e8c537f0439c447c4f86467a2fd13f3f759d196f877345f7b46bae78768ef53867943a8ba1d82638ca09a0a8ed13f0a77a5a2b0debd19b11c12417d827f27c8ab94b242e72670004b017e26a8de6943894ff07eaf21d60d6e5db811c31f92df2c67bfaa1433ac7b215cb2974955b2ffd0cd39ebc45f517fbece8d1c"
+        }
+      ]
+    },
+    {
+      "name": "multisign and memo burn P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000005,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "4ebb3c6a36a582d7ce92f50542ee81bd7e12ba39b6e2b0efbfcc8fac8c73270c",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027085a0f1c2b1341241ba2c8e4a524ce9417e78ccab3d546625a3d188e5873777bc1af45967ed344e9d3a1f259d8ee4b4e446f37334bf0809417f542b6e6a688714a069091e7c61aeda1b1241537c5a63c03b6abbc28b4b33e6cc908aa08ec440320a02999c57f9300eb5ca973913f6d0185e9b5602b570d86ee94b4f37b42c871954137514a466216daefa981b"
+        }
+      ]
+    },
+    {
+      "name": "bandwidth and multisign P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000006,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "5ae3d319c24c138590760d51a2123be828a1a8adaf9ee38935b8fcc0b342027a",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027086a0f1c2b134124160665e66bcaa2f6e469b1adae77b3e90ce7c37fc932fe0dbb07c06697408d76403df57f18252829ba67ee1d0a7d4681ccc855632cd3af9ed10fedc7d55158fdd1c1241254069d22ea51e4b94ce0ec3834bb2d6bcac169debd140d3841622986bca15da760106c11b68e5ef8bb8409e21a43c4718469a4b1df4e2057ba08faecbe75ccd1c"
+        }
+      ]
+    },
+    {
+      "name": "bandwidth multisign memo P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000007,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "5dba0c3b50d90c2328ab9ccad2b476d26d9d36e190b739b99a8e215132f2ea51",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027087a0f1c2b1341241e8abf7ada96b2befe95f6ef35fd1a9c1227290ca01cf7cd145dab545bcce55e05a4fda7b4b5f123c802a5aacd8bfa4f09d8ccdddaab85678c23237b54c308f8a1b12410a8c17a48b5429680340a2a929721c4b0b29329e1956e9ce5861633f98a1e50e1d4999eade3832858ff8334c2326a9dc16cf9dc1dcf0bed8539bd4f1979b97581c"
+        }
+      ]
+    },
+    {
+      "name": "staked bandwidth and multisign P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "1000000",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000008,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "86174b2f9dd5073a7bf2fc075d5ad0f5bd650a43cf8a511269d64274e3971567",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027088a0f1c2b1341241e4579f0fc2959f5e84d79de710b450174392c3ff131cb1134826292c026b5ca53cf9ca843bd52d7dada62efee77caec9a558337d30e58e0a4ee1b3958ad7df561c12418e198c318d1298a4bf20ae248b6d4a2c6f9c964de1cee6b0e779db0fd4f2abac4eb55f2eadb771a27a2c73278791e04b2f4ba0ab802b1c991b651de1e0c901821b"
+        }
+      ]
+    },
+    {
+      "name": "multisign insufficient balance P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "999999",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000009,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "c66f156def7d1f2a18b285b77c3089ea058d012c7dd74c84fb4b3d1154bc3c41",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027089a0f1c2b1341241a487f28a81897002b93e292dd7ae81adf118f26284a1c00d472af23726b80ef4417266bd2d3cd72ec7c39e10ff0158ac88695042edbcf1881e571da47b58082e1c12416886dcc2eba78b3173b88cd8ff4817afd9a21b4cfc04242dfea9bff8db0aeb751ff637dcf321dc5d88704b27251e9fd07eefe90fd5b0d4fac1feaf618d06106e1c"
+        }
+      ]
+    },
+    {
+      "name": "memo insufficient after multisign P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "1999999",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000010,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "ffa9008ec140d069cea58ad4670f8dab12b58e11d74ea369c0c6552bc6bbe4a9",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba6918012802708aa0f1c2b1341241cdc43eb51718075687418c3ce42eb30240ca3e9fe9a5ee08b7b9d2436ede3e2e40865f7071868a9894725d67a6ce965e39916fd269583d96f865e92e77f10e4e1b1241240f01de11cdc88e509ca5beaaa4c19bb5f5c4bbd3a15b270be228a56827f4db4832606d734d407afdeb1c71783c69f7e648c105c2db526d9b1542bcecc2cd061b"
+        }
+      ]
+    },
+    {
+      "name": "actuator fails after all fees P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "200000000",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000011,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 200000000
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "8580f1317ec90996f00d3e5d8f2d3aaef6a479487351c6cc9a1bf73fa57f93d6",
+          "wireHex": "0a8b010a0200012208111111111111111140e0f4f4c2b1345201015a6a080112640a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412330a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69188084af5f2802708ba0f1c2b13412415749d4bb09201ceffc48df6c02cdd1e9fe6e80632ca44a171c5c79b8619ef07d276eca8badf48ecf1dbe65bfdd1d52e1c7afc47b7e598393c949517c58c8302b1b124134c9253db37393e2a8ba32dc65fc28f9a030f237219e15a925f94e1a13ccc5d975d44fb64fbcefb6eca9636a3eed4f9d0e71ae19988e42f675c4f812bb9e2b021c"
+        }
+      ]
+    },
+    {
+      "name": "new account fees excluded from pool P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": false,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000012,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "2ee0fbd01dff55f1bb179eefb029d0dd495ed88524cd9c87ad73f3ca7575e2c1",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba6918012802708ca0f1c2b134124163e10daed2a88f83570c25ee738b3e88a1a0bfeb1d0c9af75ad97ae3df0fa182311370a78a35a6fd7990a839411e2ecf32a4cc3d6f4058c0fecd7da5db628ff31b1241613072f4b122310fd75b5974e74c193d67634bc5a1719dff3fa8fdaddcc8fce60c222ea3a7b4d31578ed0ed041b25563ca276747628e45c765e90ef15ff03c6f1b"
+        }
+      ]
+    },
+    {
+      "name": "vm success energy and bandwidth P97=0 pool=0",
+      "kind": "vm",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000013,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000,
+            "data": "01"
+          },
+          "txID": "b30f8b7b7373451aed75f64b1d115990c53e4107714a34ca77db2bcd237a7836",
+          "wireHex": "0a90010a0200012208111111111111111140e0f4f4c2b1345201015a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12154100000000000000000000000000000000000002002802708da0f1c2b134900180ade2041241efa1fe30f54e1f3109d9a035787460f4e483aa8fb5b50894a748615044650eb16d7c85ab5c1bd4a1bb66b584e52ba40d22021a147e22c46f6b0c6be8374a77071c1241fa4e563047700ea5f5d80933a42d6fdf933847a5bdb6eab6c40da30abc582e1a43200403f476c0dce3807ace10b76721551b29d5107219500a7fb263e91fbe8d1c"
+        }
+      ]
+    },
+    {
+      "name": "vm revert still pools energy P97=0 pool=0",
+      "kind": "vm",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "60006000fd",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000014,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000
+          },
+          "txID": "e732751a1f044f75f64b90a51dc5d838da964c53c2127785021fc70acec5fde4",
+          "wireHex": "0a8d010a0200012208111111111111111140e0f4f4c2b1345a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12154100000000000000000000000000000000000002002802708ea0f1c2b134900180ade2041241a880bfe5efd567e85c16ada371365d962744cdbc68f81d6f000d243fb8bd96d76e2ca4bbca662c5ca0ba3b1c2a1ad5e59ec2d3fee8b1688c450dcd16298be7c41c1241d756976074ee8cfcd389ba80e3cd6518d82d6235c9dc9197ef6ccb2769d447620310b988ac19818f5b6e72ac84c9d7f3d14999c2e66f599f577769da038dcd5b1b"
+        }
+      ]
+    },
+    {
+      "name": "vm out of energy still pools fees P97=0 pool=0",
+      "kind": "vm",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "6001600055",
+      "feeLimit": 10000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000015,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000
+          },
+          "txID": "f912f3e8bc3fac2561785906c27d713d6e41a21874ca1df03993bf6f0a68107d",
+          "wireHex": "0a8b010a0200012208111111111111111140e0f4f4c2b1345a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12154100000000000000000000000000000000000002002802708fa0f1c2b1349001904e1241ddd55d0ddf32b3470461dd65e850858dbaaee6a8e24d6b45d037ef9ea7194dad7ea8084afdec2831eaebf0a46d9d66a1b9890e0eafda990f829e129d62e0a46e1c1241552b74818a799b74beb001b4d75fa9cd28429d623f273af22b9b3b9fc3c7f5315a27803cee029c832b5c0bd975dc87a2f860309e605f0792affd74b4009cc3831c"
+        }
+      ]
+    },
+    {
+      "name": "protocol timeout energy excluded P97=0 pool=0",
+      "kind": "guard",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000016,
+            "contract": [
+              {
+                "type": "CreateSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.CreateSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "new_contract": {
+                      "origin_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                      "bytecode": "60006000f3",
+                      "consume_user_resource_percent": 100,
+                      "origin_energy_limit": 1,
+                      "code_hash": "01"
+                    }
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000
+          },
+          "txID": "e8081b7469f496ad46721e924b803a53221975a226496573fe5ed9be6b6a6fec",
+          "wireHex": "0a9c010a0200012208111111111111111140e0f4f4c2b1345a78081e12720a30747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e437265617465536d617274436f6e7472616374123e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12250a15412b5ad5c4795c026514f8317c7a215e218dccd6cf220560006000f3306440014a010128027090a0f1c2b134900180ade204124194b29674299ff99468503f600fcf435a51eefd38d3a9b71740305469fbfc4984418bce2b368b6cba9194646d56cbdaad684b8632479ecec130267435316743e81c124133de366c1c9d6acb20c3be13d8630a7c602309719c3c3d49b8266fb03442b2de796c5b50b8f783f0c1b970e27a7f6a60c02e3963b44e3c1923e12be2cc2811ce1b"
+        }
+      ]
+    },
+    {
+      "name": "two transactions pool before reward P97=0 pool=0",
+      "kind": "transfer",
+      "p97": false,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 2,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000017,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "8a45f955f1ad5d08673c52153edb2b4865dfe2a6d47b323d7059d7963ac1dd01",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027091a0f1c2b13412410ae60913eb70e88a4ab99138f79abc0e1316be1fbbe58267c643f66d6f1fa4a34ce13e7d4765b3438ac2b4e57360c6572faf959814b53a83efeaa914b7789e571c1241dec23aa0d6f0d9f16cb8f5ca5ca7261c5a91ab392d9614c707684a486e4df7f337be9839b1befe8ae4400c4e5b429a068103e5f18bafa1fccd7ffdf23241edd31b"
+        },
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000018,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "12eb6ca5ecd1cc1a8a67abebf8419a8509d65c133d0fec41bed1d81fbca8c7e3",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027092a0f1c2b1341241c8639953711eb136e57813f7c06ff3e03a6e93caf082e4da3ad2524ede65aea66f205e8d01dc41a368769c376ddd2ea7cfb76dbb27d308e703c445cec6a99d7e1b12416aba75b416e0774846eab8c849d815bc000d429d6781176017dd0277c60fc067125a4e948fdf908649290d7fff9f2fd23560a2f04bff4451f5117eb0fd855ea91c"
+        }
+      ]
+    },
+    {
+      "name": "single active signature P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 1,
+      "permissionId": 2,
+      "threshold": 1,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000019,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "f0cd8e5f3091b79e14e44838d92b5b0b3b965edc444dda93da31011b3cbe0eda",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027093a0f1c2b1341241edd3f92345bb2069b54d3cf7c46eb0476725b5db59d07b2d648263f87b7441bb3788623d59b5f3a31bc69fc53046367ae8392476d9d69fca467d4f98cf4d1e311b"
+        }
+      ]
+    },
+    {
+      "name": "two active signatures P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000020,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "3ec82eaafb78270279ab2d96b219fe96de33c6be25f9eabe31f7fd3000c59090",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027094a0f1c2b134124191cede3ea6de972c9a07d1132871a32538252656c1ec1841830336322ee969254ac18008d5e6f7cb8d25edb9b873298f73b077f6704057081fc761415df8fcc31c1241e4b9f751db42a9e4ebcb31f8d15d082ae289aad7cf7869c7d5d8f1f28a2f1c4f7649f33b05f8714d829434553beb9784cea86186810e5b948d2d60accbd5b00a1b"
+        }
+      ]
+    },
+    {
+      "name": "three signatures charge once P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 3,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000021,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "d7ae96f1fd790b7ad82ef5b4607333432c76a3ceb09b9b5c9235f46c46c4567c",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027095a0f1c2b13412419c3b22e2c35b14f1da597bc2eaf17e10c16ed5c62a51bb1f8ed9e6bf5655f17a7e295dbb474560f0d811b7f605b216a3e1f6f307cb1fab607122384138cf855e1c12414dafbf49878eeed577b6bf0f267df3969bbd83bdcff147ca08a519fe37e573b915520a7db47600db176c2a18a3642aa2055140e9080b35a57d3063c0ba1271741c124177fd96aa3a022c104129f0d59bedb3b80cf2a7a958db777f13df6c019a33cd5f2fd19bf2928abea95cee75287cc51c663cfd5d76db26961dce959646f710a5a41b"
+        }
+      ]
+    },
+    {
+      "name": "two owner signatures P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 0,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000022,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 0,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "3495c3bce6be7b176c9f4741ce9db6bc96c3adf7b84cbccefb4f3222aae8d762",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba6918017096a0f1c2b1341241bb20620ca28dccb09d3c5986853acb89f447a262548db45d3cd2b1e83e01541970f8ead67bb1ec06d2a2fe7912eba3e97ddfeee81b2ffc1243cdf9d4a03121da1c12414c856d968d7b58c3db59872bb16be68beb6d9e10420a9accb016de56ffdb290a3e6899a86b789b1589b827f9223c69beb68e30accbed29075a3ea25decf99f641c"
+        }
+      ]
+    },
+    {
+      "name": "zero multisign fee P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 0,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000023,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "2c03ac884c69a6d60bf46c96b45d638b22f4f78dce5d871e01691db618b57801",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027097a0f1c2b13412410f3706616e0312075b750c51f384bef194d1bda081e3dbe681658180b782e66d4efde134320f87685d6f44323f210f1bc028927bd4e968dad4be27439ad9f9261c12415189649ab9b2038d5bf291e4f1984d0a98de396e68b8653d745884d268da60865ad05d762443f0f199521a5d7542c562a1d097a2acf8b3ae1d8f563aef8884801c"
+        }
+      ]
+    },
+    {
+      "name": "multisign and memo burn P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000024,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "9129fa22dd43b15b0bb544eb5461feda41f9b370b418ae7a50873cb1d3808c7f",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027098a0f1c2b13412411e19c6bd0e4912a6833d002f05274dea1837bf12b4f92a1ee76fd8020092927163247a831b425090577ee87d54c0e8f1a741ead4a70b0468139385671e97bce81b1241c32a539c8286a6b2c522384f2ceff5707d7e694c5a85d68a560fc72a94c860c35f10a19a4667877f0e2f94ac63a8becb46fdf1b3b9bfc64ce1041a724b4ebd761c"
+        }
+      ]
+    },
+    {
+      "name": "bandwidth and multisign P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000025,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "3fe2e6a3314a3529db4c3a160fc055d2b41d7a82849c02c86c8ae4c1d33d48a6",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180128027099a0f1c2b1341241a444899164d821f2e1518d040ad99f3603d6338e87177f3df1b85ce60dbe80c61b50fb79cd7b66c0de07940a4f873414f82af6dbf07b517e307d79c7268bb8281b1241aa433bf3a8dbc6748253bf6c53ee498c9037498ef344796c9efd948eb94edfbc55d46e1929e64b72ca4be8152d850b43e2652351780cafaab02b849ac1ae92c91b"
+        }
+      ]
+    },
+    {
+      "name": "bandwidth multisign memo P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000026,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "55c9df710f75ec5b7b91e5c5ff339a9973a9d4954ce1ce364fa0671df8efe66b",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba6918012802709aa0f1c2b1341241b82cf4dea2e116f4985df29b46e9943c66ead20fb68b64c67291889dcca2ea2e1f88a7225b8c12f043d2ec5c070b5fe386e694bcfb201a97a39a0470d0ca96591b1241bb1b107b13dc435036ad9081f7a972e3c5d7f9b58ab4c790fbf7e3f9827e217444eeb863a0a70530959fbbe01190ed910d016a013bae6b65b02933755f6e1d451c"
+        }
+      ]
+    },
+    {
+      "name": "staked bandwidth and multisign P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "1000000",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000027,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "68606524d9df378672eb0674c4218abbcc79711cf6b2a27f926c84281b0d575c",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba6918012802709ba0f1c2b13412419dd831dea58d0a99ab65b0cb2f529280b72d57dea73ab559f52d45c33384d7e24692ee40c45a8ad5e609970612fcb8a1376ca9057fa60639667d75885ea24cf01b124118c488615fd877dcf9d8787a5da3c6a2cc94ae74f07205d7214bfe2e8590ae7d1f215bb240a74be93248068c8afdae74258a47b8aac01b95a4e1891ddc24bb331c"
+        }
+      ]
+    },
+    {
+      "name": "multisign insufficient balance P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "999999",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000028,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "cb6deace05a4f52b2e531a47fd676fbb18b3797840133ed80b21681fd225567d",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba6918012802709ca0f1c2b1341241d507eb9086400bb4f1e8d6265d2c4ea5f96d457766ffab1335247dc73d504c403bcc73a92eda450e0359f6dc7528d75d17de3163ca1cfcd4cbcc459bf58e9d0d1b12417c0dc4bd5f34647893056555206e10871925f25b872935f328b6e250cb46935f3618464e8f930c2993a5b24fd7d36c3142a69e8a503b113423e0447aed0f21131c"
+        }
+      ]
+    },
+    {
+      "name": "memo insufficient after multisign P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "1999999",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000029,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "91fb5dca473a9ad748ba801bedf7e9fe811e8cedc4becf25173674406be92b4f",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba6918012802709da0f1c2b13412413653aeb6aba0f1614d185e8dfcb958222efddbfed84ce62ed72c33ec3743747e5e45be94ab8773e054cae6c3606bcfdcc0d80954b68e04b7ba95a999b3929fa11b12413b2ecd26ed6e73da8edc4c125bae267851a1fbb39a48d46e929ddae3e3aa041d0c0e844a6700fa91a4b014a7595f8a519987a59b866e82a51a5dbbd7f9b398851b"
+        }
+      ]
+    },
+    {
+      "name": "actuator fails after all fees P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "200000000",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000030,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 200000000
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "0a9515d976b1e15609cf800bf1491c87ac6291a5163c3d73856698ea3c3a502b",
+          "wireHex": "0a8b010a0200012208111111111111111140e0f4f4c2b1345201015a6a080112640a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412330a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69188084af5f2802709ea0f1c2b1341241b64cea431b7c34a6cacc394c977f392ccc2865f895ec15751eea02db6aab3f537e6bda38f7d9259016567284c79e2713da3d473bf2023f8f4003822d40301f8f1b12417b716cc9046a9bf54bfcfc2e4423e5b10ce8e20f95c6c8a7e211f727986cdfde6b2c2d52b3c5f2750a16c1a7a7358629a44f703d8836ec7acaa13845bf16b38d1c"
+        }
+      ]
+    },
+    {
+      "name": "new account fees excluded from pool P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": false,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000031,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "b26d7fef3ca39807dc8a5eef6a93e7433595c8beee8ec5a2cee97cd825f9c092",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba6918012802709fa0f1c2b134124110bcf9ff8bd8bf66804c985b93e28796b33bdd0ea2366832e68f7eb6592a75be6e109313de51134deb55552bfaab147f1f5b640ff65bfb831b4f5821665596701b12417ad3e3c1a7147569e39de05aab22390c83a9c1d4e345af6c98916b30f6e79a0e747538ee3db7854bb2d671c82c3067b4a11ddf8db99966c04e1b07ca24bf31b31b"
+        }
+      ]
+    },
+    {
+      "name": "vm success energy and bandwidth P97=0 pool=1",
+      "kind": "vm",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000032,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000,
+            "data": "01"
+          },
+          "txID": "8630965ef9fe4d77b14bf5e7b122dc6b0e91b4a294280970706cafcfe70ac768",
+          "wireHex": "0a90010a0200012208111111111111111140e0f4f4c2b1345201015a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200280270a0a0f1c2b134900180ade204124103ca6dc1df8aed0464918b27d086139fade031eed0bc4094861be187a70b048366537c32eb2b4f4e374c66d7e1e1c67dbd8289083af27162d14a8955486b7ab81b12410582de06566fee7413e341bbb185ca43d089a3cbf9c2cf5f35e2f1fc9fdf7e052c055be9235c26ec2deebe9d0fe719a1394023648ca8f93e1bce801fc69ac3761c"
+        }
+      ]
+    },
+    {
+      "name": "vm revert still pools energy P97=0 pool=1",
+      "kind": "vm",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "60006000fd",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000033,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000
+          },
+          "txID": "ba247900aa375d4320ab72fb24fd2416f2755f8216a1cbb76067aa01a23c87bc",
+          "wireHex": "0a8d010a0200012208111111111111111140e0f4f4c2b1345a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200280270a1a0f1c2b134900180ade2041241df8ca9ebf3664ca92c56c34a1a29db31dc7f4b0f55b7b97a9aa9f7edcfe89fa86b04164b9696b985fa49b52fe40247a1c15fabde2b80e8b9962aa3d0ca0c2a581b12411a75b222f8e82350e7a20f50aa4d699d764ccee5c14605210f0b6dda81dd7ccc745b1617537ea0287104f8b41ae8f4126e2e8b5eb1c8c6001f81db6dbc233f321b"
+        }
+      ]
+    },
+    {
+      "name": "vm out of energy still pools fees P97=0 pool=1",
+      "kind": "vm",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "6001600055",
+      "feeLimit": 10000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000034,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000
+          },
+          "txID": "2ec77255109a53b77381c2b8cd503ef992bfe21f8b3355d07fc6b5e7849d0270",
+          "wireHex": "0a8b010a0200012208111111111111111140e0f4f4c2b1345a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200280270a2a0f1c2b1349001904e1241b392d0e6b819681f63be866ddfbf9fb32befc7679ac4827f521ec064cac639b3759e1443bfb40c9eb8702e4a3da7f96dd5fbb185689a3911f8e250c9cf7e1c3c1c1241c397850d4a11363e4ceee3d5f4cc4dbab8aa813e9768912c9a3f709e2fa1dee351bc82d4e30042738d330be938fa9f777107312f1bbb71f70be0f51c100d4af01b"
+        }
+      ]
+    },
+    {
+      "name": "protocol timeout energy excluded P97=0 pool=1",
+      "kind": "guard",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000035,
+            "contract": [
+              {
+                "type": "CreateSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.CreateSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "new_contract": {
+                      "origin_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                      "bytecode": "60006000f3",
+                      "consume_user_resource_percent": 100,
+                      "origin_energy_limit": 1,
+                      "code_hash": "01"
+                    }
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000
+          },
+          "txID": "c75e99a5e0f77a53e6d1ce5685817bc8a914047cdb53821aead65baa497c17c2",
+          "wireHex": "0a9c010a0200012208111111111111111140e0f4f4c2b1345a78081e12720a30747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e437265617465536d617274436f6e7472616374123e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12250a15412b5ad5c4795c026514f8317c7a215e218dccd6cf220560006000f3306440014a0101280270a3a0f1c2b134900180ade204124184ac2983a3d63b2208fa6953f19d139922b3a646e0fa1ac9fb0c1838fdb7013243200e67f3e7c65509d762e0dca3ec29c88c8f909199a858ef535184d94ab24c1b12419b42d9e4589bbfdece3045cbc5ef71471cf169c62bc56ba6eb318c4642c1e86e175fed8e992867d5d3e1154c17cb759f28844dcddc5f8764aa100cb233220baa1b"
+        }
+      ]
+    },
+    {
+      "name": "two transactions pool before reward P97=0 pool=1",
+      "kind": "transfer",
+      "p97": false,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 2,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000036,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "88a3f8fd1cf55461b148ac36a6f5b34f20b6f1e1195d5811a2e3e44151fc77e4",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270a4a0f1c2b1341241857f751b44a4041be657a949b3f9c1e03561e5cd334bf5db8c726b74626a673a013c2318203ad822a0637213125c9096feb8521bcee67fc12a6a1376725665491b12410d19f192b3119aaa50651a9a369316467206182d2fc96f38e33e633fa80ab2344a7b99d507125590789ac35bf9c31ba668958fa2edf19999e286a0ab09604b5e1c"
+        },
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000037,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "7a59c0451318019ad426d191654a54fa29f334118182d388d7862b3b9a074ad7",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270a5a0f1c2b13412415b540d5b6a52f528bb57dbdc7da073cd6a3f5b90a0ecfe3cc97c3fe5ae45f0f414d187693c1e7043427fb5427c6a466d550d27283b0f25ba4c8f57f80e2180011b1241f0930fe6d3d7f2f1b882e5759788b6c7f7098e0bb835d99d76f8449c2b44a6425883e55c2c49ff1727ca3f67e750fd821362ea4df3a68a2fc86a1c16b0e858591b"
+        }
+      ]
+    },
+    {
+      "name": "single active signature P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 1,
+      "permissionId": 2,
+      "threshold": 1,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000038,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "ceb8543c3b3ddf7960eb0cb27049eace60109552fb7ed9c946003bbe1f65b4c9",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270a6a0f1c2b1341241a1a201cf445063e31179a7813ab92754566590e8abcc7f91dd2aae566a11f13f182107aa1c018e13e31fa43c988fd8ad29e1c12ffbd6129f390ad63362f13cc41c"
+        }
+      ]
+    },
+    {
+      "name": "two active signatures P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000039,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "42da2f2a3c7e1d1e3b9bdbec4eae081df035111a68f724ef8a37e3973f193424",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270a7a0f1c2b13412411859c4dd5ea3ba27eeaba81b8c82059e722b938f488ad2707dc1886162451ba93f238cd0a42ab8b57ac743adeb48ed103531a137aa7cadcd2baf7daa62a224cb1b1241a64a2aade0472b573ba7108b9fdb6a410e7378df7c840223b0090cb1812d62606d556c2d11232c270e77c8e9de82c5150ca23c79d880e7454d979fccf95af2361b"
+        }
+      ]
+    },
+    {
+      "name": "three signatures charge once P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 3,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000040,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "7f21461615169905cb8d78a94d2d10472771a0f4e4cba033000f6460ead6d8aa",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270a8a0f1c2b13412418b09e2b25dd90033d46be046c0a1f7791ee9a6652f3aa9b24cc79bb43dac81f1747e43190a9c0a786f89a3e102fd7f9e2bf68019c37c0e7e71ef8ea795e1a40b1b1241bca120411c37938ddb164bc4ab7183754ef7cf96ac2d341b0f62fe62ef2cae7c7a839672e9c996e9d32d800dc3b86bf4806fee8ae749f7ebf78363f2edd265461c1241d0d18af8bded2c9a8279101adceab18c0219657508fb9a249730bcd6ee501b220c89805b89638003410cc5d904da536e14a215e65d3a988d834eccb8284a90c01c"
+        }
+      ]
+    },
+    {
+      "name": "two owner signatures P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 0,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000041,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 0,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "74d4b7aa16be9b35c1f4a86e39c1ee2253ebc68b1725255c0a121e74a11e582c",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170a9a0f1c2b1341241c1907a858f19a5119c544d66534b48e1bfa39e73923d94ad9be555a158a6cf7b724c18e394c532d71bada67d8057db425d78a75a538ab4ea152ee65fa8cc76781b1241dec27d9f1e2b117807f13178ee90dbeab5bc6ea208c78f678c27a37f4a83d63f2eae67da36451aa594b7c5f924debb5379a99ffd7c7208ecdcbd3d890c4a01411b"
+        }
+      ]
+    },
+    {
+      "name": "zero multisign fee P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 0,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000042,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "09f21bf5861be0d2142a9480624e97472ccaf35d97b6a8098049d48ae7277432",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270aaa0f1c2b13412412c6b7ebef3439a6cc91c8582c4bca70e7945be016e8cdf2cdf93913f81dd72281c98700dd971bed54c0de5fcb5d805c3615612bac47490185569e147174c481f1c124162f9bd9ee5fab3fe986339721b0d72118fef5529b1eaa98c6d0dfe9d8d478e4e53f9f4f2a57ff4fb201a2986eb749471af8150b000dc4c8d9898c9c2af50b5d31c"
+        }
+      ]
+    },
+    {
+      "name": "multisign and memo burn P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000043,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "4b95766785e921cd49220f208ecffb66479cf29716e4f4117f775cf33e2dffb6",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270aba0f1c2b1341241a23f27d27d68af39c38b3daa82f4d6f142d776f03321f68807af8dee3c853e67021a27a232be70505c36d9de275a44f74fe540eaf08f705d550b90b527f90bae1b12410728758971d9256b7df2138c4fce04a201d5ccfdbaed9f10aeef1e2594c577fa45be9a1a2e735b59ac10d77ff80ac7d8e96f54829b2e8a561290bdbb303128601b"
+        }
+      ]
+    },
+    {
+      "name": "bandwidth and multisign P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000044,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "c4d1134092b526c4b51c63470a1d26274ab8c47d9894244d0a39758d8acfa3f8",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270aca0f1c2b134124105196c5a0a3b71bddee5832d82a5ca561cd33f7d3cd3ccb59b4fbf873058b57313fb16d411831859c4ce564b455a6777df9c08acb7c728dd03d1ba440c26cac21c12417fa29f855f9ea79937580303557562481e6031c9dbf4a3c094379aab69a874cb64ed370b8cb0d0b7edbf2075193a178a94db1f36b15620e3e5dbdeb5201ad1c91c"
+        }
+      ]
+    },
+    {
+      "name": "bandwidth multisign memo P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000045,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "146093ea42d84595525509b5d1039642c8d67773031960e99a5eef3df5c3607b",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270ada0f1c2b13412418a258585bbf57798468c5d36389605f14b20fa7a5b3887a166eb1ab1a427f517168416c1f4439e7cd4efe790ad2dabe0e2341a958fba1d6b11acab86ff71bd8b1c12414f8ebea7620ca1159a27b8df724e617dc19c7853a1bc5f4e38b22d5bd58706722a6868c0c7e787125f41df57e8ce7bbf81f88b1bbadd6c0377693419874aeb151b"
+        }
+      ]
+    },
+    {
+      "name": "staked bandwidth and multisign P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "1000000",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000046,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "b0219f4888a6400aebd06b4f4402b5307b8852d7b3e965916941335368e064d0",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270aea0f1c2b13412411e8f6a895cd74e7b6d3fb9c7592e62460274b11966b5ae26c1600095c0b14fda2e1ebec9a076cc666f94a238521b81bcc8aaf37a8bc52553f9a19a13832fc8081c1241136d018de3aaa53d4af78f5e20d2c8536ab7d185fb496f758b95cf34bbd4e4d558bd6297d802ca583922cab18bffd2ef5575d3435d9c9c1c504e9a7dae6a55c91c"
+        }
+      ]
+    },
+    {
+      "name": "multisign insufficient balance P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "999999",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000047,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "f9e346aa7ab7d0c2bc475338f6fd5b04bf30e8f8bc1a3abd66c8672ec14ca25c",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270afa0f1c2b13412414051be41f285ed3e3a919bd00c05df12c7dace707af922b1044b71d17c60e05d1c7c8dc7a83262bba2802fc20e5a76bef7b02271bfbaa4b08d701536f7c992de1c12412fb6e7c9727dc67fb15ddaebf57e2bf00b56ab83a489f1c0a5b7d0adcbb1b7c44ed949ddc5233df676294f6ab03c3d7b0d3397e5cba3d8f965f7789c360529d61c"
+        }
+      ]
+    },
+    {
+      "name": "memo insufficient after multisign P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "1999999",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000048,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "740deb1b08d8534e60abb9e81ced88f4d95799f2f8fea292e4b550fe1586c601",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270b0a0f1c2b13412413501a18a4dc0d196519bc4f46cf8a7e7dc5498f2e149a71f20d02a0d48c1978b4066de3f79695bd83194682b50f3c1845a10f31c485bfcb5dde3433842395e021c124152f73bac9fa32329bc0d5d067bc39672cff8e47979c5f32f00dcef9eda9834b11a17e7e65ffea3fea4e1e2cfcbb4d36cba11ba180aec7a490f6fb154fa9ffe1b1b"
+        }
+      ]
+    },
+    {
+      "name": "actuator fails after all fees P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "200000000",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000049,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 200000000
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "38f1e4e7f70a9d55c7ac1553432260a816374a74e4f19e25a4abbf051e894116",
+          "wireHex": "0a8b010a0200012208111111111111111140e0f4f4c2b1345201015a6a080112640a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412330a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69188084af5f280270b1a0f1c2b134124117cd443d27baf1e5c4c75bc9ddb4734ba6dffd82d7f3ad1fba7d4b3ce58654e43d207fc66905da214f5f4c1e6f9b19127e2ce39384f247ce2582c5edfee1b5fc1c12414bbdf4207587c65d6db258a026c38262ff64680539975fa6db2382bfbbbdb1956f015929cad33ab7911cf17606f03ae2dd7b9cdf50cf527c7deeca9e2dba665d1c"
+        }
+      ]
+    },
+    {
+      "name": "new account fees excluded from pool P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": false,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000050,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "1d40e083ae0514f1e5d8a8e93dd82193e6abe05022c96ed40a5d63ba40d42d22",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270b2a0f1c2b1341241d562f9cfb7835e418466d47d9adef09e5b37a7b43fed4f5bf5f35b82aa9ddf1f349264bdc073938a0969c84809d94423eacd6acb5c3085d613a72cd5c518831c1c124155cd6dee9320df9eaf611a79178c858fc7f647592a4c2f5886c4ccbe5fb1705b7d8e9934c80ec47efd42489730beedafca7327168033af90e3d1280586284f691b"
+        }
+      ]
+    },
+    {
+      "name": "vm success energy and bandwidth P97=1 pool=0",
+      "kind": "vm",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000051,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000,
+            "data": "01"
+          },
+          "txID": "7b4e9eba7d53745549c488ce89bd44f05022758308e3deb43360a793373d968d",
+          "wireHex": "0a90010a0200012208111111111111111140e0f4f4c2b1345201015a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200280270b3a0f1c2b134900180ade204124196709679125b8ac06c0ba14b9e3f9c9b6b9c827da2ba9326e011e21b5484f9ca6d3be3af7f22e51615e19d2d9a98f994c36887e6e30cfd9dbddca7bff56f2a611b12412d4e02988554ffac60704a8ebbaf7a7229d876050ced7e4c6f2069b983b9f7a162d83280e798701f04d45922b65f5c8abbb5c2a51ca1cfb48adcb1171e00e18a1b"
+        }
+      ]
+    },
+    {
+      "name": "vm revert still pools energy P97=1 pool=0",
+      "kind": "vm",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "60006000fd",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000052,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000
+          },
+          "txID": "22112d998dd77f2b33eff738f92121276843fe4f7df6ac2992c32257a2b45715",
+          "wireHex": "0a8d010a0200012208111111111111111140e0f4f4c2b1345a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200280270b4a0f1c2b134900180ade2041241cbbe3676f10d2531e0bf3a77b838d79fe56e19076faea389431c6cf77863834104ebe6ca5eb3793e20782cd8354c6ed3459129d8b644442a5ecea80e00ed1a7d1b12410d12ac89930f59326a6793e7fa97533ab2b88d868e01de10a5af0f88652203585710f04c713beaf2eafe43f3ba8178ae0fc7876659c39c537af8a06fc64dea891b"
+        }
+      ]
+    },
+    {
+      "name": "vm out of energy still pools fees P97=1 pool=0",
+      "kind": "vm",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "6001600055",
+      "feeLimit": 10000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000053,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000
+          },
+          "txID": "297486259e4ea8f4b733fa24561351972a98ebecb407d88eebae72c5a23ab1bc",
+          "wireHex": "0a8b010a0200012208111111111111111140e0f4f4c2b1345a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200280270b5a0f1c2b1349001904e12417cfe24838e8885c4884769adff25237ef6e8993ab3522f96c6deb99acefb223e2dd7f1adfcbd56a3c6331005caae8a34350aa9b73034e7e9faf83b56022a52b51b1241f94215b96e9a752af2fc528ca096f9fcd11100e47c17cc09781b83381b24e74167fb658e7cc175cf6ccf4dbd24198540af6508868342b37173ff9b13548df57e1c"
+        }
+      ]
+    },
+    {
+      "name": "protocol timeout energy excluded P97=1 pool=0",
+      "kind": "guard",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000054,
+            "contract": [
+              {
+                "type": "CreateSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.CreateSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "new_contract": {
+                      "origin_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                      "bytecode": "60006000f3",
+                      "consume_user_resource_percent": 100,
+                      "origin_energy_limit": 1,
+                      "code_hash": "01"
+                    }
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000
+          },
+          "txID": "76ddc4fe7536a6853e56344cb07b7f84a767a719fe1dc276e425b9dc96e92902",
+          "wireHex": "0a9c010a0200012208111111111111111140e0f4f4c2b1345a78081e12720a30747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e437265617465536d617274436f6e7472616374123e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12250a15412b5ad5c4795c026514f8317c7a215e218dccd6cf220560006000f3306440014a0101280270b6a0f1c2b134900180ade2041241aa8e9e3ce362c7c2c638143c1b13258ae17dbbcf971bbd5584e250a4a16be91e3ba5ca5fae59e503c781457b9f7808ff7fe2b1bb589a8fd94609eb1cd7f9e71c1c12414e596951e1aede7f0bd2f8e2df5d329727a21241dfb508aa45c0fc0bd4e100853b13579a842667feb4489193d1cb30df83ef73e6b1cc7a4731de1a8ecca3de321c"
+        }
+      ]
+    },
+    {
+      "name": "two transactions pool before reward P97=1 pool=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": false,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 2,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000055,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "c69ea895d8541adce522146af0d17d233e533a6a57a4d8878b8d08ad22dde518",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270b7a0f1c2b1341241f1d7839d2c8febf921f0eea3b554645c022b1f2997e8fc52a93e700ce82272485aba5cfe5357227e39b47556143081254dc9d399ab51e510d2f2861004df9a621b12412b945703876ad8a68a94c1991fa202d7fe348919e498ef35bc12d2fe844628474884a21a3c238140f86680523aaf9a123845ed0d57a0b844640801b2d612ea661c"
+        },
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000056,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "0e0391d289b95385a99dfe0abc2faba9d136fe6405b92fb01f037df2da1560ea",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270b8a0f1c2b1341241e773ab54d599b1bf41a4cf09d5d1553c82e0ecd86f4ac80fc8a257c706a047d74919facf10ce1695ce0455470eceef88fdf613f1b116d1e8fe5174d9ab8431a41c12417d52a6f2c0bf0874ce25c29efd1deb85a7078c3593ffee8195f69c427cac88291aafd7f211a8874d96fd4cdf15bd46cff7ed46d037f1dc8a13f58ccadab45f461c"
+        }
+      ]
+    },
+    {
+      "name": "single active signature P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 1,
+      "permissionId": 2,
+      "threshold": 1,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000057,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "7383c9754468c4ecfb944312c4dd0dd3a0c27382c69c68909c44eabd685f0fcd",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270b9a0f1c2b1341241058de4b98a040a38c0aa44ae06a33a2dc4fc48720b0a1ac245ecc3262131236356642dfe1d34f81a87bcf86c31a93cfbbab273a32854c6e37859e00caf20613f1c"
+        }
+      ]
+    },
+    {
+      "name": "two active signatures P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000058,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "007c3eb0d7982713c1607c4c95acbd1589e256e5eed70695e05697c8e2fd83a4",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270baa0f1c2b13412412599cdcb230ac4a75f88ea679394938b536270c3d78bb939a285671c453ec5aa6c71159477546e72274b5d17aa65c1a8ab9d12733be2c325447a521b891f610f1b124151e2ad9bc62b1a3c5cc392e2abfc73c72bff31b19797cdd81b05df916bead9317f005cbf2a307f5f378573820304fcbeef4b3f48e09145bfb857b34479b5201d1b"
+        }
+      ]
+    },
+    {
+      "name": "three signatures charge once P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 3,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000059,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "f8a2bdfb74534afb71b6c93ea05fc5e335d3cb0985913f34afc021811ea15fcd",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270bba0f1c2b134124196219ac99a1973021706966b96cdaefe7ccae3e82d6196fbe525295770939df4024e7ab91b4c297ff881d2d4787c125d794cefbdfd16ffd237865899bf46fbdb1c1241b14a8477a2629945a3895313ceb026f7fa6e9e980b3f4b8738dbcf00fa6def0b20b64e68acd09f560c7af16c710085ecf3b6cb17a70f6ef40cfaa0bb47967acd1c12412a0d3c0246bc9e7febc216ac95c59ac9f27248fa60830ef52a8266fb4433cab51ed254060b2cc2545ee6badc8783e6fdf251c980b40ffab693bf52b0e29de49e1c"
+        }
+      ]
+    },
+    {
+      "name": "two owner signatures P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 0,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000060,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 0,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "53eff3e1252eed0bb2da8dcb26bdaa77577733d484b4b99e03045dd58143aa58",
+          "wireHex": "0a83010a0200012208111111111111111140e0f4f4c2b1345a65080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69180170bca0f1c2b13412419fd3d9f320a80cc198c186d654c41ea3498c8c7a87d84bc9b9cfc28877ff3d375f649dda7cb30efa7d1e4996980cbd303989c9695849f7682868170e3d2641a11c1241bdc5bd1f13751eb25bce9576b14b21b5d7babb0af10d269b8dc3120480176e3158595d27472c41264e3f76b1f7d089b068e696d6a3130c7684a877b5358fa6651c"
+        }
+      ]
+    },
+    {
+      "name": "zero multisign fee P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 0,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000061,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "203e529e6d07d4c675395efe0d4b03dd888007fd9ba422f3cbf2f50580831b8d",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270bda0f1c2b13412418227dbe0e790f6b1a91476b69cd854f1e6c6b5a13a322e90ea3f0e8b209b1b26783f1475147da289e6bd5615b8decdf2a164ece36847878eca92ecdc01c34dad1c12410a704a907d0edba4f8c59b7d1c873eee0ab49d560ec210deaeca4685fa12a2581e131f94fd374ae907afc0c5d0354e60023586eaa1734764579a7e4241aac69e1b"
+        }
+      ]
+    },
+    {
+      "name": "multisign and memo burn P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000062,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "bf4f990485870c7996bbc8d9d09ac3941e43f7e5ade6877905353c92418daa41",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270bea0f1c2b13412410e79604a06f665a97ab70d7fcc7b718343cea47620656f4e383073a44ac44ec166a78d18cdba77842caa555f9045f4958b63676804173bec7934b1651effe5811c124195a54fef3841810d3a0bc2db4134b58d73315284be0f5160529c670fc6acff3a17c82e2a7327e0b24b843b09a3351effc1284acaf29273caf8697332b1bd2ca71c"
+        }
+      ]
+    },
+    {
+      "name": "bandwidth and multisign P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000063,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "63b8f1c4eca0f24696b9df57807e7c411540c969cfcfd2d92e8596d5d3bf3bcc",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270bfa0f1c2b1341241b5dcac6a3e71813da0dba529f4d961c441bd1b92754d0209380dc5fd5a6c348973135d4b71726e425c87be89f185527551d3160a45342a657f645ba548999f701c1241a3127ba8bc4c623187d6a77265578a54968aa64c651424b0a145fb693da761577a802a6cf95f9ecb9c3cc174d4e972e6e71d68a0161a453236aeed77697037f01c"
+        }
+      ]
+    },
+    {
+      "name": "bandwidth multisign memo P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000064,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "b0dede07aeb6b82b0ffed754fd7f1075ecb9c216da6719da3f1e7858454a3f5b",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270c0a0f1c2b1341241e9e8866f459712704d1c3ea4064a1c07ed266c81776319bf8d57feded5d7e03366f27fa2de67984e04cc84fd1fb0d16f7ec3041bbd6c6cb3066c8538f460e4f51c1241f6560d66a8571b9684714a7ff3f426d6711f63cfbfb783d3b14028bb7e97b199269b5b4e40233a63fc86126ecf9a0e5c6706a6abec370bd9eb67f34805edbc151c"
+        }
+      ]
+    },
+    {
+      "name": "staked bandwidth and multisign P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "1000000",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000065,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "7d6078366e1662904bcd342a8f08e503083b6bab3cb9042101a691d89368de49",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270c1a0f1c2b13412415efd394b062a83bcd2ed660a96970ceab30da8313b18575975f13ae77f868c697db0cb323800a568d69ae829d6ee1d2fdc0d1db4407abe08912a6b2031490e2d1c1241f29317e19a2a1c7d4245200bbc0a85ba8d8adcac20529f2a8e8311a534d86ae62fd7f6b1bd5710215e06b5d9a68cae3251743da6de0cd7e91940487e073768781c"
+        }
+      ]
+    },
+    {
+      "name": "multisign insufficient balance P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "999999",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000066,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "9e83cefb36c12c3c043363aedb4be0ccf033f9c15c942b954db76a5a803755b5",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270c2a0f1c2b134124183ef83e780fa49344661eccf36162c70c18877f1b7a40ea8a0020f4eee05bf4d646c5a355d52f055f68fa4e024bdd5ce75dc5390dc7f1ee1b0fc00f9546f52381c1241152b49a941626f7503cf315745eb629357072b6e02060b8cb465f8c23f496ff634fb74a28e8d56f29077098e5a828335b160e9ea78ab274e11aca34860a32b0f1c"
+        }
+      ]
+    },
+    {
+      "name": "memo insufficient after multisign P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "1999999",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000067,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "2a9310c051611267b01be82dd5ef547cba13b0b9b757c771c66fe8997d54e224",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270c3a0f1c2b1341241342641bf75002381ca6f51e0994854b0eb43965795352d0acd0ca7815122f74b6850f035ee210e2092b1f75997a8257afe1be0fbd5fa67374a02101cd926d78f1c1241c4678c14065f0ab8b378cad7ebca49decc48ac5e22aa6cbf53097231a64a88233b4205e2a435608a48564620966fe1596211105905d921e51522fb7b919e60481c"
+        }
+      ]
+    },
+    {
+      "name": "actuator fails after all fees P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "200000000",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000068,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 200000000
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "2205fffe7c735f93ce92563979e035f14427e201f32cf222a72c316049640a73",
+          "wireHex": "0a8b010a0200012208111111111111111140e0f4f4c2b1345201015a6a080112640a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412330a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba69188084af5f280270c4a0f1c2b1341241e06b43a5e6b9d0f4019cd79626ff6aeb7f7afdfe301ccf72085f48cbc3885c3171b035378d799c15f378ac00c86c6560670bf711f9cf9b31e8c211cc57d0aa3d1c124135e234fde5bbe3ea680eb4e6e6e71b77bc1c56249ce3e2e332b1142ba2efe14f02c22cf4661742f8db7ec9bf623f0998084ba39dbd66d1b7a82e59551a6fca221b"
+        }
+      ]
+    },
+    {
+      "name": "new account fees excluded from pool P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": false,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000069,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ],
+            "data": "01"
+          },
+          "txID": "12e9ddb3459ad38ee597f2c8015187caaa3fd52503515ffe59d6d733aedbaab4",
+          "wireHex": "0a88010a0200012208111111111111111140e0f4f4c2b1345201015a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270c5a0f1c2b1341241927d40d304277609b8860c0e98af561fb677e71888e2cd4e159b84771686990a54bbfe06676451cf67eebf14ed53b259c636195371d891677ea74f80939c01051c1241495811fddab5bc3179ea2ca28fb33ee7011139da86d4e3922e5ec379af8591b71ed433910a0829172d7e1cb08776cf30e8e4e7a4b4856214fe36d80c228ed4971c"
+        }
+      ]
+    },
+    {
+      "name": "vm success energy and bandwidth P97=1 pool=1",
+      "kind": "vm",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": true,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000070,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000,
+            "data": "01"
+          },
+          "txID": "727c55ca852db625d5d3a96ce97d60e204810864cfea55fdc6b4c5b727f35da1",
+          "wireHex": "0a90010a0200012208111111111111111140e0f4f4c2b1345201015a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200280270c6a0f1c2b134900180ade20412418ab441116f203be4aababe22501b08710c91a54bff74c1b58d8925af2810cbe31fe98cbcbccdcc5f1d300d8802f19331eb4b93b27cc9abb6b8cbb4d73c9b4ab81c12415fdba535e4e9321374caa8959ef4378f8173803520b5ef9d1c1d8ad51965e4576203e91149188b78b114ea789348834d67937c5eda2c7ae97ee236848c19454a1b"
+        }
+      ]
+    },
+    {
+      "name": "vm revert still pools energy P97=1 pool=1",
+      "kind": "vm",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "60006000fd",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000071,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000
+          },
+          "txID": "08e5c090cd7289c3f253eb1026a66e2584e131e5a02f70c9495b733979396ed4",
+          "wireHex": "0a8d010a0200012208111111111111111140e0f4f4c2b1345a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200280270c7a0f1c2b134900180ade2041241c18304401dd4b8a7f10a268848199634368da37907929a2e3a8d89e70d33159035a0f774ae0ad2a3dde4eb1b5f076cb932571ed63256728f15b9da5e477ffb941c124152fc1ed63e00247972cd9a07ffeb5e20fbdd4058633ab6efdcec5d2f49fd14216d6a33b96b237f4cd601db6cd649d06972a6ee58da1b7064ea570c384872b7ec1c"
+        }
+      ]
+    },
+    {
+      "name": "vm out of energy still pools fees P97=1 pool=1",
+      "kind": "vm",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "6001600055",
+      "feeLimit": 10000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000072,
+            "contract": [
+              {
+                "type": "TriggerSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TriggerSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "contract_address": "410000000000000000000000000000000000000200",
+                    "data": ""
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000
+          },
+          "txID": "993df4618d6888b18417810581dbdc6aae4775de4e728fbc3acca99af555813e",
+          "wireHex": "0a8b010a0200012208111111111111111140e0f4f4c2b1345a69081f12630a31747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e54726967676572536d617274436f6e7472616374122e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215410000000000000000000000000000000000000200280270c8a0f1c2b1349001904e124121cc89899d75325e63353c2c0d8af290267edffece48bd96d26c4393c1ff07fc0025ff89d4fbe16360dc9c3e7ee55d2bac8890f57db99616e0c5cb5cea3a89741c12412a36a156eeaebf21e2b68e8a18e311631b5aa2a1f3f73da2bc7146e1aab1c48510d07050a720f95f505c09e8a7055d0260a21447277b5b341ecae8ed06c571ed1c"
+        }
+      ]
+    },
+    {
+      "name": "protocol timeout energy excluded P97=1 pool=1",
+      "kind": "guard",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000073,
+            "contract": [
+              {
+                "type": "CreateSmartContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.CreateSmartContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "new_contract": {
+                      "origin_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                      "bytecode": "60006000f3",
+                      "consume_user_resource_percent": 100,
+                      "origin_energy_limit": 1,
+                      "code_hash": "01"
+                    }
+                  }
+                }
+              }
+            ],
+            "fee_limit": 10000000
+          },
+          "txID": "bdd4c5a9c46f160f703218ae1062a5f921f02e859bce745fd78ac015c0ee6d38",
+          "wireHex": "0a9c010a0200012208111111111111111140e0f4f4c2b1345a78081e12720a30747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e437265617465536d617274436f6e7472616374123e0a15412b5ad5c4795c026514f8317c7a215e218dccd6cf12250a15412b5ad5c4795c026514f8317c7a215e218dccd6cf220560006000f3306440014a0101280270c9a0f1c2b134900180ade2041241467acfa24d88198012878d3c0803a816a62cfd69ac94ab6baed0f8d7c8ac603a3ac8b7e1e6e3b48b494150fde1b920f79a6690d38818339559d79949c1adb6001c124170851bffa7c665a31b8689aaddf3794c0a808629ef0d8a3e0634761a2a66a9697d507738d5253fe9bb8ab3d5f5e0387e801d5eb7d9d402daf5d5bbff2862c9d01c"
+        }
+      ]
+    },
+    {
+      "name": "two transactions pool before reward P97=1 pool=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 0,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "0",
+      "repeats": 2,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000074,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "22a450b2e6d62f35e61a78678257c2f4847794a8467698ae88ece900004ed606",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270caa0f1c2b1341241ddaecfad92727837e2507befec97c171ee7f20ad373dec622b63269007278980193a9ba9969aed0c50ecaff4225f3beede20f803dc1b44b6b81623e657644b5b1b12414ddd6b6e7174be15fa4b0438ff55d09dc0345bb1454ff58eb8c4202b1c7e79ef21b52de235c722638ce4ce09b1876e2e017f8e8372e62055deb6c7014791bd141b"
+        },
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000075,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "a27f1cdc031c3c70256931233ec2fc5d241570a1489924b3dc217453f3d01a2b",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270cba0f1c2b1341241d97e45479725b8f065bf1b1a19f969bb988575b99557a1795f8b2f768e144c24606500f6b37a81c36e724fe7156876314c6ab1a5db33498f57a71bf8d5f8c5601b1241d7d90f43b36ed9fb3b94a6e8869808d8b6a7156d1a637f368720c374e0ddb0a50c0f3e9a12e0990b3eb11f08b14027ff64c11911e62533436bf0201e8f770d881c"
+        }
+      ]
+    },
+    {
+      "name": "existing pool payout delegation=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 0,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "1000007",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000076,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "27024c304f4da4cf6d8056aafe5fba99cd195744cc27f626313c8798d38719bc",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270cca0f1c2b13412416ca378a2a1573a93ea29ce9cf296064d319a040e9e7add7ada002c1326666d7c590820564c6bcfafa5236393818cfde54a0ee1813956f6e8009b46b535c13fb51c1241e9e2169805deca89dda3afc3197d3f7b62b8b9c1e56bbe886d73b278b7c060e7588da010df8c3d6b161409bc10debd9c0846b8201ed95204916f3226fdacc1071b"
+        }
+      ]
+    },
+    {
+      "name": "empty block pool payout delegation=0",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 0,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "1000007",
+      "repeats": 0,
+      "steps": []
+    },
+    {
+      "name": "existing pool payout delegation=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "1000007",
+      "repeats": 1,
+      "steps": [
+        {
+          "raw_data": {
+            "ref_block_bytes": "0001",
+            "ref_block_hash": "1111111111111111",
+            "expiration": 1800000060000,
+            "timestamp": 1800000000077,
+            "contract": [
+              {
+                "type": "TransferContract",
+                "Permission_id": 2,
+                "parameter": {
+                  "type_url": "type.googleapis.com/protocol.TransferContract",
+                  "value": {
+                    "owner_address": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+                    "to_address": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+                    "amount": 1
+                  }
+                }
+              }
+            ]
+          },
+          "txID": "f0deafdf5d3c057f4146d76c5566d55b8f481faeaa1846e8a3c3fd9e8068bf63",
+          "wireHex": "0a85010a0200012208111111111111111140e0f4f4c2b1345a67080112610a2d747970652e676f6f676c65617069732e636f6d2f70726f746f636f6c2e5472616e73666572436f6e747261637412300a15412b5ad5c4795c026514f8317c7a215e218dccd6cf1215416813eb9362372eef6200f3b1dbc3f819671cba691801280270cda0f1c2b13412419562981d33a9c66584e8c0918c5435e98d198e0f4e32f6a9d22184397717c42b5d93d2320448004cf8fbb9cc394781caf5170048b198186de8453e29bc10b0fc1b1241a7e39003ac58d8ffada319d006eddde761e822815714b9763781b159c04c79bb1d60b51026b39023352aa264ec426a7cf6d8266ce35196924e3858fa1f570da81b"
+        }
+      ]
+    },
+    {
+      "name": "empty block pool payout delegation=1",
+      "kind": "transfer",
+      "p97": true,
+      "pool": true,
+      "changeDelegation": 1,
+      "signatures": 2,
+      "permissionId": 2,
+      "threshold": 2,
+      "balance": "100000000",
+      "freeNetLimit": 600,
+      "netStake": "0",
+      "multiSignFee": 1000000,
+      "memoFee": 1000000,
+      "memo": false,
+      "value": "1",
+      "code": "600160005500",
+      "feeLimit": 10000000,
+      "receiverExists": true,
+      "initialPool": "1000007",
+      "repeats": 0,
+      "steps": []
+    }
+  ]
+}

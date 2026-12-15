@@ -77,7 +77,7 @@ export class CheckpointDB implements DB {
    * @param root
    */
   checkpoint(root: Uint8Array) {
-    this.checkpoints.push({ keyValueMap: new Map<string, Uint8Array>(), root })
+    this.checkpoints.push({ keyValueMap: new Map(), root })
   }
 
   /**
@@ -102,7 +102,7 @@ export class CheckpointDB implements DB {
           })
         }
       }
-      await this._writeBatch(batchOp)
+      if (batchOp.length > 0) await this._writeBatch(batchOp)
     } else {
       // Merge into the parent checkpoint without writing to disk.
       const currentKeyValueMap = this.checkpoints[this.checkpoints.length - 2].keyValueMap
@@ -165,12 +165,6 @@ export class CheckpointDB implements DB {
     } else {
       this._cache?.delete(keyHex)
     }
-    if (this.hasCheckpoints()) {
-      // Since we are a checkpoint, put this value in diff cache,
-      // so future `get` calls will not look the key up again from disk.
-      this.checkpoints[this.checkpoints.length - 1].keyValueMap.set(keyHex, returnValue)
-    }
-
     return returnValue
   }
 
@@ -197,6 +191,11 @@ export class CheckpointDB implements DB {
         this._stats.cache.writes += 1
       }
     }
+  }
+
+  /** Persist metadata directly so reverting the outer checkpoint cannot discard it. */
+  async putToBackingStore(key: Uint8Array, value: Uint8Array): Promise<void> {
+    await this._writeBatch([{ type: 'put', key, value }])
   }
 
   /**

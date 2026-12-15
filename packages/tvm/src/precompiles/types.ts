@@ -1,5 +1,5 @@
 import type { Common } from '@tvmjs/common'
-import type { debug } from 'debug'
+import type { Debugger } from 'debug'
 import type { ExecResult, TVMInterface } from '../types.ts'
 
 export interface PrecompileFunc {
@@ -11,5 +11,5 @@ export interface PrecompileInput {
   gasLimit: bigint
   common: Common
   _TVM: TVMInterface
-  _debug?: debug.Debugger
+  _debug?: Debugger
 }

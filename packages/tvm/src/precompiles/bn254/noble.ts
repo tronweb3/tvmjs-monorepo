@@ -35,13 +35,16 @@ function toG1Point(input: Uint8Array) {
 
   const x = bytesToBigInt(input.subarray(0, G1_ELEMENT_BYTE_LENGTH))
   const y = bytesToBigInt(input.subarray(G1_ELEMENT_BYTE_LENGTH, G1_POINT_BYTE_LENGTH))
-
-  const G1 = bn254.G1.Point.fromAffine({
-    x,
-    y,
-  })
-  G1.assertValidity()
-  return G1
+  if (x >= bn254.fields.Fp.ORDER || y >= bn254.fields.Fp.ORDER) {
+    throw new TVMError(TVMError.errorMessages.BN254_FP_NOT_IN_FIELD)
+  }
+  try {
+    const G1 = bn254.G1.Point.fromAffine({ x, y })
+    G1.assertValidity()
+    return G1
+  } catch {
+    throw new TVMError(TVMError.errorMessages.BN254_POINT_NOT_ON_CURVE)
+  }
 }
 
 function fromG1Point(input: AffinePoint<bigint>): Uint8Array {
@@ -92,14 +95,13 @@ function toG2Point(input: Uint8Array) {
   const Fp2X = toFp2Point(p_x_1, p_x_2)
   const Fp2Y = toFp2Point(p_y_1, p_y_2)
 
-  const pG2 = bn254.G2.Point.fromAffine({
-    x: Fp2X,
-    y: Fp2Y,
-  })
-
-  pG2.assertValidity()
-
-  return pG2
+  try {
+    const pG2 = bn254.G2.Point.fromAffine({ x: Fp2X, y: Fp2Y })
+    pG2.assertValidity()
+    return pG2
+  } catch {
+    throw new TVMError(TVMError.errorMessages.BN254_POINT_NOT_ON_CURVE)
+  }
 }
 
 /**
@@ -122,7 +124,7 @@ export class NobleBN254 implements TVMBN254Interface {
     const scalar = bn254.fields.Fr.create(bytesToBigInt(input.slice(G1_POINT_BYTE_LENGTH, 96)))
 
     if (scalar === BIGINT_0) {
-      return G1_INFINITY_POINT_BYTES
+      return G1_INFINITY_POINT_BYTES.slice()
     }
 
     const result = fromG1Point(p1.multiply(scalar).toAffine())
@@ -148,9 +150,9 @@ export class NobleBN254 implements TVMBN254Interface {
 
     const res = bn254.pairingBatch(pairs)
     if (bn254.fields.Fp12.eql(res, bn254.fields.Fp12.ONE) === true) {
-      return ONE_BUFFER
+      return ONE_BUFFER.slice()
     } else {
-      return ZERO_BUFFER
+      return ZERO_BUFFER.slice()
     }
   }
 }

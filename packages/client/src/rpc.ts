@@ -1,6 +1,13 @@
 import type { NodeAccounts } from './accounts.ts'
 import type { TemporaryAccountsOptions } from './development/admin.ts'
-import type { StorageRange, TransactionTrace } from './development/debug.ts'
+import type {
+  DiagnosticTraceOptions,
+  StorageRange,
+  StructLoggerTraceOptions,
+  TraceOptions,
+  TransactionDiagnosticTrace,
+  TransactionTrace,
+} from './development/debug.ts'
 import type { BytesInput, IntegerInput } from './input.ts'
 import type {
   AddressParams,
@@ -45,11 +52,11 @@ import type {
   RPCError,
   SignWeight,
   SmartContract,
+  StoredTronTransaction,
   TransactionBuildResult,
   TransactionInfo,
   TronAccount,
   TronBlock,
-  TronTransaction,
   WitnessList,
 } from './rpcTypes.ts'
 
@@ -152,9 +159,9 @@ interface BaseRPCMethods {
   'wallet/gettransactionlistfrompending': Entry<EmptyParams, { txId?: string[] }>
   'wallet/gettransactionfrompending': Entry<
     ValueParams & { value: string },
-    Partial<TronTransaction>
+    Partial<StoredTronTransaction>
   >
-  'wallet/gettransactionbyid': Entry<Query<ValueParams>, Partial<TronTransaction>>
+  'wallet/gettransactionbyid': Entry<Query<ValueParams>, Partial<StoredTronTransaction>>
   'wallet/gettransactioninfobyid': Entry<Query<ValueParams>, TransactionInfo>
   'wallet/gettransactionreceiptbyid': Entry<
     Query<ValueParams>,
@@ -224,7 +231,10 @@ interface BaseRPCMethods {
     true
   >
   tre_unlockedAccounts: Entry<readonly [addresses: string | readonly string[]], true>
-  debug_traceTransaction: Entry<readonly [txid: string], TransactionTrace>
+  debug_traceTransaction: Entry<
+    readonly [txid: string, options?: TraceOptions],
+    TransactionTrace | TransactionDiagnosticTrace
+  >
   debug_storageRangeAt: Entry<
     readonly [
       block: string | number | bigint | null,
@@ -327,9 +337,17 @@ export type ProviderResult<
   D extends string = string,
 > = M extends 'wallet/createCommonTransaction'
   ? TransactionBuildResult<D & ContractName>
-  : M extends keyof RPCMethods
-    ? RPCMethods[M]['result']
-    : unknown
+  : M extends 'debug_traceTransaction'
+    ? D extends 'diagnostic'
+      ? TransactionDiagnosticTrace
+      : D extends 'structLogger'
+        ? TransactionTrace
+        : TransactionTrace | TransactionDiagnosticTrace
+    : M extends keyof RPCMethods
+      ? RPCMethods[M]['result']
+      : unknown
+
+export type { DiagnosticTraceOptions, StructLoggerTraceOptions }
 
 type RequestParams<M extends string, D extends string> = ProviderMethodParams<M> &
   (M extends 'wallet/createCommonTransaction' ? { contractType: D } : unknown)

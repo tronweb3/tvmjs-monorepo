@@ -1,0 +1,239 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "averageWindowSlots": "20",
+    "precision": "1000000",
+    "contraction": "99/100",
+    "expansion": "1000/999",
+    "scope": "Real EnergyProcessor.updateTotalEnergyAverageUsage and updateAdaptiveTotalEnergyLimit; dynamic property storage mocked."
+  },
+  "provenance": {
+    "reference": {
+      "repository": "https://github.com/tronprotocol/java-tron",
+      "tag": "GreatVoyage-v4.8.2.3",
+      "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+    },
+    "platform": "linux/arm64",
+    "image": "eclipse-temurin@sha256:76751c16a2a07ec0960e659a2603491f8c79d95592173f6c0df8bf8ebab257cc",
+    "javaVersion": "17.0.21+9",
+    "gradleVersion": "7.6.4",
+    "sourceArchiveSha256": "e54f66da7331c0af521941a7627f9898d1111cb66f534df09355d973f48078c1",
+    "sourceFileCount": 1566,
+    "sourceDigestAlgorithm": "sha256 of sorted archive-relative UTF-8 paths, NUL, raw sha256(file), over java/gradle/properties/proto files",
+    "sourceSha256": "d92a1ae2bf9aff978ab6cb90e564ad130bed836d96b5a041d4474261e886d61c",
+    "collectorSha256": "c7640cd52e54030c3b4b12b63bdd4212eeb9ad31f9bb560bd1827554addd7f2c",
+    "runnerSha256": "604a63ef83a8a6778b084175c8136ee1631c537e685da9bc39976af0d9284d7c",
+    "gradleInitSha256": "5547798989a538b2db4775a9c8d026697693d6f619327d1eb6d4574c1d370b1b",
+    "gradleDistributionSha256": "bed1da33cca0f557ab13691c77f38bb67388119e4794d113e051039b80af9bb1",
+    "gradleVerificationSha256": "65ebe544c1c8140b756b5ebc9f19032a08d1e72db34d52ae36a465e5e2ffb965",
+    "inputSha256": "d6de51fe4f6ce502dcad92d16078a2201fefa118e644b596ece59103546c865e",
+    "capturedOutputSha256": "e952373725f88b637538322932c17369fc8775f7ef6433d63626e449aa648ff5",
+    "upstreamP97TestReportSha256": "57f9ec9660cb989fd51aa1837c8243ac5541a729df27f69505e040694a2cb286",
+    "captureTestReportSha256": "dac1793b36e0b91c2411c81b9949eaa94230c29310db2e7ed5fd71c05866943d",
+    "scope": "Real upstream EnergyProcessor adaptive updates; dynamic property storage is mocked. Not a FullNode, VM transaction or wallet differential."
+  },
+  "cases": [
+    {
+      "name": "half-minute recovery P97 off",
+      "averageUsage": "2000",
+      "averageSlot": "110",
+      "currentLimit": "19800",
+      "error": null
+    },
+    {
+      "name": "half-minute recovery P97 on",
+      "averageUsage": "2000",
+      "averageSlot": "110",
+      "currentLimit": "19800",
+      "error": null
+    },
+    {
+      "name": "expiry clears average P97 off",
+      "averageUsage": "0",
+      "averageSlot": "120",
+      "currentLimit": "20020",
+      "error": null
+    },
+    {
+      "name": "expiry clears average P97 on",
+      "averageUsage": "0",
+      "averageSlot": "120",
+      "currentLimit": "20020",
+      "error": null
+    },
+    {
+      "name": "same slot adds usage P97 off",
+      "averageUsage": "4123",
+      "averageSlot": "100",
+      "currentLimit": "19800",
+      "error": null
+    },
+    {
+      "name": "same slot adds usage P97 on",
+      "averageUsage": "4123",
+      "averageSlot": "100",
+      "currentLimit": "19800",
+      "error": null
+    },
+    {
+      "name": "equality expands P97 off",
+      "averageUsage": "1000",
+      "averageSlot": "100",
+      "currentLimit": "20020",
+      "error": null
+    },
+    {
+      "name": "equality expands P97 on",
+      "averageUsage": "1000",
+      "averageSlot": "100",
+      "currentLimit": "20020",
+      "error": null
+    },
+    {
+      "name": "over target contracts P97 off",
+      "averageUsage": "1001",
+      "averageSlot": "100",
+      "currentLimit": "19800",
+      "error": null
+    },
+    {
+      "name": "over target contracts P97 on",
+      "averageUsage": "1001",
+      "averageSlot": "100",
+      "currentLimit": "19800",
+      "error": null
+    },
+    {
+      "name": "clamps lower P97 off",
+      "averageUsage": "4000",
+      "averageSlot": "100",
+      "currentLimit": "10000",
+      "error": null
+    },
+    {
+      "name": "clamps lower P97 on",
+      "averageUsage": "4000",
+      "averageSlot": "100",
+      "currentLimit": "10000",
+      "error": null
+    },
+    {
+      "name": "clamps upper P97 off",
+      "averageUsage": "0",
+      "averageSlot": "100",
+      "currentLimit": "10000000",
+      "error": null
+    },
+    {
+      "name": "clamps upper P97 on",
+      "averageUsage": "0",
+      "averageSlot": "100",
+      "currentLimit": "10000000",
+      "error": null
+    },
+    {
+      "name": "zero base P97 off",
+      "averageUsage": "2000",
+      "averageSlot": "110",
+      "currentLimit": "0",
+      "error": null
+    },
+    {
+      "name": "zero base P97 on",
+      "averageUsage": "2000",
+      "averageSlot": "110",
+      "currentLimit": "0",
+      "error": null
+    },
+    {
+      "name": "average product overflow differs P97 off",
+      "averageUsage": "-9223372036854",
+      "averageSlot": "100",
+      "currentLimit": "20000",
+      "error": null
+    },
+    {
+      "name": "average product overflow differs P97 on",
+      "averageUsage": "9223372036855",
+      "averageSlot": "100",
+      "currentLimit": "20000",
+      "error": null
+    },
+    {
+      "name": "large average conversion overflow P97 off",
+      "averageUsage": "0",
+      "averageSlot": "120",
+      "currentLimit": "20000",
+      "error": null
+    },
+    {
+      "name": "large average conversion overflow P97 on",
+      "error": "ArithmeticException"
+    },
+    {
+      "name": "large block conversion overflow P97 off",
+      "averageUsage": "0",
+      "averageSlot": "110",
+      "currentLimit": "20000",
+      "error": null
+    },
+    {
+      "name": "large block conversion overflow P97 on",
+      "error": "ArithmeticException"
+    },
+    {
+      "name": "unchecked average sum P97 off",
+      "averageUsage": "-2914184810805",
+      "averageSlot": "100",
+      "currentLimit": "20000",
+      "error": null
+    },
+    {
+      "name": "unchecked average sum P97 on",
+      "averageUsage": "-168934881474191",
+      "averageSlot": "100",
+      "currentLimit": "20000",
+      "error": null
+    },
+    {
+      "name": "scale multiplication exceeds long but quotient fits P97 off",
+      "averageUsage": "0",
+      "averageSlot": "100",
+      "currentLimit": "10000",
+      "error": null
+    },
+    {
+      "name": "scale multiplication exceeds long but quotient fits P97 on",
+      "averageUsage": "0",
+      "averageSlot": "100",
+      "currentLimit": "10000000",
+      "error": null
+    },
+    {
+      "name": "checked scaled quotient overflow P97 off",
+      "averageUsage": "0",
+      "averageSlot": "100",
+      "currentLimit": "10000",
+      "error": null
+    },
+    {
+      "name": "checked scaled quotient overflow P97 on",
+      "error": "ArithmeticException"
+    },
+    {
+      "name": "checked upper overflow P97 off",
+      "averageUsage": "4000",
+      "averageSlot": "100",
+      "currentLimit": "-2",
+      "error": null
+    },
+    {
+      "name": "checked upper overflow P97 on",
+      "error": "ArithmeticException"
+    }
+  ]
+}
