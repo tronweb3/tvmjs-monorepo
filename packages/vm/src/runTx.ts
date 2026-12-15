@@ -57,7 +57,6 @@ const debugGas = debugDefault('vm:tx:gas')
 
 const DEFAULT_HEADER = createBlockHeader()
 
-let enableProfiler = false
 const initLabel = 'TVM journal init, access reporting, fee validation'
 const balanceNonceLabel = 'Balance/Nonce checks and update'
 const executionLabel = 'Execution'
@@ -225,20 +224,6 @@ export async function runTx(vm: VM, opts: RunTxOpts): Promise<RunTxResult> {
       ? opts.tx.hash()
       : undefined)
 
-  if (vm['_opts'].profilerOpts?.reportAfterTx === true) {
-    enableProfiler = true
-  }
-
-  if (enableProfiler) {
-    const title = `Profiler run - Tx ${bytesToHex(opts.tx.hash())}`
-    // eslint-disable-next-line no-console
-    console.log(title)
-    // eslint-disable-next-line no-console
-    console.time(initLabel)
-    // eslint-disable-next-line no-console
-    console.time(entireTxLabel)
-  }
-
   if (opts.skipHardForkValidation !== true && opts.block !== undefined) {
     // If block and tx don't have a same hardfork, set tx hardfork to block
     if (opts.tx.common.hardfork() !== opts.block.common.hardfork()) {
@@ -275,76 +260,82 @@ export async function runTx(vm: VM, opts: RunTxOpts): Promise<RunTxResult> {
   // Start with clean transaction bookkeeping, preserving existing TRON accounts.
   await vm.tvm.journal.cleanup()
 
-  if (opts.reportAccessList === true) {
-    vm.tvm.journal.startReportingAccessList()
-  }
-
-  if (opts.reportPreimages === true) {
-    vm.tvm.journal.startReportingPreimages!()
-  }
-
-  await vm.tvm.journal.checkpoint()
-  if (vm.DEBUG) {
-    debug('-'.repeat(100))
-    debug(`tx checkpoint`)
-  }
-
-  // Typed transaction specific setup tasks
-  if (opts.tx.supports(Capability.EIP2718TypedTransaction) && vm.common.isActivatedEIP(2718)) {
-    // Is it an Access List transaction?
-    if (!vm.common.isActivatedEIP(2930)) {
-      await vm.tvm.journal.revert()
-      const msg = _errorMsg(
-        'Cannot run transaction: EIP 2930 is not activated.',
-        vm,
-        opts.block,
-        opts.tx,
-      )
-      throw EthereumJSErrorWithoutCode(msg)
-    }
-    if (opts.tx.supports(Capability.EIP1559FeeMarket) && !vm.common.isActivatedEIP(1559)) {
-      await vm.tvm.journal.revert()
-      const msg = _errorMsg(
-        'Cannot run transaction: EIP 1559 is not activated.',
-        vm,
-        opts.block,
-        opts.tx,
-      )
-      throw EthereumJSErrorWithoutCode(msg)
+  const checkpointDepth = vm.tvm.journal.checkpointDepth
+  let profiling = false
+  try {
+    if (opts.reportAccessList === true) {
+      vm.tvm.journal.startReportingAccessList()
     }
 
-    // Preserve requested access-list diagnostics without transaction prewarming.
-    const reported = vm.tvm.journal.accessList
-    if (reported !== undefined) {
-      for (const [addressBytes, slotBytesList] of (opts.tx as AccessList2930Tx).accessList) {
-        const address = bytesToUnprefixedHex(addressBytes)
-        let slots = reported.get(address)
-        if (slots === undefined) {
-          slots = new Set()
-          reported.set(address, slots)
+    if (opts.reportPreimages === true) {
+      vm.tvm.journal.startReportingPreimages!()
+    }
+
+    await vm.tvm.journal.checkpoint()
+    if (vm.DEBUG) {
+      debug('-'.repeat(100))
+      debug(`tx checkpoint`)
+    }
+    // Typed transaction specific setup tasks
+    if (opts.tx.supports(Capability.EIP2718TypedTransaction) && vm.common.isActivatedEIP(2718)) {
+      // Is it an Access List transaction?
+      if (!vm.common.isActivatedEIP(2930)) {
+        const msg = _errorMsg(
+          'Cannot run transaction: EIP 2930 is not activated.',
+          vm,
+          opts.block,
+          opts.tx,
+        )
+        throw EthereumJSErrorWithoutCode(msg)
+      }
+      if (opts.tx.supports(Capability.EIP1559FeeMarket) && !vm.common.isActivatedEIP(1559)) {
+        const msg = _errorMsg(
+          'Cannot run transaction: EIP 1559 is not activated.',
+          vm,
+          opts.block,
+          opts.tx,
+        )
+        throw EthereumJSErrorWithoutCode(msg)
+      }
+
+      // Preserve requested access-list diagnostics without transaction prewarming.
+      const reported = vm.tvm.journal.accessList
+      if (reported !== undefined) {
+        for (const [addressBytes, slotBytesList] of (opts.tx as AccessList2930Tx).accessList) {
+          const address = bytesToUnprefixedHex(addressBytes)
+          let slots = reported.get(address)
+          if (slots === undefined) {
+            slots = new Set()
+            reported.set(address, slots)
+          }
+          for (const storageKey of slotBytesList) slots.add(bytesToUnprefixedHex(storageKey))
         }
-        for (const storageKey of slotBytesList) slots.add(bytesToUnprefixedHex(storageKey))
       }
     }
-  }
 
-  try {
-    const result = await _runTx(vm, opts, rootTransactionId)
+    profiling = vm['_opts'].profilerOpts?.reportAfterTx === true
+    if (profiling) {
+      const title = `Profiler run - Tx ${bytesToHex(opts.tx.hash())}`
+      // eslint-disable-next-line no-console
+      console.log(title)
+      // eslint-disable-next-line no-console
+      console.time(initLabel)
+      // eslint-disable-next-line no-console
+      console.time(entireTxLabel)
+    }
+    const result = await _runTx(vm, opts, rootTransactionId, profiling)
     await vm.tvm.journal.commit()
     if (vm.DEBUG) {
       debug(`tx checkpoint committed`)
     }
     return result
-  } catch (e: any) {
-    await vm.tvm.journal.revert()
-    if (vm.DEBUG) {
-      debug(`tx checkpoint reverted`)
-    }
-    throw e
+  } catch (error) {
+    while (vm.tvm.journal.checkpointDepth > checkpointDepth) await vm.tvm.journal.revert()
+    throw error
   } finally {
-    vm.tvm.journal.cleanJournal()
+    await vm.tvm.journal.cleanup()
     vm.tvm.stateManager.originalStorageCache.clear()
-    if (enableProfiler) {
+    if (profiling) {
       // eslint-disable-next-line no-console
       console.timeEnd(entireTxLabel)
       const logs = (vm.tvm as TVM).getPerformanceLogs()
@@ -363,6 +354,7 @@ async function _runTx(
   vm: VM,
   opts: RunTxOpts,
   rootTransactionId: Uint8Array | undefined,
+  enableProfiler: boolean,
 ): Promise<RunTxResult> {
   const state = vm.stateManager
   const { tx, block } = opts
@@ -678,6 +670,7 @@ async function _runTx(
   }
 
   const results = (await vm.tvm.runCall({
+    isTransaction: true,
     block,
     gasPrice,
     caller,

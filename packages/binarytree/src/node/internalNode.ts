@@ -15,8 +15,12 @@ export class InternalBinaryNode {
   }
 
   static fromRawNode(rawNode: Uint8Array[]): InternalBinaryNode {
-    const nodeType = rawNode[0][0]
-    if (nodeType !== BinaryNodeType.Internal) {
+    if (
+      rawNode.length === 0 ||
+      !(rawNode[0] instanceof Uint8Array) ||
+      rawNode[0].length !== 1 ||
+      rawNode[0][0] !== BinaryNodeType.Internal
+    ) {
       throw EthereumJSErrorWithoutCode('Invalid node type')
     }
 
@@ -28,7 +32,26 @@ export class InternalBinaryNode {
     const [, leftChildHash, rightChildHash, leftChildRawPath, rightChildRawPath] = rawNode
 
     const decodeChild = (hash: Uint8Array, rawPath: Uint8Array): ChildBinaryNode | null => {
-      if (hash.length === 0) return null
+      if (!(hash instanceof Uint8Array)) {
+        throw EthereumJSErrorWithoutCode('Invalid child hash')
+      }
+      if (hash.length === 0) {
+        if (!(rawPath instanceof Uint8Array) || rawPath.length !== 0) {
+          throw EthereumJSErrorWithoutCode('Invalid empty child path')
+        }
+        return null
+      }
+      if (hash.length !== 32) {
+        throw EthereumJSErrorWithoutCode('Invalid child hash length: expected 32 bytes')
+      }
+      if (hash.every((byte) => byte === 0)) {
+        throw EthereumJSErrorWithoutCode(
+          'Invalid child hash: zero hash is reserved for an empty child',
+        )
+      }
+      if (!(rawPath instanceof Uint8Array)) {
+        throw EthereumJSErrorWithoutCode('Invalid RLP encoding for child path')
+      }
       const decoded = RLP.decode(rawPath)
 
       if (!Array.isArray(decoded) || decoded.length !== 2) {
@@ -37,11 +60,17 @@ export class InternalBinaryNode {
 
       const [encodedLength, encodedPath] = decoded as Uint8Array[]
 
-      if (encodedLength.length !== 1) {
+      if (!(encodedLength instanceof Uint8Array) || encodedLength.length !== 1) {
         throw EthereumJSErrorWithoutCode('Invalid path length encoding')
+      }
+      if (!(encodedPath instanceof Uint8Array)) {
+        throw EthereumJSErrorWithoutCode('Invalid path encoding')
       }
 
       const pathLength = encodedLength[0]
+      if (encodedPath.length !== Math.ceil(pathLength / 8)) {
+        throw EthereumJSErrorWithoutCode('Invalid path length encoding')
+      }
       const path = bytesToBits(encodedPath, pathLength)
 
       return { hash, path }
@@ -51,6 +80,10 @@ export class InternalBinaryNode {
       decodeChild(leftChildHash, leftChildRawPath),
       decodeChild(rightChildHash, rightChildRawPath),
     ]
+
+    if (children[0] === null && children[1] === null) {
+      throw EthereumJSErrorWithoutCode('Invalid internal node: must contain at least one child')
+    }
 
     return new InternalBinaryNode({ children })
   }

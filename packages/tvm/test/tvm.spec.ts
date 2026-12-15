@@ -1,4 +1,4 @@
-import { assert, describe, expect, it } from 'vitest'
+import { assert, describe, expect, it, vi } from 'vitest'
 
 import { Common, TronMainnet } from '@tvmjs/common'
 import {
@@ -6,17 +6,152 @@ import {
   Address,
   bytesToBigInt,
   bytesToHex,
+  createZeroAddress,
   generateTronContractAddress,
   generateTronCreateAddress,
   hexToBytes,
 } from '@tvmjs/util'
 
+import { TronOutOfTimeError } from '../src/errors.ts'
 import { Message, TVMError, createTVM, paramsTVM } from '../src/index.ts'
 
 // TODO: This whole file was missing for quite some time and now (July 2024)
 // has been side introduced along another PR. We should add basic initialization
 // tests for options and the like.
 describe('initialization', () => {
+  it.each([false, true])(
+    'fully reverts a CREATE recipient host failure (token=%s)',
+    async (token) => {
+      const tvm = await createTVM()
+      const caller = new Address(new Uint8Array(20).fill(1))
+      const rootTransactionId = new Uint8Array(32).fill(2)
+      const recipient = new Address(generateTronContractAddress(rootTransactionId, caller.bytes))
+      const sender = new Account(0n, 100n)
+      sender.asset = { '1000001': 100n }
+      await tvm.stateManager.putAccount(caller, sender)
+      const failure = new Error('CREATE recipient write failed')
+      const put = tvm.stateManager.putAccount.bind(tvm.stateManager)
+      const spy = vi
+        .spyOn(tvm.stateManager, 'putAccount')
+        .mockImplementation(async (address, account) => {
+          await put(address, account)
+          if (
+            address.equals(recipient) &&
+            (token ? account?.getTokenBalance(1000001n) : account?.balance) === 1n
+          ) {
+            throw failure
+          }
+        })
+      const call = {
+        caller,
+        rootTransactionId,
+        data: hexToBytes('0x00'),
+        gasLimit: 100000n,
+        value: token ? 0n : 1n,
+        tokenId: token ? 1000001n : 0n,
+        tokenValue: token ? 1n : 0n,
+      }
+      try {
+        await expect(tvm.runCall(call)).rejects.toBe(failure)
+      } finally {
+        spy.mockRestore()
+      }
+      const restored = (await tvm.stateManager.getAccount(caller))!
+      assert.strictEqual(restored.balance, 100n)
+      assert.strictEqual(restored.nonce, 0n)
+      assert.strictEqual(restored.getTokenBalance(1000001n), 100n)
+      assert.isUndefined(await tvm.stateManager.getAccount(recipient))
+      assert.strictEqual(tvm.journal.checkpointDepth, 0)
+      assert.strictEqual(tvm.stateManager.checkpointDepth, 0)
+      const retry = await tvm.runCall(call)
+      assert.isUndefined(retry.execResult.exceptionError)
+      assert.strictEqual((await tvm.stateManager.getAccount(caller))?.nonce, 1n)
+    },
+  )
+
+  it.each([
+    ['sender', false],
+    ['recipient', false],
+    ['sender', true],
+    ['recipient', true],
+  ] as const)(
+    'rolls back CALL balances and nonce on a host %s write failure (token=%s)',
+    async (side, token) => {
+      const tvm = await createTVM()
+      const caller = new Address(hexToBytes('0x0000000000000000000000000000000000000108'))
+      const recipient = new Address(hexToBytes('0x0000000000000000000000000000000000000109'))
+      const sender = new Account(0n, 100n)
+      sender.asset = { '1000001': 100n }
+      await tvm.stateManager.putAccount(caller, sender)
+      await tvm.stateManager.putAccount(recipient, new Account())
+      const failure = new Error('host account write failed')
+      const put = tvm.stateManager.putAccount.bind(tvm.stateManager)
+      const target = side === 'sender' ? caller : recipient
+      const expected = side === 'sender' ? 99n : 1n
+      let injected = false
+      const spy = vi
+        .spyOn(tvm.stateManager, 'putAccount')
+        .mockImplementation(async (address, account) => {
+          await put(address, account)
+          if (
+            !injected &&
+            address.equals(target) &&
+            (token ? account?.getTokenBalance(1000001n) : account?.balance) === expected
+          ) {
+            injected = true
+            throw failure
+          }
+        })
+      try {
+        await expect(
+          tvm.runCall({
+            caller,
+            to: recipient,
+            value: token ? 0n : 1n,
+            tokenId: token ? 1000001n : 0n,
+            tokenValue: token ? 1n : 0n,
+            gasLimit: 100000n,
+          }),
+        ).rejects.toBe(failure)
+      } finally {
+        spy.mockRestore()
+      }
+      assert.isTrue(injected)
+      const restored = (await tvm.stateManager.getAccount(caller))!
+      assert.strictEqual(restored.balance, 100n)
+      assert.strictEqual(restored.nonce, 0n)
+      assert.strictEqual(restored.getTokenBalance(1000001n), 100n)
+      assert.strictEqual((await tvm.stateManager.getAccount(recipient))?.balance, 0n)
+      assert.strictEqual(
+        (await tvm.stateManager.getAccount(recipient))?.getTokenBalance(1000001n),
+        0n,
+      )
+    },
+  )
+
+  it.each([
+    [2n, 0n, TVMError.errorMessages.INSUFFICIENT_BALANCE],
+    [1n, 1n, TVMError.errorMessages.INSUFFICIENT_TOKEN_BALANCE],
+  ] as const)(
+    'returns a deployment failure for insufficient funds (%s, %s)',
+    async (value, tokenValue, error) => {
+      const tvm = await createTVM()
+      const caller = new Address(new Uint8Array(20))
+      await tvm.stateManager.putAccount(caller, new Account(0n, 1n))
+      const result = await tvm.runCall({
+        caller,
+        value,
+        tokenId: tokenValue > 0n ? 1000001n : 0n,
+        tokenValue,
+        rootTransactionId: new Uint8Array(32),
+      })
+      assert.strictEqual(result.execResult.exceptionError?.error, error)
+      const account = await tvm.stateManager.getAccount(caller)
+      assert.strictEqual(account?.balance, 1n)
+      assert.strictEqual(account?.nonce, 1n)
+    },
+  )
+
   it('basic initialization', async () => {
     const tvm = await createTVM()
     assert.notProperty(tvm, 'allowUnlimitedContractSize')
@@ -309,6 +444,46 @@ describe('initialization', () => {
     assert.strictEqual((await tvm.stateManager.getAccount(recipient))?.balance, 0n)
     assert.strictEqual((tvm.journal as any).journalHeight, journalHeight)
     assert.strictEqual((tvm.transientStorage as any)._indices.length, transientStorageDepth)
+  })
+
+  it('ignores a full-width output offset when CALL requests zero bytes', async () => {
+    const tvm = await createTVM()
+    const to = new Address(new Uint8Array(20).fill(3))
+    await tvm.stateManager.putCode(to, hexToBytes('0x60016000f3')) // Return one byte.
+    const result = await tvm.runCode({
+      code: hexToBytes(`0x60007f${'ff'.repeat(32)}60006000600073${'03'.repeat(20)}61fffff100`),
+      gasLimit: 100_000n,
+    })
+    assert.isUndefined(result.exceptionError)
+    assert.strictEqual(result.runState!.stack.peek()[0], 1n)
+    assert.strictEqual(result.runState!.memoryWordCount, 0n)
+  })
+
+  it('clears top-level transient storage after an OUT_OF_TIME failure', async () => {
+    const tvm = await createTVM()
+    const to = createZeroAddress()
+    const execute = vi.spyOn(tvm as any, '_executeCall').mockImplementationOnce(async () => {
+      tvm.transientStorage.put(to, new Uint8Array(32), Uint8Array.of(42))
+      throw new TronOutOfTimeError('test timeout')
+    })
+    try {
+      const result = await tvm.runCall({ to, gasLimit: 100_000n, depth: 1 })
+      assert.strictEqual(
+        result.execResult.exceptionError?.error,
+        TVMError.errorMessages.OUT_OF_TIME,
+      )
+      // Revert alone would leave an explicit zero slot behind.
+      assert.deepEqual(tvm.transientStorage.toJSON(), {})
+    } finally {
+      execute.mockRestore()
+    }
+  })
+
+  it('clears transient storage after a direct runCode invocation', async () => {
+    const tvm = await createTVM()
+    const result = await tvm.runCode({ code: hexToBytes('0x600060015d00') })
+    assert.isUndefined(result.exceptionError)
+    assert.deepEqual(tvm.transientStorage.toJSON(), {})
   })
 
   it('restores journal bookkeeping when the StateManager checkpoint rejects', async () => {

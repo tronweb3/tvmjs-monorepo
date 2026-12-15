@@ -1,4 +1,4 @@
-import { bytesToHex, hexToBytes } from '@tvmjs/util'
+import { DEFAULT_TRON_ACTIVE_OPERATIONS, bytesToHex, hexToBytes } from '@tvmjs/util'
 import { TronWeb, utils } from 'tronweb'
 import { INT64_MAX } from '../../intBounds.ts'
 
@@ -14,8 +14,7 @@ import type { SignedTronTx, TronContractJSON } from './wallet/types.ts'
  * The operations bitmap a fresh account's active permission carries: every
  * contract type an ordinary account may sign for.
  */
-export const DEFAULT_ACTIVE_OPERATIONS =
-  '7fff1fc0033ec30f000000000000000000000000000000000000000000000000'
+export const DEFAULT_ACTIVE_OPERATIONS = DEFAULT_TRON_ACTIVE_OPERATIONS
 
 /** `Permission.PermissionType` as declared in `core/Tron.proto` */
 export const PERMISSION_TYPE = { Owner: 0, Witness: 1, Active: 2 } as const
@@ -38,7 +37,7 @@ export interface Permission {
 }
 
 /**
- * Accounts store their permission set in the account record. The wire states
+ * Accounts store their permission set in the state trie. The wire states
  * owner, witness and active in three separate fields; the account model here
  * has one list, so the three are told apart by `type` and `id` — the same two
  * values the protobuf carries on every permission anyway.
@@ -59,7 +58,7 @@ function storedPermissions(stored: StoredPermission[] | undefined): Permission[]
   }))
 }
 
-/** the account-record shape the state manager round-trips */
+/** The Account permission shape after normalizing int64s to bigint. */
 interface StoredPermission {
   type: number
   id: number
@@ -93,18 +92,19 @@ function defaultPermissions(owner: Address): Permission[] {
 }
 
 /** only what is stored, with no default synthesis */
-export function storedPermissionsOnly(node: NodeCore, owner: Address): Permission[] {
-  return storedPermissions(node.storedPermissionsOf(owner) as StoredPermission[] | undefined)
+export async function storedPermissionsOnly(node: NodeCore, owner: Address): Promise<Permission[]> {
+  return storedPermissions(await node.storedPermissionsOf(owner))
 }
 
-/** every permission this account holds, defaults included */
+/** Stored permissions plus AccountCapsule's owner-only fallback for bare accounts. */
 export async function permissionsOf(node: NodeCore, owner: Address): Promise<Permission[]> {
-  // an account that does not exist has no permissions to report either way
+  // Preserve the unsigned builder's default policy for not-yet-created owners;
+  // broadcast and account queries check account existence before using it.
   if ((await node.getAccount(owner)) === undefined) return defaultPermissions(owner)
-  const stored = storedPermissions(
-    node.storedPermissionsOf(owner) as StoredPermission[] | undefined,
-  )
-  return stored.length > 0 ? stored : defaultPermissions(owner)
+  const stored = await storedPermissionsOnly(node, owner)
+  return stored.some((permission) => permission.id === 0)
+    ? stored
+    : [defaultPermissions(owner)[0], ...stored]
 }
 
 /** the permission a given id names, or undefined when the account has no such id */

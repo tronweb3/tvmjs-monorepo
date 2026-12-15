@@ -39,7 +39,7 @@ export function createLegacyTxFromBytesArray(values: TxValuesArray, opts: TxOpti
     ;[nonce, gasPrice, gasLimit, to, value, tokenId, tokenValue, data, v, r, s] = values
   }
 
-  validateNoLeadingZeroes({ nonce, gasPrice, gasLimit, value, v, r, s })
+  validateNoLeadingZeroes({ nonce, gasPrice, gasLimit, value, tokenId, tokenValue, v, r, s })
 
   return new LegacyTx(
     {

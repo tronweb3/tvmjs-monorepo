@@ -28,7 +28,7 @@ import type { PrecompileFunc, PrecompileInput } from './types.ts'
 
 interface PrecompileEntry {
   address: string
-  check: PrecompileAvailabilityCheckTypeEIP
+  check: { type: PrecompileAvailabilityCheck; param: number }
   precompile: PrecompileFunc
   name: string
 }
@@ -42,12 +42,8 @@ export type PrecompileAvailabilityCheck =
 
 export const PrecompileAvailabilityCheck = {
   EIP: 'eip',
+  Proposal: 'proposal',
 } as const
-
-interface PrecompileAvailabilityCheckTypeEIP {
-  type: typeof PrecompileAvailabilityCheck.EIP
-  param: number
-}
 const BYTES_19 = '00000000000000000000000000000000000000'
 const ripemdPrecompileAddress = BYTES_19 + '03'
 
@@ -208,8 +204,8 @@ const precompileEntries: PrecompileEntry[] = [
   {
     address: '0000000000000000000000000000000000000100',
     check: {
-      type: PrecompileAvailabilityCheck.EIP,
-      param: 7951,
+      type: PrecompileAvailabilityCheck.Proposal,
+      param: 96,
     },
     precompile: precompile100,
     name: 'P256VERIFY (0x100)',
@@ -295,7 +291,11 @@ function getActivePrecompiles(
     if (precompileMap.has(entry.address)) {
       continue
     }
-    if (common.isActivatedEIP(entry.check.param)) {
+    const active =
+      entry.check.type === PrecompileAvailabilityCheck.Proposal
+        ? common.isActivatedProposal(entry.check.param)
+        : common.isActivatedEIP(entry.check.param)
+    if (active) {
       precompileMap.set(entry.address, entry.precompile)
     }
   }

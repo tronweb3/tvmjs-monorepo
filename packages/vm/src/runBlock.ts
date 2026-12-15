@@ -145,6 +145,7 @@ export async function runBlock(vm: VM, opts: RunBlockOpts): Promise<RunBlockResu
   }
 
   // Checkpoint state
+  const checkpointDepth = vm.tvm.journal.checkpointDepth
   await vm.tvm.journal.checkpoint()
   if (vm.DEBUG) {
     debug(`block checkpoint`)
@@ -275,8 +276,13 @@ export async function runBlock(vm: VM, opts: RunBlockOpts): Promise<RunBlockResu
         debug(`Binary tree post state verification succeeded`)
       }
     }
+    await vm.tvm.journal.commit()
   } catch (err) {
-    await vm.tvm.journal.revert()
+    // A failed commit may already have consumed this block's checkpoint, while a
+    // failed inner revert can leave nested layers open above checkpointDepth.
+    while (vm.tvm.journal.checkpointDepth > checkpointDepth) {
+      await vm.tvm.journal.revert()
+    }
     if (vm.DEBUG) {
       debug(`block checkpoint reverted`)
     }
@@ -287,11 +293,6 @@ export async function runBlock(vm: VM, opts: RunBlockOpts): Promise<RunBlockResu
     throw err
   }
 
-  // Persist state. Deliberately outside the rollback catch above: the StateManager pops the
-  // underlying trie checkpoint before it can fail on a DB write or flush, so reverting a failed
-  // commit would target a checkpoint that no longer exists and mask the original error with
-  // 'trying to revert when not checkpointed'. Only pre-commit failures are rolled back.
-  await vm.tvm.journal.commit()
   if (vm.DEBUG) {
     debug(`block checkpoint committed`)
   }

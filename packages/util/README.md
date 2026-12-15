@@ -1,4 +1,4 @@
-# @tvmjs/util `1.2.0`
+# @tvmjs/util `1.3.0`
 
 v1.2.0 removes the Blob and KZG modules, their public helpers and dedicated dependencies. Generic hashes, signatures, bytes and TRON address tools remain available. See [Blob migration and affected packages](../common/README.md#blob-removal-in-v120).
 
@@ -63,6 +63,13 @@ const address = generateTronAddress2(deployer, salt, initCode)
 ## Module: [account](src/account.ts)
 
 Class representing an `Account` and providing private/public key and address-related functionality (creation, validation, conversion). It is not recommended to use this constructor directly. Instead use the static factory methods to assist in creating an Account from varying data types.
+
+Permission thresholds and key weights accept `number | bigint`. Use `bigint`
+above `Number.MAX_SAFE_INTEGER`; unsafe numbers and values outside a non-negative
+int64 are rejected during serialization. RLP preserves the existing layout and
+bytes for safe values. Decoding returns numbers for safe values and bigints for
+larger values; use `BigInt(value)` before arithmetic. `createDefaultTronPermissions(address)`
+creates independent owner/active permissions for a normal 20-byte account address.
 
 ```ts
 // ./examples/account.ts

@@ -1,0 +1,241 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "allowHardenResourceCalculation": true,
+    "unfreezeDelayDays": 14,
+    "precision": "1000000",
+    "windowSizePrecision": "1000"
+  },
+  "cases": [
+    {
+      "name": "normal fixed usage",
+      "operation": "fixed",
+      "usage": "1000",
+      "added": "500",
+      "lastSlot": "9990",
+      "nowSlot": "9995"
+    },
+    {
+      "name": "partial recovery",
+      "operation": "fixed",
+      "usage": "279",
+      "added": "279",
+      "lastSlot": "1000",
+      "nowSlot": "1060"
+    },
+    {
+      "name": "complete recovery",
+      "operation": "fixed",
+      "usage": "279",
+      "added": "0",
+      "lastSlot": "0",
+      "nowSlot": "28800"
+    },
+    {
+      "name": "valid intermediate large product",
+      "operation": "fixed",
+      "usage": "300000000000",
+      "added": "100",
+      "lastSlot": "9990",
+      "nowSlot": "9995"
+    },
+    {
+      "name": "large usage with double decay",
+      "operation": "fixed",
+      "usage": "92233720368547758",
+      "added": "100",
+      "lastSlot": "9990",
+      "nowSlot": "9995"
+    },
+    {
+      "name": "average overflow",
+      "operation": "fixed",
+      "usage": "922337203685477580",
+      "added": "1",
+      "lastSlot": "9990",
+      "nowSlot": "9995"
+    },
+    {
+      "name": "overflow checked before expiry",
+      "operation": "fixed",
+      "usage": "922337203685477580",
+      "added": "1",
+      "lastSlot": "0",
+      "nowSlot": "28800"
+    },
+    {
+      "name": "unchecked long average sum",
+      "operation": "fixed",
+      "usage": "200000000000000000",
+      "added": "200000000000000000",
+      "lastSlot": "0",
+      "nowSlot": "0"
+    },
+    {
+      "name": "fractional quota False",
+      "operation": "global",
+      "balance": "1999999",
+      "limit": "1000",
+      "weight": "3",
+      "v2": false
+    },
+    {
+      "name": "large exact quota False",
+      "operation": "global",
+      "balance": "1000001",
+      "limit": "9007199254740991",
+      "weight": "1",
+      "v2": false
+    },
+    {
+      "name": "quota overflow False",
+      "operation": "global",
+      "balance": "9223372036854775807",
+      "limit": "9007199254740991",
+      "weight": "1",
+      "v2": false
+    },
+    {
+      "name": "half window account False",
+      "operation": "account",
+      "usage": "1000",
+      "added": "100",
+      "lastSlot": "0",
+      "nowSlot": "14400",
+      "receiverusage": "2000",
+      "receiverlastSlot": "14400",
+      "receiverwindow": "20000",
+      "receiveroptimized": false,
+      "v2": false
+    },
+    {
+      "name": "half window merge False",
+      "operation": "merge",
+      "usage": "1000",
+      "added": "100",
+      "lastSlot": "0",
+      "nowSlot": "14400",
+      "receiverusage": "2000",
+      "receiverlastSlot": "14400",
+      "receiverwindow": "20000",
+      "receiveroptimized": false,
+      "v2": false
+    },
+    {
+      "name": "zero usage resets window False",
+      "operation": "account",
+      "usage": "0",
+      "added": "100",
+      "lastSlot": "0",
+      "nowSlot": "14400",
+      "v2": false
+    },
+    {
+      "name": "large account usage False",
+      "operation": "account",
+      "usage": "92233720368547758",
+      "added": "100",
+      "lastSlot": "9990",
+      "nowSlot": "9995",
+      "v2": false
+    },
+    {
+      "name": "fractional quota True",
+      "operation": "global",
+      "balance": "1999999",
+      "limit": "1000",
+      "weight": "3",
+      "v2": true
+    },
+    {
+      "name": "large exact quota True",
+      "operation": "global",
+      "balance": "1000001",
+      "limit": "9007199254740991",
+      "weight": "1",
+      "v2": true
+    },
+    {
+      "name": "quota overflow True",
+      "operation": "global",
+      "balance": "9223372036854775807",
+      "limit": "9007199254740991",
+      "weight": "1",
+      "v2": true
+    },
+    {
+      "name": "half window account True",
+      "operation": "account",
+      "usage": "1000",
+      "added": "100",
+      "lastSlot": "0",
+      "nowSlot": "14400",
+      "receiverusage": "2000",
+      "receiverlastSlot": "14400",
+      "receiverwindow": "20000000",
+      "receiveroptimized": true,
+      "v2": true
+    },
+    {
+      "name": "half window merge True",
+      "operation": "merge",
+      "usage": "1000",
+      "added": "100",
+      "lastSlot": "0",
+      "nowSlot": "14400",
+      "receiverusage": "2000",
+      "receiverlastSlot": "14400",
+      "receiverwindow": "20000000",
+      "receiveroptimized": true,
+      "v2": true
+    },
+    {
+      "name": "zero usage resets window True",
+      "operation": "account",
+      "usage": "0",
+      "added": "100",
+      "lastSlot": "0",
+      "nowSlot": "14400",
+      "v2": true
+    },
+    {
+      "name": "large account usage True",
+      "operation": "account",
+      "usage": "92233720368547758",
+      "added": "100",
+      "lastSlot": "9990",
+      "nowSlot": "9995",
+      "v2": true
+    },
+    {
+      "name": "recovery in short window",
+      "operation": "recovery",
+      "usage": "1000",
+      "window": "10000",
+      "lastSlot": "0",
+      "nowSlot": "5000"
+    },
+    {
+      "name": "recovery in optimized window",
+      "operation": "recovery",
+      "usage": "1000",
+      "window": "10000000",
+      "optimized": true,
+      "lastSlot": "0",
+      "nowSlot": "5000"
+    },
+    {
+      "name": "subslot optimized window fallback",
+      "operation": "recovery",
+      "usage": "1000",
+      "window": "999",
+      "optimized": true,
+      "lastSlot": "0",
+      "nowSlot": "5000"
+    }
+  ]
+}

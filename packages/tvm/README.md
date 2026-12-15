@@ -1,10 +1,10 @@
-<!-- cspell:ignore blockhashes Fusaka prehash subarray CALLDATACOPY CODECOPY dataloadn datasize datacopy -->
+<!-- cspell:ignore blockhashes Fusaka prehash subarray CALLDATACOPY CODECOPY dataloadn datasize datacopy selfdestructed -->
 
 # @tvmjs/tvm
 
 EIP-170 runtime limits and EIP-3860 initcode limits/metering are removed. Omit `allowUnlimitedContractSize` and `allowUnlimitedInitCodeSize`; either key now throws, even with `false` or `undefined`. The corresponding instance properties, size parameters and error identifiers are removed. Code deposit, memory and CREATE2 hashing still consume Energy. See [contract size migration](../common/README.md#contract-size-configuration-in-v120).
 
-v1.2.0 removes Blob execution context and BLOBHASH/BLOBBASEFEE implementations. Passing `blobVersionedHashes` to a Message, `runCall()` or `runCode()` now throws. TRON Token opcodes and the multi-sign precompile at `0x0a` are preserved. See [Blob migration and affected packages](../common/README.md#blob-removal-in-v120).
+v1.2.0 removes Ethereum Blob execution context and BLOBHASH/BLOBBASEFEE implementations. v1.3.0 restores TRON's zero-valued compatibility instructions only when Proposal 89 is enabled. Passing `blobVersionedHashes` to a Message, `runCall()` or `runCode()` still throws. TRON Token opcodes and the multi-sign precompile at `0x0a` are preserved. See [Blob migration and affected packages](../common/README.md#blob-removal-in-v120).
 
 Caller-supplied block contexts with `parentBeaconBlockRoot` or `parent_beacon_block_root` are rejected before execution. EIP-4788 cannot be activated. See [Beacon root migration](../common/README.md#beacon-root-removal-in-v120).
 
@@ -140,6 +140,94 @@ This library by default uses JavaScript implementations for the basic standard c
 
 ## TRON Energy accounting
 
+### Proposal 89 (Blob compatibility instructions)
+
+Enable `activatedProposals: [89]` to select TRON's BLOBHASH (`0x49`, 3 Energy)
+and BLOBBASEFEE (`0x4a`, 2 Energy). BLOBHASH consumes one stack index and pushes
+zero for every index; BLOBBASEFEE pushes zero without consuming an argument.
+Normal stack bounds and Energy limits apply. Both opcodes are invalid when
+Proposal 89 is disabled, including when Proposal 96 is enabled alone.
+
+The existing defaults are unchanged. For example, a client can set
+`runtime.common.activatedProposals: [65, 89, 96]` to add these instructions while
+retaining the default proposal flags; supplied lists replace the defaults.
+This feature does not enable Blob transactions, KZG, message hashes or block
+Blob gas fields. EIPs 4844 and 7516 remain unsupported.
+
+[103 captured Java P95/P89 cases](./test/testdata/javaTronHistory.json)
+include 64 P89 VM cases across P89/P96 combinations, 23 history-runtime cases
+and 16 installation/store cases. TVM tests replay the 87 execution cases on
+three TRON networks and Simple/cached-prefixed Merkle state, checking exact
+Energy, return bytes, storage and rollback. Boundary cases cover empty/full
+stacks, exact Energy limits and parent continuation after child failure.
+The history bytecode checks read windows, wrapped/unwritten slots, calldata
+length and its system-caller write branch. Repeated fixed-version Java captures
+are identical. Client tests validate installation/store results and native
+receipts/trace; this does not establish governance, full wallet settlement,
+physical-root compatibility or machine-time CPU limits.
+
+### Proposal 96 (Osaka)
+
+`Common({ chain: TronMainnet, activatedProposals: [96] })` selects the supported
+Osaka subset: CLZ, MODEXP, P256VERIFY and signature input validation. This does
+not mutate Common's EIP list. The existing explicit `eips: [7939]` CLZ option
+remains available independently. VOTEWITNESS/resource operations are not implemented.
+
+| MODEXP behavior | P96 disabled | P96 enabled |
+| --- | --- | --- |
+| Pricing | Old multiplication complexity × adjusted exponent length ÷ 20, no minimum | TIP-7883, minimum 500 Energy |
+| Argument lengths | Legacy int32-saturated lengths | At most 1024 bytes each; longer input fails the call frame |
+| Zero modulus | Empty output | `modLen` zero bytes |
+| Empty base/modulus with exponent longer than 1024 bytes | Whole-transaction `OUT_OF_TIME` from fork 4.8.1.1 | Call-frame failure from the argument cap |
+
+P256VERIFY at `0x100` charges 6900 Energy, accepts exactly 160 input bytes,
+returns a 32-byte `1` for a valid signature and empty output for invalid inputs.
+Below 6900 Energy the call fails. CLZ charges 5 Energy plus instruction setup.
+The default client enables P96; plain `new Common({ chain: TronMainnet })` does
+not. The client also explicitly selects CLZ through EIP-7939 by default, so
+testing CLZ's P96 gate alone requires `eips: []` alongside the proposal list.
+
+[184 captured Java cases](./test/testdata/javaTronOsaka.json), with
+[fixed inputs](./test/testdata/javaTronOsakaInputs.json), validate both settings
+against v4.8.2.3 (`5c449a18…`). They cover MODEXP pricing segments, zero/truncated
+arguments, 1024/1025-byte and exact Energy boundaries, saturated lengths,
+P256 valid/high-s/invalid signatures, CLZ, and parent-frame storage/REVERT.
+The legacy large-exponent guard consumes the full transaction budget;
+Osaka length rejection consumes the child's forwarded budget and lets its
+parent continue. Repeated Java captures are identical. Node/Chromium replay
+these results across three TRON presets and Simple/cached-prefixed Merkle
+state. Source, collector, image, JDK, Gradle and dependency hashes accompany
+the results. Java ran the real precompiles and VM with real RepositoryImpl
+state; wallet fees/resource envelopes and physical state roots are excluded.
+Separate [signature captures](./test/testdata/javaTronSignatures.json) validate
+0x09/0x0a input checks and permission lookup. These sets do not establish
+complete Osaka compatibility.
+
+### Proposal 99 (full-slot storage)
+
+Select `activatedProposals: [65, 99]` to explicitly declare the new-state
+full-slot storage profile while retaining Proposal 65. TVM rejects explicit
+P99 before `forkVersion: '4.8.2.3'`. Existing defaults remain unchanged:
+omitting P99 still uses full 32-byte slots, including independently addressable
+slots `0` and `2^128`. It does not select Java's P99-off legacy row aliases or
+its same-transaction alias guard.
+
+45 captured cases from the fixed v4.8.2.3 Java RepositoryImpl/Storage and
+deployment VM cover contract versions 0/1, slot boundaries, zero values,
+reloads, nested commits/reverts, SLOAD/SSTORE Energy and failed execution.
+Node and Chromium replay these across Simple and Merkle state, with caching
+and storage-key prefixes. The comparison normalizes absent and zero rows to
+logical zero. It covers new state only; Java's physical keys, tombstones,
+state roots, old-row fallback and migration remain outside this scope.
+
+Separate Java captures retain the known P99-off differences: a later
+transaction reads `7` from slot `2^128` after slot `0 = 7`, and accessing
+both aliases in one transaction fails with `CPU timeout for storage check`.
+TVMJS keeps those slots independent and does not report this old mode as
+compatible.
+
+### Baseline Energy schedule
+
 The default schedule follows java-tron [GreatVoyage-v4.8.2 EnergyCost](https://github.com/tronprotocol/java-tron/blob/f8ff7c76f45ab41d9bb76922329657506819701b/actuator/src/main/java/org/tron/core/vm/EnergyCost.java). It uses version-0 call forwarding, no dynamic Energy penalty, the original memory instruction schedule, and the SELFDESTRUCT restriction already selected by this profile. These are execution settings, not a claim about the current governance state of a network.
 
 | Operation | Energy |
@@ -182,6 +270,38 @@ Remove these retired keys from consumers of the public `paramsTVM` dictionary:
 The empty `1716` parameter group is also removed. Use `sloadGas`, `sstoreSetGas` and `sstoreResetGas` for the current TRON schedule. Supplying retired keys as custom parameters does not enable net metering, storage refunds or EIP-2929. Other entries in shared parameter groups remain available, including address costs used by the retained, inactive EOF implementation.
 
 `TVMError.errorMessages.CODESTORE_OUT_OF_GAS` is removed. Handle `OUT_OF_GAS` for insufficient code-deposit Energy; the failed creation is reverted, including storage, logs and value transfers. Internal CREATE/CREATE2 returns zero when the child fails.
+
+## Whole-transaction failures (OUT_OF_TIME)
+
+java-tron rejects some deterministic conditions with `OutOfTimeException`, which fails the entire transaction rather than the current call frame. `runCall()` reproduces this: every frame reverts, and the result has `exceptionError.error === 'CPU timeout'` (`TVMError.errorMessages.OUT_OF_TIME`), java-tron's exact text in `exceptionError.detail`, and `executionGasUsed` equal to the whole gas limit. `runCode()` propagates `TronOutOfTimeError` to the caller instead.
+
+The guards follow `Common.forkVersion` (default `4.8.2.3`):
+
+| Condition | From fork | Detail |
+| --- | --- | --- |
+| 0x0a validateMultiSign receives the same signer under different signature bytes | 4.7.1 | `CPU timeout for 0x0a executing` |
+| MODEXP with empty base and modulus and an exponent longer than 1024 bytes | 4.8.1.1 | `CPU timeout for modExp executing` |
+| SELFDESTRUCT to a beneficiary already self-destructed in the transaction | 4.8.2.2 | `CPU timeout for SELFDESTRUCT with selfdestructed beneficiary` |
+| Top-level deployment with `runCall({ contractHashFields: true })`, any outcome except REVERT or an unaffordable code deposit | 4.8.2.2 | `CPU timeout for contract hash fields` |
+
+[189 captured Java cases](./test/testdata/javaTronGuards.json) include 27
+SELFDESTRUCT executions, 96 deployments and 66 protobuf-name checks at forks
+4.8.2.1, 4.8.2.2 and 4.8.2.3. TVM replays the execution cases across three
+networks and Simple/cached-prefixed Merkle state; client tests check broadcasts,
+receipts and trace. A reverted child does not retain its SELFDESTRUCT marker.
+The top-level deployment hash check and unaffordable code deposit retain
+constructor output, even though deployment state and logs revert. These
+captures cover VM/actuator behavior, not full wallet/resource settlement,
+physical roots or actual CPU deadlines.
+
+Before 4.7.1, a repeated 0x0a signer under different bytes adds its weight again, as java-tron did. Limits on actual CPU time are not modeled.
+
+Opcode Energy exhaustion keeps the `OUT_OF_GAS` error identifier and now
+sets `TVMError.detail` to Java's runtime message, including the opcode name,
+invocation limit, opcode charge and previously used Energy. Client receipts
+and constant-call errors expose that detail. Exact SSTORE failure messages
+are validated against real Java Manager transaction captures; this does not
+claim that every VM exception message has been mapped.
 
 ## Examples
 
@@ -239,7 +359,7 @@ This allows for both a standalone TVM instantiation with reasonable defaults as 
 
 The only supported execution profile is `Hardfork.Tron`. Capabilities are selected from `tronExecutionProfile` in `@tvmjs/common`; Ethereum block numbers, timestamps and hardfork names do not control TRON execution.
 
-Proposal 95/96 are supplied through `activatedProposals`. They retain their existing execution gates and do not imply complete java-tron Prague/Osaka support.
+Proposals 89/95/96/97/99 are supplied through `activatedProposals`. Proposal 89 controls the two zero-valued compatibility instructions. Proposal 96 selects the supported Osaka subset. Proposal 99 declares new-state full-slot storage compatibility; the client consumes P95/P97 for block history and resource accounting. These flags do not imply complete java-tron Cancun/Prague/Osaka support.
 
 ## Supported EIPs
 
@@ -268,6 +388,24 @@ The [TRON Energy schedule](#tron-energy-accounting) applies independently of Eth
 The TRON profile selects precompiles through explicit capabilities. The existing 0x01 through 0x08 implementations remain available, followed by TRON batch signature validation at 0x09 and multi-signature validation at 0x0a. Proposal 96 retains strict input checks for the TRON signature precompiles.
 
 Multi-signature validation at `0x0a` accepts at most 5 signatures and counts each recovered signer only once within that invocation. Batch validation at `0x09` accepts at most 16 signatures and returns individual verification results. These precompiles do not track messages across calls or transactions; contracts must enforce any required replay protection, such as a nonce or consumed-message record, in the signed payload and contract state.
+
+206 [captured Java signature cases](./test/testdata/javaTronSignatures.json)
+with [fixed inputs](./test/testdata/javaTronSignatureInputs.json) cover P96 on/off,
+permission lookup and int64 weights, missing accounts, owner fallback,
+identical/re-encoded signatures, the 4.7.1 fork, Energy boundaries and nested
+rollback. Both Java's constant and worker execution paths are included;
+machine-time CPU limits and wallet/resource-envelope fees are excluded.
+The captured inputs/results and raw output hash match across repeated runs.
+
+P96 checks the total ABI byte-length shape, without requiring canonical word
+offsets. Integer fields saturate at int32 max; byte offsets truncate to words.
+Signature extraction remains bounded to 65 bytes regardless of the declared
+ABI length. A `0x09` decoder error returns a zero word and charges for the
+calldata shape. A `0x0a` decoder error aborts the frame executing the CALL;
+an ancestor may catch that failed frame and continue. This differs from its
+duplicate-signer `OUT_OF_TIME`, which rolls back the entire transaction.
+Malformed input may therefore change return flags, Energy and rollback
+behavior compared with earlier TVMJS releases.
 
 See [the MODEXP example](./examples/precompiles/05-modexp.ts) for a direct call. BLS, KZG and optional Ethereum hardfork activation examples have been retired with their configuration entry points.
 
@@ -563,7 +701,7 @@ npm run test:node --workspace @tvmjs/tvm
 npm run test:browser --workspace @tvmjs/tvm
 ```
 
-Browser tests require a local Playwright Chromium installation. Both suites include the bundled MODEXP vectors and the Noble/MCL BLS helper vectors. BLS fixtures use JSON imports so Browser runs the same cases without a filesystem loader. Direct BLS/P256 helper tests do not enable those capabilities in the TRON execution profile.
+Browser tests require a local Playwright Chromium installation. Both suites include the bundled MODEXP vectors, Osaka gate/boundary cases and the Noble/MCL BLS helper vectors. BLS fixtures use JSON imports so Browser runs the same cases without a filesystem loader. BLS helper tests do not activate BLS capabilities; P256 tests cover both its helper and Proposal 96 registration.
 
 The v1.2.0 test migration follows these rules:
 

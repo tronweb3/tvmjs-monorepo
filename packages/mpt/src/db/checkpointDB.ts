@@ -77,7 +77,7 @@ export class CheckpointDB implements DB {
    * @param root
    */
   checkpoint(root: Uint8Array) {
-    this.checkpoints.push({ keyValueMap: new Map<string, Uint8Array>(), root })
+    this.checkpoints.push({ keyValueMap: new Map(), root })
   }
 
   /**
@@ -102,7 +102,7 @@ export class CheckpointDB implements DB {
           })
         }
       }
-      await this._writeBatch(batchOp)
+      if (batchOp.length > 0) await this._writeBatch(batchOp)
     } else {
       // Merge into the parent checkpoint without writing to disk.
       const currentKeyValueMap = this.checkpoints[this.checkpoints.length - 2].keyValueMap
@@ -145,7 +145,8 @@ export class CheckpointDB implements DB {
       }
     }
 
-    // Nothing has been found in diff cache, look up from disk
+    // Only the LRU may cache backing reads. A checkpoint entry would replay a
+    // hit as a put or a miss as a deletion over another writer's later update.
     const value = await this.db.get(keyHex, {
       keyEncoding: KeyEncoding.String,
       valueEncoding: this.valueEncoding,
@@ -165,12 +166,6 @@ export class CheckpointDB implements DB {
     } else {
       this._cache?.delete(keyHex)
     }
-    if (this.hasCheckpoints()) {
-      // Since we are a checkpoint, put this value in diff cache,
-      // so future `get` calls will not look the key up again from disk.
-      this.checkpoints[this.checkpoints.length - 1].keyValueMap.set(keyHex, returnValue)
-    }
-
     return returnValue
   }
 
@@ -197,6 +192,15 @@ export class CheckpointDB implements DB {
         this._stats.cache.writes += 1
       }
     }
+  }
+
+  /**
+   * Persists a value to the shared backing DB even with open checkpoints.
+   * Intended only for metadata (not trie nodes) that must survive reverting
+   * the outermost checkpoint, such as restoring the durable root pointer.
+   */
+  async putToBackingStore(key: Uint8Array, value: Uint8Array): Promise<void> {
+    await this._writeBatch([{ type: 'put', key, value }])
   }
 
   /**

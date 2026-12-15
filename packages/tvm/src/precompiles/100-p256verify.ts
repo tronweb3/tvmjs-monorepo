@@ -129,7 +129,7 @@ export function precompile100(opts: PrecompileInput): ExecResult {
       }
       return {
         executionGasUsed: gasUsed,
-        returnValue: SUCCESS_RETURN,
+        returnValue: SUCCESS_RETURN.slice(),
       }
     } else {
       if (opts._debug !== undefined) {

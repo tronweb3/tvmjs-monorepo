@@ -4,6 +4,39 @@ import { assert, describe, it } from 'vitest'
 import { createBinaryTree } from '../src/index.ts'
 
 describe('delete', () => {
+  it.each(['del', 'put'] as const)(
+    'keeps an empty tree empty after %s deletes missing keys',
+    async (method) => {
+      const db = new MapDB<string, Uint8Array>()
+      const opts = { db, useRootPersistence: true }
+      const tree = await createBinaryTree(opts)
+      const stem = new Uint8Array(31).fill(1)
+      const suffixes = [7, 255]
+
+      if (method === 'del') await tree.del(stem, suffixes)
+      else await tree.put(stem, suffixes, [null, null])
+
+      assert.deepEqual(tree.root(), tree.EMPTY_TREE_ROOT)
+      assert.deepEqual(await tree.get(stem, suffixes), [])
+      const reopened = await createBinaryTree(opts)
+      assert.deepEqual(reopened.root(), tree.EMPTY_TREE_ROOT)
+      assert.deepEqual(await reopened.get(stem, suffixes), [])
+    },
+  )
+
+  it('creates an initial stem only if a value survives the batch', async () => {
+    const tree = await createBinaryTree()
+    const stem = new Uint8Array(31).fill(1)
+    const value = new Uint8Array(32).fill(2)
+
+    await tree.put(stem, [7, 7], [value, null])
+    assert.deepEqual(tree.root(), tree.EMPTY_TREE_ROOT)
+
+    await tree.put(stem, [7, 8], [null, value])
+    assert.notDeepEqual(tree.root(), tree.EMPTY_TREE_ROOT)
+    assert.deepEqual(await tree.get(stem, [7, 8]), [null, value])
+  })
+
   it.each([
     { branch: 'right root child', firstByte: 0xff, lastByte: 0xff, siblingByte: 0 },
     { branch: 'left root child', firstByte: 0, lastByte: 0, siblingByte: 0xff },

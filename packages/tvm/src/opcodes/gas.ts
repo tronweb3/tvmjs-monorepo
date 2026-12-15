@@ -33,10 +33,8 @@ const EXTCALL_TARGET_MAX = BigInt(2) ** BigInt(8 * 20) - BigInt(1)
  */
 function setCallGasLimit(runState: RunState, gas: bigint, requestedGas: bigint): bigint {
   const gasLeft = runState.interpreter.getGasLeft()
-  if (gas > gasLeft) {
-    trap(TVMError.errorMessages.OUT_OF_GAS)
-  }
-  runState.messageGasLimit = maxCallGas(requestedGas, gasLeft - gas)
+  // runStep traces and charges this cost before entering the call handler.
+  runState.messageGasLimit = gas < gasLeft ? maxCallGas(requestedGas, gasLeft - gas) : 0n
   return gas
 }
 
@@ -207,7 +205,7 @@ export const dynamicGasHandlers: Map<number, AsyncDynamicGasHandler | SyncDynami
       /* MSTORE */
       0x52,
       async function (runState, gas, common): Promise<bigint> {
-        const offset = runState.stack.peek()[0]
+        const offset = runState.stack.peek(2)[0]
         gas += subMemUsage(runState, offset, BIGINT_32, common)
         return gas
       },
@@ -216,7 +214,7 @@ export const dynamicGasHandlers: Map<number, AsyncDynamicGasHandler | SyncDynami
       /* MSTORE8 */
       0x53,
       async function (runState, gas, common): Promise<bigint> {
-        const offset = runState.stack.peek()[0]
+        const offset = runState.stack.peek(2)[0]
         gas += subMemUsage(runState, offset, BIGINT_1, common)
         return gas
       },
@@ -278,13 +276,12 @@ export const dynamicGasHandlers: Map<number, AsyncDynamicGasHandler | SyncDynami
           trap(TVMError.errorMessages.STATIC_STATE_CHANGE)
         }
 
-        const [memOffset, memLength] = runState.stack.peek(2)
-
         const topicsCount = runState.opCode - 0xa0
 
         if (topicsCount < 0 || topicsCount > 4) {
           trap(TVMError.errorMessages.OUT_OF_RANGE)
         }
+        const [memOffset, memLength] = runState.stack.peek(2 + topicsCount)
 
         gas += subMemUsage(runState, memOffset, memLength, common)
         gas +=

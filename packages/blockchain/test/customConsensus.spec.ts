@@ -64,6 +64,77 @@ async function createTestBlockchain() {
 }
 
 describe('Optional consensus parameter in blockchain constructor', () => {
+  it.each([false, true])(
+    'initializes consensus once, after loading heads, hardforkByHead=%s',
+    async (hardforkByHeadBlockNumber) => {
+      const common = new Common({
+        chain: {
+          ...TronMainnet,
+          consensus: { type: 'custom', algorithm: 'fibonacci' },
+        },
+      })
+      const genesisBlock = createBlock({ header: { gasLimit: 1000000n } }, { common })
+      const calls: string[] = []
+      const consensus: Consensus = new fibonacciConsensus()
+      consensus.setup = async ({ blockchain }) => {
+        calls.push('setup')
+        assert.deepEqual((await blockchain.getCanonicalHeadHeader()).hash(), genesisBlock.hash())
+        assert.deepEqual(blockchain.genesisBlock.hash(), genesisBlock.hash())
+      }
+      consensus.genesisInit = async () => {
+        assert.deepEqual(calls, ['setup'])
+        calls.push('genesis')
+      }
+      await createBlockchain({
+        common,
+        genesisBlock,
+        hardforkByHeadBlockNumber,
+        consensusDict: { fibonacci: consensus },
+      })
+      assert.deepEqual(calls, ['setup', 'genesis'])
+    },
+  )
+
+  it('deduplicates concurrent consensus initialization and allows retry after failure', async () => {
+    const { blockchain } = await createTestBlockchain()
+    const freshConsensus: Consensus = new fibonacciConsensus()
+    let setupCalls = 0
+    let genesisCalls = 0
+    let failFirst = true
+    let releaseSecond!: () => void
+    const secondGate = new Promise<void>((resolve) => {
+      releaseSecond = resolve
+    })
+
+    freshConsensus.setup = async () => {
+      setupCalls++
+      if (failFirst) {
+        failFirst = false
+        throw new Error('setup failed')
+      }
+      await secondGate
+    }
+    freshConsensus.genesisInit = async () => {
+      genesisCalls++
+    }
+    ;(blockchain as any)._consensusDict['fibonacci'] = freshConsensus
+
+    try {
+      await blockchain.checkAndTransitionHardForkByNumber(1n)
+      assert.fail('expected first initialization to reject')
+    } catch (error) {
+      assert.include((error as Error).message, 'setup failed')
+    }
+
+    const first = blockchain.checkAndTransitionHardForkByNumber(1n)
+    const second = blockchain.checkAndTransitionHardForkByNumber(1n)
+    releaseSecond()
+    await Promise.all([first, second])
+
+    assert.strictEqual(setupCalls, 2)
+    assert.strictEqual(genesisCalls, 1)
+  })
+
   it('blockchain constructor should work with custom consensus', async () => {
     const { blockchain } = await createTestBlockchain()
     assert.strictEqual(

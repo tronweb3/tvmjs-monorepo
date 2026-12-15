@@ -4,6 +4,25 @@ import { Common, Hardfork, TronMainnet } from '../src/index.ts'
 import { paramsTest } from './data/paramsTest.ts'
 
 describe('[Common]: TRON parameters', () => {
+  it('isolates repeated header overrides from later mutations on either copy or the source', () => {
+    const source = new Common({ chain: TronMainnet, params: { 1: { first: 1 } } })
+    const overrides = { tron: { second: 2 } }
+    const first = source.copy(overrides)
+    const second = source.copy(overrides)
+    first.updateParams({ 1: { first: 3 } })
+    source.updateParams({ 1: { first: 4 } })
+    overrides.tron.second = 5
+    const third = source.copy(overrides)
+    assert.strictEqual(first.param('first'), 3n)
+    assert.strictEqual(second.param('first'), 1n)
+    assert.strictEqual(second.param('second'), 2n)
+    assert.strictEqual(third.param('first'), 4n)
+    assert.strictEqual(third.param('second'), 5n)
+    overrides.tron.second = 6
+    assert.strictEqual(source.copy(overrides).param('second'), 6n)
+    assert.throws(() => source.param('second'), /Missing parameter/)
+  })
+
   it('merges and resets shared parameter dictionaries without modifying input', () => {
     const common = new Common({ chain: TronMainnet, params: paramsTest })
     assert.strictEqual(common.param('bn254AddGas'), 150n)

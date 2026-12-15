@@ -7,7 +7,7 @@ import {
 import { Common, Hardfork, TronMainnet, TronNile, TronShasta } from '@tvmjs/common'
 import { createLegacyTx } from '@tvmjs/tx'
 import { MapDB, bytesToHex, equalsBytes, hexToBytes, utf8ToBytes } from '@tvmjs/util'
-import { assert, describe, expect, it } from 'vitest'
+import { assert, describe, expect, expectTypeOf, it } from 'vitest'
 
 import { Blockchain, createBlockchain, createBlockchainFromBlocksData } from '../src/index.ts'
 
@@ -22,8 +22,15 @@ import {
 
 import type { Block, BlockOptions } from '@tvmjs/block'
 import { CliqueConsensus } from '../src/consensus/clique.ts'
+import type { BlockchainInterface } from '../src/types.ts'
 
 describe('blockchain test', () => {
+  it('accepts adapters without batch insertion or canonical head reset', () => {
+    expectTypeOf<
+      Omit<BlockchainInterface, 'putBlocks' | 'resetCanonicalHead'>
+    >().toExtend<BlockchainInterface>()
+  })
+
   it('requires an explicit genesis for a TRON execution preset', async () => {
     await expect(createBlockchain()).rejects.toThrow(
       'require an explicit genesisBlock or network genesis metadata',
@@ -579,6 +586,68 @@ describe('blockchain test', () => {
       'should have genesis as head',
     )
   })
+
+  it.each([false, true])(
+    'reopens all rewound heads after delBlock (hardforkByHeadBlockNumber=%s)',
+    async (hardforkByHeadBlockNumber) => {
+      const common = new Common({ chain: TronMainnet })
+      const genesisBlock = createBlock({}, { common })
+      const db = new MapDB()
+
+      const reopen = () =>
+        createBlockchain({
+          db,
+          common: common.copy(),
+          genesisBlock,
+          hardforkByHeadBlockNumber,
+          validateBlocks: false,
+          validateConsensus: false,
+        })
+      const bc1 = await reopen()
+      const genesis = await bc1.getCanonicalHeadBlock()
+
+      const b1 = createBlock(
+        {
+          header: {
+            number: 1n,
+            parentHash: genesis.hash(),
+            timestamp: genesis.header.timestamp + 1n,
+          },
+        },
+        { common },
+      )
+      const b2 = createBlock(
+        { header: { number: 2n, parentHash: b1.hash(), timestamp: b1.header.timestamp + 1n } },
+        { common },
+      )
+      await bc1.putBlock(b1)
+      await bc1.putBlock(b2)
+      await bc1.setIteratorHead('sync', b2.hash())
+      const assertHeads = async (
+        chain: typeof bc1,
+        canonical: Uint8Array,
+        iterator: Uint8Array,
+      ) => {
+        assert.deepEqual((await chain.getCanonicalHeadBlock()).hash(), canonical)
+        assert.deepEqual((await chain.getCanonicalHeadHeader()).hash(), canonical)
+        assert.deepEqual((await chain.getIteratorHead('sync')).hash(), iterator)
+      }
+      await assertHeads(bc1, b2.hash(), b2.hash())
+
+      await bc1.delBlock(b2.hash())
+      await assertHeads(bc1, b1.hash(), b1.hash())
+
+      const bc2 = await reopen()
+      await assertHeads(bc2, b1.hash(), b1.hash())
+
+      const b2New = createBlock(
+        { header: { number: 2n, parentHash: b1.hash(), timestamp: b1.header.timestamp + 2n } },
+        { common },
+      )
+      await bc2.putBlock(b2New)
+      await assertHeads(bc2, b2New.hash(), b1.hash())
+    },
+  )
 
   it('should put one block at a time', async () => {
     const blocks = generateBlocks(15)

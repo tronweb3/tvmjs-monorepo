@@ -1,15 +1,18 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
+import { setImmediate as yieldToEventLoop } from 'node:timers/promises'
 
 import { createBlock, paramsBlock } from '@tvmjs/block'
 import { Common, Hardfork, TronMainnet, createCustomCommon } from '@tvmjs/common'
 import { MerkleStateManager } from '@tvmjs/statemanager'
-import { paramsTVM } from '@tvmjs/tvm'
+import { TVMError, paramsTVM } from '@tvmjs/tvm'
 import {
   Account,
   EthereumJSErrorWithoutCode,
+  bigIntToBytes,
   bytesToBigInt,
   bytesToHex,
   createAddressFromString,
+  createDefaultTronPermissions,
   hexToBytes,
   setLengthLeft,
 } from '@tvmjs/util'
@@ -20,15 +23,34 @@ import { TRON_VM_GAS_PRICE } from '../chainParameters.ts'
 import { HD_PATH } from '../hdWallet.ts'
 import { INT64_MAX } from '../intBounds.ts'
 import { NodeLog } from '../logging.ts'
+import { adaptiveEnergyAverage, adaptiveEnergyLimit } from './adaptiveEnergy.ts'
 import { AssetRegistry } from './assets.ts'
 import { BlockStore, BlockStoreBlockchain, rawHeaderOf } from './blockStore.ts'
 import { Clock } from './clock.ts'
 import { executeTransaction } from './execution.ts'
 import {
+  HISTORY_DEPLOYER_ADDRESS,
+  HISTORY_SERVE_WINDOW,
+  HISTORY_STORAGE_ADDRESS,
+  HISTORY_STORAGE_CODE,
+  HISTORY_STORAGE_NAME,
+} from './historyBlockHash.ts'
+import {
   BlockTimeChangeError,
   DuplicateTransactionError,
   TransactionRejectedError,
 } from './mining.ts'
+import {
+  ResourceCalculationError,
+  compactResource,
+  increaseFixedResource,
+  increaseResource,
+  mergeResourceUsage,
+  recoverResource,
+  resourceDoubleToLong,
+  resourceGlobalLimit,
+  subtractResource,
+} from './resourceMath.ts'
 import { rawHeaderHash, transactionMerkleRoot } from './tronBlock.ts'
 import { MAX_BLOCK_TIME_SECONDS, MAX_MINE_BLOCKS, requireInteger } from './validation.ts'
 import {
@@ -42,7 +64,7 @@ import {
 
 import type { ParamsDict } from '@tvmjs/common'
 import type { ExecResult, InterpreterStep, Message } from '@tvmjs/tvm'
-import type { Address } from '@tvmjs/util'
+import type { Address, PermissionType } from '@tvmjs/util'
 
 import type { VM } from '@tvmjs/vm'
 
@@ -56,10 +78,12 @@ import type {
   NodeRuntimeOptions,
   ResolvedConfig,
 } from '../config.ts'
+import type { AdaptiveEnergyState } from './adaptiveEnergy.ts'
 import type { AssetInput, AssetMeta } from './assets.ts'
 import type { BlockRecord, TronTxRecord } from './blockStore.ts'
 import type { TransactionExecution } from './execution.ts'
 import type { PendingTransaction } from './mining.ts'
+import type { ResourceAmount, ResourceState, ResourceWindow } from './resourceMath.ts'
 
 const BLOCK_GAS_LIMIT = 1_000_000_000_000n
 /** the low 160 bits an address word carries */
@@ -114,14 +138,9 @@ function buildBlock(
     { common, params: mergedParams(paramsBlock, params), skipConsensusFormatValidation: true },
   )
 }
-/** free-bandwidth recovery window (chain constant, 24h) */
-const BANDWIDTH_WINDOW_MS = 86_400_000
 /** block cadence: the slot usage bookkeeping counts in, and what converts lock periods stated in blocks to time */
 const BLOCK_INTERVAL_MS = 3_000
-/** the window counted in block slots, the unit usage bookkeeping runs in */
-const USAGE_WINDOW_SLOTS = BANDWIDTH_WINDOW_MS / BLOCK_INTERVAL_MS
-/** fixed-point scale of the per-slot average a ledger is kept as */
-const USAGE_PRECISION = 1_000_000
+const WRITE_QUEUE_SLICE_MS = 4
 
 /**
  * A usage ledger read or charged at `nowMs`. The ledger is kept as a per-slot
@@ -132,16 +151,13 @@ const USAGE_PRECISION = 1_000_000
  * precision)`. The ceil/round/floor steps are what the chain's arithmetic
  * does, so the integers that come out match it exactly.
  */
-export function windowedUsage(held: number, lastMs: number, nowMs: number, bytes: number): number {
-  const window = USAGE_WINDOW_SLOTS
-  const slotOf = (ms: number): number => Math.floor(ms / BLOCK_INTERVAL_MS)
-  let average = Math.ceil((held * USAGE_PRECISION) / window)
-  const delta = slotOf(nowMs) - slotOf(lastMs)
-  if (delta > 0) {
-    average = delta < window ? Math.round((average * (window - delta)) / window) : 0
-  }
-  average += Math.ceil((bytes * USAGE_PRECISION) / window)
-  return Math.floor((average * window) / USAGE_PRECISION)
+export function windowedUsage(
+  held: ResourceAmount,
+  lastMs: number,
+  nowMs: number,
+  bytes: ResourceAmount,
+): ResourceAmount {
+  return increaseFixedResource({ usage: held, lastMs }, bytes, nowMs, false)
 }
 
 export interface ContractMeta {
@@ -189,6 +205,8 @@ export interface CallResult {
 }
 
 export interface WriteParams extends CallParams {
+  /** Original fee limit in sun, including any fraction of one Energy unit. */
+  feeLimitSun?: bigint
   /** deploy: set create=true + deployAddress; `data` is the init code */
   create?: boolean
   /**
@@ -196,6 +214,11 @@ export interface WriteParams extends CallParams {
    * holds — the transfer actuator never enters the VM.
    */
   plainTransfer?: boolean
+  /**
+   * The deploy request carries a non-empty `code_hash` or `trx_hash`; the TVM
+   * applies java-tron's 4.8.2.2 rejection where the code would be saved.
+   */
+  contractHashFields?: boolean
 }
 
 /** one internal message frame (depth > 0) captured during execution */
@@ -238,7 +261,7 @@ export interface WriteResult {
   /** internal messages (depth > 0) in execution order */
   internalTxs: InternalCall[]
   /** bandwidth accounting, filled by the broadcast path */
-  netUsage?: number
+  netUsage?: ResourceAmount
   netFeeSun?: bigint
   /** extra chain fees (e.g. new-account creation), filled by the broadcast path */
   extraFeeSun?: bigint
@@ -246,6 +269,8 @@ export interface WriteResult {
   memoFeeSun?: bigint
   /** multi-signature fee, charged when the transaction carries more than one */
   multiSignFeeSun?: bigint
+  /** fees eligible for the producer pool, when that feature is enabled */
+  packingFeeSun?: bigint
 }
 
 /** the account-record permission shape, as the state manager round-trips it */
@@ -348,9 +373,9 @@ const DEFAULT_DELEGATE_LOCK_BLOCKS = 86_400
  */
 interface AccountRecord {
   /** free-bandwidth usage and the point it was last charged */
-  bandwidth?: { usedBytes: number; lastMs: number }
+  bandwidth?: { usedBytes: ResourceAmount; lastMs: number }
   /** per-asset free-bandwidth usage this holder has drawn, by asset id */
-  assetNet?: Record<number, { usedBytes: number; lastMs: number }>
+  assetNet?: Record<number, { usedBytes: ResourceAmount; lastMs: number }>
   /** head-block time the resource layer last billed this account */
   operationAt?: number
   /** the block whose flush first wrote this account to the root store */
@@ -363,8 +388,6 @@ interface AccountRecord {
   name?: string
   /** unwithdrawn block rewards, in sun */
   allowance?: bigint
-  /** the reshaped permission set, absent while the defaults stand */
-  permissions?: StoredPermissionLike[]
   /** head-block time of the last committed energy preparation or billing */
   energyConsumedAt?: number
   /** locked issuance supply, for an issuer */
@@ -392,9 +415,9 @@ interface AccountRecord {
   /** Stake 1.0: sun other accounts delegated here */
   acquiredLegacy?: StakePair
   /** staked-bandwidth usage and the point it was last charged */
-  stakedNet?: { usedBytes: number; lastMs: number }
+  stakedNet?: { usedBytes: ResourceAmount; lastMs: number } & ResourceWindow
   /** staked-energy usage and the point it was last charged */
-  energyLedger?: { used: number; lastMs: number }
+  energyLedger?: { used: ResourceAmount; lastMs: number } & ResourceWindow
 }
 
 export type BandwidthOutcome =
@@ -410,6 +433,7 @@ function copyRuntime(runtime: NodeRuntimeOptions): NodeRuntimeOptions {
     common: {
       eips: [...runtime.common.eips],
       activatedProposals: [...runtime.common.activatedProposals],
+      forkVersion: runtime.common.forkVersion,
       params: Object.fromEntries(
         Object.entries(runtime.common.params).map(([group, params]) => [group, { ...params }]),
       ),
@@ -432,6 +456,17 @@ function copyGenesis(config: GenesisConfig): GenesisConfig {
  * TRON wire semantics (base58, protobuf, response shapes) live in the dialect
  * layer, not here.
  */
+export interface WriteLockOptions {
+  deadline?: number
+  onTimeout?: () => Error
+}
+
+interface WriteWaiter {
+  start: () => void
+  reject: (error: unknown) => void
+  timer?: ReturnType<typeof setTimeout>
+}
+
 export class NodeCore {
   /** The node's owned startup configuration; never returned by reference. */
   private readonly configState: ResolvedConfig
@@ -473,8 +508,15 @@ export class NodeCore {
   private readonly witnesses: Map<string, WitnessRecord>
   /** whether the head block is the maintenance block for its interval */
   private maintenanceInProgress: boolean
+  private blockHashHistory: { attempted: boolean; installed: boolean }
+  private adaptiveEnergy: AdaptiveEnergyState
+  private publicBandwidth: { usedBytes: ResourceAmount; lastMs: number }
   /** total TRX burned by fees, reported by getburntrx */
   burnedSun: bigint
+  /** fees awaiting the next block's producer reward */
+  feePoolSun: bigint
+  /** voter share reserved from fee-pool rewards; voting/withdrawal is unsupported */
+  feePoolVoterRewardSun: bigint
   /** Stake 2.0 delegations, keyed (from, to, locked) */
   readonly delegations: Map<string, DelegationEntry>
   /** (from, to) pairs with their latest delegation time, feeding the account index */
@@ -493,7 +535,9 @@ export class NodeCore {
   totalNetWeightTrx: bigint
   totalEnergyWeightTrx: bigint
   totalTronPowerWeightTrx: bigint
-  private writeQueue: Promise<unknown>
+  private writeLockHeld = false
+  private readonly writeWaiters: WriteWaiter[] = []
+  private lastWriteQueueYield = performance.now()
   private readonly lockHolder: AsyncLocalStorage<{ active: boolean }>
   private blockTimer: ReturnType<typeof setInterval> | undefined
   private blockTimeSeconds = 0
@@ -548,8 +592,22 @@ export class NodeCore {
         ]),
     )
     this.maintenanceInProgress = source?.maintenanceInProgress ?? false
+    this.blockHashHistory = {
+      ...(source?.blockHashHistory ?? { attempted: false, installed: false }),
+    }
+    this.adaptiveEnergy = {
+      ...(source?.adaptiveEnergy ?? {
+        currentLimit: BigInt(this.configState.chainParameters.totalEnergyCurrentLimit),
+        averageUsage: 0n,
+        averageSlot: 0n,
+        blockUsage: 0n,
+      }),
+    }
     this.generatedAccounts = structuredClone(source?.generatedAccounts ?? [])
+    this.publicBandwidth = { ...(source?.publicBandwidth ?? { usedBytes: 0, lastMs: 0 }) }
     this.burnedSun = source?.burnedSun ?? 0n
+    this.feePoolSun = source?.feePoolSun ?? 0n
+    this.feePoolVoterRewardSun = source?.feePoolVoterRewardSun ?? 0n
     this.delegations = structuredClone(source?.delegations ?? new Map())
     this.delegationPairs = structuredClone(source?.delegationPairs ?? new Map())
     this.legacyDelegations = structuredClone(source?.legacyDelegations ?? new Map())
@@ -557,7 +615,6 @@ export class NodeCore {
     this.totalNetWeightTrx = source?.totalNetWeightTrx ?? 0n
     this.totalEnergyWeightTrx = source?.totalEnergyWeightTrx ?? 0n
     this.totalTronPowerWeightTrx = source?.totalTronPowerWeightTrx ?? 0n
-    this.writeQueue = Promise.resolve()
     this.journal = undefined
   }
 
@@ -602,10 +659,31 @@ export class NodeCore {
     const configState = resolveConfig(config)
     const commonOptions = { ...configState.runtime.common, hardfork: Hardfork.Tron }
     const base = new Common({ chain: TronMainnet, ...commonOptions })
+    if (base.isActivatedProposal(95) && !base.isForkVersionPassed('4.8.2')) {
+      throw new TypeError('Proposal 95 requires java-tron forkVersion 4.8.2 or later')
+    }
+    if (base.isActivatedProposal(97) && !base.isForkVersionPassed('4.8.2')) {
+      throw new TypeError('Proposal 97 requires java-tron forkVersion 4.8.2 or later')
+    }
+    if (base.isActivatedProposal(99) && !base.isForkVersionPassed('4.8.2.3')) {
+      throw new TypeError('Proposal 99 requires java-tron forkVersion 4.8.2.3 or later')
+    }
+    if (configState.chainParameters.allowAdaptiveEnergy === 1 && !base.isForkVersionPassed('3.5')) {
+      throw new TypeError('Adaptive Energy requires java-tron forkVersion 3.5 or later')
+    }
+    if (
+      configState.chainParameters.allowTransactionFeePool === 1 &&
+      !base.isForkVersionPassed('4.1.2')
+    ) {
+      throw new TypeError('Transaction fee pool requires java-tron forkVersion 4.1.2 or later')
+    }
     const stateManager = new MerkleStateManager({ common: base })
 
     const blackhole = createAddressFromString(BLACKHOLE_ADDRESS)
-    await stateManager.modifyAccountFields(blackhole, { balance: 0n })
+    await stateManager.modifyAccountFields(blackhole, {
+      balance: 0n,
+      activePermissions: [createDefaultTronPermissions(new Uint8Array(20))[0]],
+    })
     await stateManager.modifyAccountFields(tronHexToAddress(WITNESS_ADDRESS), {
       balance: WITNESS_INITIAL_BALANCE_SUN,
     })
@@ -617,7 +695,13 @@ export class NodeCore {
     for (const account of genesisAccounts) {
       const base58 = TronWeb.address.fromPrivateKey(account.privateKey) as string
       const address = tronHexToAddress(TronWeb.address.toHex(base58))
-      await stateManager.modifyAccountFields(address, { balance: account.balance })
+      const existing = await stateManager.getAccount(address)
+      await stateManager.modifyAccountFields(address, {
+        balance: account.balance,
+        ...(existing === undefined
+          ? { activePermissions: createDefaultTronPermissions(address.bytes) }
+          : {}),
+      })
     }
 
     // genesis (block 0) snapshots the prefunded state, and CHAINID is the tail
@@ -661,23 +745,11 @@ export class NodeCore {
       tronHexToAddress(WITNESS_ADDRESS),
       bytesToHex(new TextEncoder().encode('Zion')).slice(2),
     )
-    await node.setPermissions(blackhole, [
-      {
-        type: 0,
-        id: 0,
-        permissionName: 'owner',
-        threshold: 1n,
-        parentId: 0,
-        operations: new Uint8Array(),
-        keys: [{ address: new Uint8Array(20), weight: 1n }],
-      },
-    ])
     node.blocks.put(genesis, [], GENESIS_TIMESTAMP_MS)
     // block production starts at once: a head sitting at
     // genesis would print no number at all (0 is a proto3 default), and
     // ref-block derivation reads that number
-    const firstBlock = await node.sealBlock([])
-    node.log.committed(firstBlock)
+    await node.produceBlock([])
     return node
   }
 
@@ -687,23 +759,80 @@ export class NodeCore {
    * before a write or after it, never the middle of one. Reentrant: a task
    * already holding the lock runs nested acquisitions inline.
    */
-  withWriteLock<T>(task: () => Promise<T>): Promise<T> {
+  withWriteLock<T>(task: () => Promise<T>, options?: WriteLockOptions): Promise<T> {
     if (this.lockHolder.getStore()?.active === true) return task()
-    const run = this.writeQueue.then(() => {
-      const owner = { active: true }
-      return this.lockHolder.run(owner, async () => {
-        try {
-          return await task()
-        } finally {
-          owner.active = false
+    const deadline = options?.deadline
+    const makeTimeoutError = () =>
+      options?.onTimeout?.() ?? new Error('Timed out waiting for node write lock')
+    if (deadline !== undefined && deadline - Date.now() <= 0) {
+      return Promise.reject(makeTimeoutError())
+    }
+
+    const execute = async (): Promise<T> => {
+      try {
+        // A burst of requests can otherwise run entirely as promise microtasks.
+        if (performance.now() - this.lastWriteQueueYield >= WRITE_QUEUE_SLICE_MS) {
+          await yieldToEventLoop()
+          this.lastWriteQueueYield = performance.now()
         }
-      })
+        if (deadline !== undefined && Date.now() > deadline) {
+          throw makeTimeoutError()
+        }
+        const owner = { active: true }
+        return await this.lockHolder.run(owner, async () => {
+          try {
+            return await task()
+          } finally {
+            owner.active = false
+          }
+        })
+      } finally {
+        this.releaseWriteLock()
+      }
+    }
+
+    if (!this.writeLockHeld) {
+      this.writeLockHeld = true
+      return Promise.resolve().then(execute)
+    }
+
+    return new Promise<T>((resolve, reject) => {
+      const waiter: WriteWaiter = {
+        start: () => {
+          if (waiter.timer !== undefined) {
+            clearTimeout(waiter.timer)
+            waiter.timer = undefined
+          }
+          Promise.resolve().then(execute).then(resolve, reject)
+        },
+        reject,
+      }
+      if (deadline !== undefined) {
+        const remaining = deadline - Date.now()
+        if (remaining <= 0) {
+          reject(makeTimeoutError())
+          return
+        }
+        waiter.timer = setTimeout(() => {
+          const index = this.writeWaiters.indexOf(waiter)
+          if (index !== -1) {
+            this.writeWaiters.splice(index, 1)
+            reject(makeTimeoutError())
+          }
+        }, remaining)
+        waiter.timer.unref?.()
+      }
+      this.writeWaiters.push(waiter)
     })
-    this.writeQueue = run.then(
-      () => undefined,
-      () => undefined,
-    )
-    return run
+  }
+
+  private releaseWriteLock(): void {
+    const next = this.writeWaiters.shift()
+    if (next !== undefined) {
+      next.start()
+    } else {
+      this.writeLockHeld = false
+    }
   }
 
   /**
@@ -727,11 +856,15 @@ export class NodeCore {
     // restores the whole of it.
     const root = await this.stateManager.getStateRoot()
     const burnedSun = this.burnedSun
+    const feePoolSun = this.feePoolSun
+    const feePoolVoterRewardSun = this.feePoolVoterRewardSun
     this.journal = undo
     let committed = false
     try {
       const result = await work()
       committed = true
+      // Inner commits keep their undo entries for outer rollback. Once canonical
+      // writes commit, the cached pending state must be rebuilt against the new head state.
       if (parentJournal === undefined) this.pendingState = undefined
       return result
     } finally {
@@ -741,6 +874,8 @@ export class NodeCore {
           for (let i = undo.length - 1; i >= start; i -= 1) undo[i]?.()
           undo.length = start
           this.burnedSun = burnedSun
+          this.feePoolSun = feePoolSun
+          this.feePoolVoterRewardSun = feePoolVoterRewardSun
         }
       } finally {
         this.journal = parentJournal
@@ -760,7 +895,7 @@ export class NodeCore {
     return this.blocks.head()
   }
 
-  /** Observe committed blocks; the returned function removes the listener. */
+  /** Observe committed blocks outside the write lock; async results are not awaited. */
   onBlock(listener: (block: BlockRecord) => void): () => void {
     this.blockListeners.add(listener)
     return () => {
@@ -811,6 +946,18 @@ export class NodeCore {
   /** settle the block and standby payments into the producer allowance ledger */
   private accrueBlockReward(): void {
     const witness = tronHexToAddress(WITNESS_ADDRESS)
+    if (this.configState.chainParameters.allowTransactionFeePool === 1 && this.feePoolSun > 0n) {
+      // java-tron's TRANSACTION_FEE_POOL_PERIOD is one block. Keep the voter
+      // share reserved separately; this local chain has no vote/claim actuator.
+      const reward = this.feePoolSun
+      this.feePoolSun = 0n
+      const producer =
+        this.configState.chainParameters.allowChangeDelegation === 1
+          ? brokerageShareSun(reward, this.brokerageOf(witness))
+          : reward
+      this.creditAllowance(witness, producer)
+      this.feePoolVoterRewardSun += reward - producer
+    }
     if (this.configState.chainParameters.allowChangeDelegation !== 1) {
       this.creditAllowance(witness, BigInt(this.configState.chainParameters.witnessPayPerBlock))
       return
@@ -959,11 +1106,16 @@ export class NodeCore {
       this,
     )
     pending.blockTimestampMs = this.head().timestampMs
+    pending.resetBlockEnergyUsage()
     for (const transaction of this.pendingTransactions.values()) {
       try {
         await pending.transact(() => transaction.execute(pending))
       } catch (error) {
-        if (!(error instanceof TransactionRejectedError)) throw error
+        if (
+          !(error instanceof TransactionRejectedError) &&
+          !(error instanceof ResourceCalculationError)
+        )
+          throw error
       }
     }
     this.pendingState = pending
@@ -985,18 +1137,27 @@ export class NodeCore {
     requireInteger(timestampMs, 'block time')
     this.blockTimestampMs = timestampMs
     const rejected: { txid: string; error: unknown }[] = []
+    const noBlock = new Error('No accepted transactions to produce a block')
     try {
       const block = await this.transact(async () => {
+        this.resetBlockEnergyUsage()
+        await this.prepareBlockHashHistory(parent)
         const executed: Awaited<ReturnType<PendingTransaction['execute']>>[] = []
         for (const transaction of transactions) {
           try {
             executed.push(await this.transact(() => transaction.execute(this)))
           } catch (error) {
-            if (!skipRejected || !(error instanceof TransactionRejectedError)) throw error
+            if (
+              !skipRejected ||
+              (!(error instanceof TransactionRejectedError) &&
+                !(error instanceof ResourceCalculationError))
+            )
+              throw error
             rejected.push({ txid: transaction.txid, error })
           }
         }
-        if (!allowEmpty && executed.length === 0) return this.head()
+        if (!allowEmpty && executed.length === 0) throw noBlock
+        this.updateAdaptiveEnergy(parent.timestampMs)
         const record = await this.sealBlock(
           executed.map((tx) => tx.record),
           transactionMerkleRoot(executed.map((tx) => tx.merkleLeaf)),
@@ -1012,25 +1173,145 @@ export class NodeCore {
         const now = this.clock.nowMs()
         if (timestampMs > now) this.clock.advanceMs(timestampMs - now)
         return record
+      }).catch((error: unknown) => {
+        if (error === noBlock) return this.head()
+        throw error
       })
-      // Remove accepted and rejected candidates only after the block commits.
-      // An unexpected failure leaves the queue intact for a retry.
-      for (const transaction of transactions) this.pendingTransactions.delete(transaction.txid)
+      // Dropping a candidate changes the pending state even when no block was sealed.
+      for (const transaction of transactions) {
+        if (this.pendingTransactions.delete(transaction.txid)) this.pendingState = undefined
+      }
       for (const { txid, error } of rejected) this.log.dropped(txid, error)
       if (block.number > parent.number) {
         this.log.committed(block)
         for (const listener of this.blockListeners) {
-          try {
-            listener(block)
-          } catch {
-            // Observer failures leave the committed block and its result intact.
-          }
+          this.lockHolder.exit(() => {
+            try {
+              const result: unknown = listener(block)
+              // Observers are fire-and-forget. Attach a rejection handler so an
+              // async observer cannot become an unhandled rejection, while its
+              // asynchronous writes start outside the mining lock context.
+              if (result !== undefined) void Promise.resolve(result).catch(() => {})
+            } catch {
+              // Observer failures leave the committed block and its result intact.
+            }
+          })
         }
       }
       return block
     } finally {
       this.blockTimestampMs = undefined
     }
+  }
+
+  /** Current quota is chain state; the configuration remains a birth snapshot. */
+  get totalEnergyCurrentLimit(): ResourceAmount {
+    return compactResource(this.adaptiveEnergy.currentLimit)
+  }
+
+  get totalEnergyAverageUsage(): ResourceAmount {
+    return compactResource(this.adaptiveEnergy.averageUsage)
+  }
+
+  get totalEnergyTargetLimit(): bigint {
+    const params = this.configState.chainParameters
+    return (
+      BigInt(params.totalEnergyLimit) / (1440n * BigInt(params.adaptiveResourceLimitTargetRatio))
+    )
+  }
+
+  private putAdaptiveEnergy(state: AdaptiveEnergyState): void {
+    const before = this.adaptiveEnergy
+    this.recordUndo(() => {
+      this.adaptiveEnergy = before
+    })
+    this.adaptiveEnergy = state
+  }
+
+  private resetBlockEnergyUsage(): void {
+    if (this.configState.chainParameters.allowAdaptiveEnergy !== 1) return
+    this.putAdaptiveEnergy({ ...this.adaptiveEnergy, blockUsage: 0n })
+  }
+
+  private addBlockEnergyUsage(energy: bigint): void {
+    if (this.configState.chainParameters.allowAdaptiveEnergy !== 1) return
+    this.putAdaptiveEnergy({
+      ...this.adaptiveEnergy,
+      blockUsage: BigInt.asIntN(64, this.adaptiveEnergy.blockUsage + energy),
+    })
+  }
+
+  private updateAdaptiveEnergy(parentTimestampMs: number): void {
+    const params = this.configState.chainParameters
+    if (params.allowAdaptiveEnergy !== 1) return
+    const hardened = this.common.isActivatedProposal(97)
+    // Manager updates DynamicPropertiesStore's head timestamp only after this
+    // calculation, so EnergyProcessor observes the parent slot, even on empty blocks.
+    const slot = BigInt(Math.floor(parentTimestampMs / BLOCK_INTERVAL_MS))
+    const previous = this.adaptiveEnergy
+    const averageUsage = adaptiveEnergyAverage(
+      previous.averageUsage,
+      previous.blockUsage,
+      previous.averageSlot,
+      slot,
+      hardened,
+    )
+    const currentLimit = adaptiveEnergyLimit(
+      previous.currentLimit,
+      BigInt(params.totalEnergyLimit),
+      averageUsage,
+      this.totalEnergyTargetLimit,
+      BigInt(params.adaptiveResourceLimitMultiplier),
+      hardened,
+    )
+    this.putAdaptiveEnergy({
+      ...previous,
+      averageUsage,
+      averageSlot: slot > previous.averageSlot ? slot : previous.averageSlot,
+      currentLimit,
+    })
+  }
+
+  /**
+   * Project startup P95 activation into the first produced block. Governance
+   * changes at maintenance time are not modeled by this local node. Installation
+   * and the parent-hash write share the enclosing block's rollback journal.
+   */
+  private async prepareBlockHashHistory(parent: BlockRecord): Promise<void> {
+    if (!this.common.isActivatedProposal(95)) return
+    const address = HISTORY_STORAGE_ADDRESS
+    if (!this.blockHashHistory.attempted) {
+      const before = this.blockHashHistory
+      this.recordUndo(() => {
+        this.blockHashHistory = before
+      })
+      this.blockHashHistory = { attempted: true, installed: false }
+      const code = await this.stateManager.getCode(address)
+      if (code.length === 0 && this.getContractMeta(address) === undefined) {
+        const account = (await this.stateManager.getAccount(address)) ?? new Account()
+        await this.stateManager.putAccount(address, account)
+        await this.stateManager.putCode(address, HISTORY_STORAGE_CODE)
+        this.registerContract(address, {
+          name: HISTORY_STORAGE_NAME,
+          originAddress: HISTORY_DEPLOYER_ADDRESS,
+          bytecode: '',
+          consumeUserResourcePercent: 100,
+          originEnergyLimit: 0,
+          version: 0,
+        })
+        const record = this.recordFor(address)
+        record.accountType = 'Contract'
+        // AccountCapsule.clearDelegatedResource clears only acquired balances;
+        // it preserves balances, assets, permissions and existing delegations.
+        record.acquired = { bandwidth: 0n, energy: 0n }
+        record.acquiredLegacy = { bandwidth: 0n, energy: 0n }
+        this.blockHashHistory = { attempted: true, installed: true }
+      }
+    }
+    if (!this.blockHashHistory.installed) return
+    const key = setLengthLeft(bigIntToBytes(parent.number % HISTORY_SERVE_WINDOW), 32)
+    await this.stateManager.putStorage(address, key, hexToBytes(`0x${parent.blockID}`))
+    this.noteStorageSlot(address, key)
   }
 
   /**
@@ -1138,28 +1419,44 @@ export class NodeCore {
     const callValue = params.value ?? 0n
     const spendable = senderBalance > callValue ? senderBalance - callValue : 0n
     const requested = params.energyLimit ?? this.configState.runtime.maxEnergyLimitForConstant
-    const stakeEnergyLeft = this.stakedEnergyLeftOf(params.caller)
+    const fixedRatio = this.blocks.height() >= this.configState.runtime.energyLimitActivationBlock
+    const stakeV2 = this.configState.chainParameters.unfreezeDelayDays > 0
+    const callerStake = this.vmEnergyStake(params.caller)
+    const stakeEnergyLeft = callerStake.left
     const affordable = stakeEnergyLeft + spendable / energyFee
-    const callerLimit = requested < affordable ? requested : affordable
 
     // when the caller is not the contract's origin, the origin subsidises the
     // budget from its staked energy: everything at percent 0, a
     // (100−p)/p share of the caller's limit below 100, nothing at 100 — each
-    // leg capped by the origin's stake and its stated per-call limit
+    // leg capped by stake and, after the Energy limit fork, by the per-call limit
     const meta =
-      params.create === true || params.to === undefined
+      params.plainTransfer === true || params.create === true || params.to === undefined
         ? undefined
         : this.getContractMeta(params.to)
     const origin =
       meta?.originAddress === undefined ? undefined : tronHexToAddress(meta.originAddress)
     const percent = meta?.consumeUserResourcePercent ?? 100
+    // A call without a creator uses the fixed caller formula on both sides of the fork.
+    const fixedCallerRatio = fixedRatio || (params.create !== true && origin === undefined)
+    let feeBudget = requested
+    if (!fixedCallerRatio && callerStake.balance > 0n) {
+      // VMActuator's pre-fork formula values unused frozen Energy in sun.
+      const feeLimit = params.feeLimitSun ?? requested * energyFee
+      const { balance, limit, left } = callerStake
+      const remainingSun = limit > 0n ? (balance * left) / limit : 0n
+      feeBudget =
+        remainingSun >= feeLimit
+          ? (limit * feeLimit) / balance
+          : left + (feeLimit - remainingSun) / energyFee
+    }
+    const callerLimit = feeBudget < affordable ? feeBudget : affordable
     const originShares =
       origin !== undefined && addressKey(origin) !== addressKey(params.caller) && percent < 100
     let creatorLimit = 0n
     if (originShares && origin !== undefined) {
-      const originLeft = this.stakedEnergyLeftOf(origin)
+      const originLeft = this.vmEnergyStake(origin).left
       const originCap = BigInt(meta?.originEnergyLimit ?? 0)
-      const bounded = originLeft < originCap ? originLeft : originCap
+      const bounded = fixedRatio && originCap < originLeft ? originCap : originLeft
       if (percent <= 0) {
         creatorLimit = bounded
       } else {
@@ -1168,7 +1465,7 @@ export class NodeCore {
       }
     }
     const gasLimit = callerLimit + creatorLimit
-    const execution: TransactionExecution = {
+    const execution = {
       params,
       stateRoot: await this.stateManager.getStateRoot(),
       block: this.executionEnvBlock(),
@@ -1178,22 +1475,23 @@ export class NodeCore {
     // A deploy runs on a copy of the live state. `flush()` empties the
     // current checkpoint's diff layer, which is what `revert()` needs to undo
     // it, so a live checkpoint cannot survive a concurrent flush; the copy
-    // shares the underlying store, so adopting its root publishes the deploy
+    // shares the underlying store, so adopting its accounts and registry publishes the deploy
     // and dropping the copy discards it.
     const deploying = params.create === true
     const trial = deploying ? await this.vm.shallowCopy() : this.vm
     if (deploying) {
       await trial.stateManager.setStateRoot(execution.stateRoot)
     }
-    const capture = this.captureInternalCalls(trial.tvm, (address, slot) =>
-      this.noteStorageSlot(address, slot),
-    )
+    const capture = this.captureInternalCalls(trial.tvm, true)
     let execResult: ExecResult
     let createdAddress: Address | undefined
     try {
       ;({ execResult, createdAddress } = await executeTransaction(trial, execution))
       if (deploying && execResult.exceptionError === undefined) {
-        await this.stateManager.setStateRoot(await trial.stateManager.getStateRoot())
+        await this.stateManager.adoptState(trial.stateManager as MerkleStateManager)
+      }
+      if (execResult.exceptionError === undefined) {
+        for (const { address, slot } of capture.slots) this.noteStorageSlot(address, slot)
       }
     } finally {
       capture.detach()
@@ -1204,7 +1502,8 @@ export class NodeCore {
     if (
       params.plainTransfer !== true &&
       execResult.exceptionError === undefined &&
-      this.configState.chainParameters.unfreezeDelayDays > 0
+      stakeV2 &&
+      fixedCallerRatio
     ) {
       this.noteEnergyTime(params.caller)
       if (
@@ -1217,35 +1516,62 @@ export class NodeCore {
     }
 
     const energyUsed = execResult.executionGasUsed
-    // the origin's share settles first, from its staked energy alone — a
-    // (100−p)/100 cut of the total, capped by its stake and per-call limit
+    if (
+      energyUsed === 0n &&
+      execResult.exceptionError === undefined &&
+      stakeV2 &&
+      fixedRatio &&
+      origin !== undefined &&
+      !origin.equals(params.caller) &&
+      creatorLimit > 0n
+    ) {
+      // VMActuator commits this reservation. TransactionTrace resets its local
+      // capsule, but a zero bill exits before persisting that reset in Java.
+      this.putResourceState(
+        origin,
+        'ENERGY',
+        this.increasedResource(origin, 'ENERGY', creatorLimit),
+      )
+    }
+    // Stake 2.0 bills from the frozen Energy recorded by the fixed-ratio
+    // actuator. A pre-fork VM does not populate those receipt fields.
     let originEnergyUsage = 0n
     if (origin !== undefined && !origin.equals(params.caller) && energyUsed > 0n) {
       const share = (energyUsed * BigInt(100 - percent)) / 100n
-      const originLeft = this.stakedEnergyLeftOf(origin)
+      const originLeft = stakeV2 && !fixedRatio ? 0n : this.vmEnergyStake(origin).left
       const originCap = BigInt(meta?.originEnergyLimit ?? 0)
+      const capByLimit = stakeV2 || fixedRatio
       originEnergyUsage = share
       if (originLeft < originEnergyUsage) originEnergyUsage = originLeft
-      if (originCap < originEnergyUsage) originEnergyUsage = originCap
-      this.chargeStakedEnergy(origin, originEnergyUsage)
+      if (capByLimit && originCap < originEnergyUsage) originEnergyUsage = originCap
+      if (originEnergyUsage > 0n || (await this.getAccount(origin)) !== undefined) {
+        this.chargeStakedEnergy(origin, originEnergyUsage)
+      }
     }
     const callerUsed = energyUsed - originEnergyUsage
-    // staked energy covers the caller's part first; only the remainder burns
-    // TRX. The budget was capped by stake plus balance up front, so the fee
-    // part is payable in full
-    const energyFromStake = callerUsed < stakeEnergyLeft ? callerUsed : stakeEnergyLeft
+    const billableStake = stakeV2 && !fixedCallerRatio ? 0n : stakeEnergyLeft
+    const energyFromStake = callerUsed < billableStake ? callerUsed : billableStake
     if (energyUsed > 0n) {
       this.chargeStakedEnergy(params.caller, energyFromStake)
     }
     let energyFeeSun = (callerUsed - energyFromStake) * energyFee
+    // useEnergy accounts for staked/origin Energy. From 3.6.5 ReceiptCapsule
+    // adds the fee-funded remainder as well, including failed VM executions.
+    if (this.common.isForkVersionPassed('3.6.5')) {
+      this.addBlockEnergyUsage(callerUsed - energyFromStake)
+    }
     const sender = await this.stateManager.getAccount(params.caller)
     if (sender === undefined) {
       energyFeeSun = 0n
     } else if (energyFeeSun > 0n) {
+      if (sender.balance < energyFeeSun) {
+        throw new TransactionRejectedError(`41${addressKey(params.caller)} insufficient balance`)
+      }
       sender.balance -= energyFeeSun
-      // the energy fee leaves circulation the same way a burned bandwidth fee
-      // does, so the chain-wide destroyed total counts it
-      this.burnedSun += energyFeeSun
+      this.routeFee(
+        energyFeeSun,
+        execResult.exceptionError?.error !== TVMError.errorMessages.OUT_OF_TIME,
+      )
       await this.stateManager.putAccount(params.caller, sender)
     }
     // TRON settles energy before deleting contracts created and destroyed in this transaction.
@@ -1269,7 +1595,23 @@ export class NodeCore {
     await this.stateManager.flush()
 
     return {
-      execution,
+      execution: {
+        ...execution,
+        // The client uses the TRON execution profile. Historical VM calls need
+        // its opcode-visible header fields, not a second complete block.
+        block: {
+          header: {
+            number: execution.block.header.number,
+            timestamp: execution.block.header.timestamp,
+            coinbase: execution.block.header.coinbase,
+            difficulty: execution.block.header.difficulty,
+            gasLimit: execution.block.header.gasLimit,
+            baseFeePerGas: execution.block.header.baseFeePerGas,
+            slotNumber: execution.block.header.slotNumber,
+            prevRandao: execution.block.header.mixHash,
+          },
+        },
+      },
       execResult,
       energyUsed,
       energyFeeSun,
@@ -1288,19 +1630,23 @@ export class NodeCore {
   /**
    * Record internal message frames (depth > 0) while a runCall is in flight.
    * Frames pair before/after events LIFO; -1 marks the top-level frame.
-   * `noteSlot` takes every slot an SSTORE names, so a run whose state is thrown
-   * away passes a sink that keeps nothing.
+   * With storage tracking enabled, each frame rolls back the slots it introduced on failure.
    */
   private captureInternalCalls(
     tvm: NodeCore['vm']['tvm'],
-    noteSlot: (address: Address, slot: Uint8Array) => void,
+    trackStorage = false,
   ): {
     internalTxs: InternalCall[]
+    slots: { address: Address; slot: Uint8Array; key: string }[]
     detach: () => void
   } {
     const internalTxs: InternalCall[] = []
     const frames: number[] = []
+    const slots: { address: Address; slot: Uint8Array; key: string }[] = []
+    const seenSlots = new Set<string>()
+    const slotCheckpoints: number[] = []
     const onBeforeMessage = (message: Message): void => {
+      if (trackStorage) slotCheckpoints.push(slots.length)
       if (message.depth === 0) {
         frames.push(-1)
         return
@@ -1327,6 +1673,12 @@ export class NodeCore {
       execResult: { exceptionError?: unknown }
       createdAddress?: Address
     }): void => {
+      if (trackStorage) {
+        const start = slotCheckpoints.pop()!
+        if (frameResult.execResult.exceptionError !== undefined) {
+          while (slots.length > start) seenSlots.delete(slots.pop()!.key)
+        }
+      }
       const index = frames.pop()
       if (index === undefined || index < 0) return
       const call = internalTxs[index]
@@ -1344,9 +1696,17 @@ export class NodeCore {
      * still the contract's.
      */
     const onStep = (step: InterpreterStep): void => {
-      if (step.opcode.name === 'SSTORE' && step.stack.length > 0) {
+      if (trackStorage && step.opcode.name === 'SSTORE' && step.stack.length > 0) {
         const slot = step.stack[step.stack.length - 1] ?? 0n
-        noteSlot(step.address, hexToBytes(`0x${slot.toString(16).padStart(64, '0')}`))
+        const key = `${step.address}:${slot}`
+        if (!seenSlots.has(key)) {
+          seenSlots.add(key)
+          slots.push({
+            key,
+            address: step.address,
+            slot: hexToBytes(`0x${slot.toString(16).padStart(64, '0')}`),
+          })
+        }
         return
       }
       if (step.opcode.name !== 'SELFDESTRUCT' || step.stack.length === 0) return
@@ -1367,12 +1727,17 @@ export class NodeCore {
         rejected: false,
       })
     }
+    const prevCaptureStepMemory = tvm.captureStepMemory
+    const disableStepMemory = (tvm.events?.listenerCount('step') ?? 0) === 0
+    if (disableStepMemory) tvm.captureStepMemory = false
     tvm.events?.on('beforeMessage', onBeforeMessage)
     tvm.events?.on('afterMessage', onAfterMessage)
     tvm.events?.on('step', onStep)
     return {
       internalTxs,
+      slots,
       detach: () => {
+        if (disableStepMemory) tvm.captureStepMemory = prevCaptureStepMemory
         tvm.events?.off('beforeMessage', onBeforeMessage)
         tvm.events?.off('afterMessage', onAfterMessage)
         tvm.events?.off('step', onStep)
@@ -1393,7 +1758,7 @@ export class NodeCore {
       params.tokenId !== undefined && params.tokenId > 0n
         ? { tokenId: params.tokenId, tokenValue: params.tokenValue ?? 0n }
         : {}
-    const capture = this.captureInternalCalls(vmCopy.tvm, () => {})
+    const capture = this.captureInternalCalls(vmCopy.tvm)
     let execResult: ExecResult
     try {
       const result = await vmCopy.tvm.runCall({
@@ -1482,7 +1847,7 @@ export class NodeCore {
   private async plantContractAccount(address: Address): Promise<void> {
     const fresh = (await this.getAccount(address)) === undefined
     await this.noteCheatCreation(address)
-    await this.stateManager.modifyAccountFields(address, {})
+    await this.stateManager.modifyAccountFields(address, fresh ? { activePermissions: [] } : {})
     if (fresh) {
       this.recordFor(address).name = bytesToHex(new TextEncoder().encode('CreatedByTre')).slice(2)
     }
@@ -1527,9 +1892,7 @@ export class NodeCore {
   }
 
   /**
-   * The slots an address has been written at. A rollback leaves its entries
-   * behind; `storageEntries` reads each one back through the trie and keeps
-   * the ones still holding a value.
+   * Index committed storage writes alongside the block journal.
    */
   noteStorageSlot(address: Address, slot: Uint8Array): void {
     const key = addressKey(address)
@@ -1537,8 +1900,12 @@ export class NodeCore {
     if (slots === undefined) {
       slots = new Map()
       this.storageSlots.set(key, slots)
+      this.recordUndo(() => this.storageSlots.delete(key))
     }
-    slots.set(bytesToHex(slot), slot)
+    const slotKey = bytesToHex(slot)
+    if (slots.has(slotKey)) return
+    slots.set(slotKey, slot)
+    this.recordUndo(() => slots.delete(slotKey))
   }
 
   /**
@@ -1601,7 +1968,7 @@ export class NodeCore {
   }
 
   /** the raw bandwidth ledger entry, decay basis included */
-  bandwidthLedgerOf(address: Address): { usedBytes: number; lastMs: number } | undefined {
+  bandwidthLedgerOf(address: Address): { usedBytes: ResourceAmount; lastMs: number } | undefined {
     const entry = this.accounts.get(addressKey(address))?.bandwidth
     return entry === undefined ? undefined : { ...entry }
   }
@@ -1614,17 +1981,32 @@ export class NodeCore {
   }
 
   /**
-   * Replace an account's permission set, ids as given. The set lives on the
-   * side record: thresholds and weights are int64, and the account encoding
-   * would narrow them through a number on the way back out.
+   * Replace permissions in the same root-bound Account read by the VM.
+   * Thresholds and weights retain exact int64 precision through serialization.
    */
   async setPermissions(owner: Address, permissions: StoredPermissionLike[]): Promise<void> {
-    this.recordFor(owner).permissions = permissions
+    await this.stateManager.modifyAccountFields(owner, {
+      activePermissions: structuredClone(permissions).map((permission) => ({
+        ...permission,
+        type: permission.type as PermissionType,
+      })),
+    })
+    await this.stateManager.flush()
   }
 
-  /** the stored permission set, absent while the account keeps its defaults */
-  storedPermissionsOf(owner: Address): StoredPermissionLike[] | undefined {
-    return this.accounts.get(addressKey(owner))?.permissions
+  /** The permission set stored at the current state root, with exact int64s. */
+  async storedPermissionsOf(owner: Address): Promise<StoredPermissionLike[] | undefined> {
+    const account = await this.stateManager.getAccount(owner)
+    if (account === undefined || account.activePermissions.length === 0) return undefined
+    return account.activePermissions.map((permission) => ({
+      ...permission,
+      threshold: BigInt(permission.threshold),
+      operations: new Uint8Array(permission.operations as Uint8Array),
+      keys: permission.keys.map((key) => ({
+        address: key.address.slice(),
+        weight: BigInt(key.weight),
+      })),
+    }))
   }
 
   /**
@@ -1654,7 +2036,7 @@ export class NodeCore {
   }
 
   /**
-   * Stamp an address with the head block time the first time it is written.
+   * Create a normal account with its default permissions and creation stamp.
    * Addresses already carrying state keep whatever stamp they arrived with,
    * which for the genesis allocation is no stamp at all.
    */
@@ -1664,6 +2046,9 @@ export class NodeCore {
     if ((await this.stateManager.getAccount(address)) !== undefined) return
     record.createdAt = this.blocks.height() < 0n ? 0 : this.blocks.head().timestampMs
     record.createdIn = this.blocks.height() < 0n ? 0n : this.blocks.height() + 1n
+    await this.stateManager.modifyAccountFields(address, {
+      activePermissions: createDefaultTronPermissions(address.bytes),
+    })
   }
 
   /**
@@ -1771,6 +2156,7 @@ export class NodeCore {
 
   /** add to an account's holding of a TRC-10 */
   async creditAsset(address: Address, tokenId: number, amount: bigint): Promise<void> {
+    await this.noteCreation(address)
     const account = (await this.stateManager.getAccount(address)) ?? new Account()
     const held = await this.getAssetBalance(address, tokenId)
     account.asset = { ...account.asset, [tokenId]: held + amount }
@@ -1871,7 +2257,9 @@ export class NodeCore {
   }
 
   /** the raw staked-bandwidth ledger entry, decay basis included */
-  stakedNetLedgerOf(address: Address): { usedBytes: number; lastMs: number } | undefined {
+  stakedNetLedgerOf(
+    address: Address,
+  ): ({ usedBytes: ResourceAmount; lastMs: number } & ResourceWindow) | undefined {
     const entry = this.accounts.get(addressKey(address))?.stakedNet
     return entry === undefined ? undefined : { ...entry }
   }
@@ -2257,8 +2645,8 @@ export class NodeCore {
     const lockKey = NodeCore.delegationKey(fromKey, toKey, true)
     const locked = this.delegations.get(lockKey)
     if (locked === undefined) return
-    const moveBandwidth = locked.expireBandwidthMs <= nowMs ? locked.bandwidth : 0n
-    const moveEnergy = locked.expireEnergyMs <= nowMs ? locked.energy : 0n
+    const moveBandwidth = locked.expireBandwidthMs < nowMs ? locked.bandwidth : 0n
+    const moveEnergy = locked.expireEnergyMs < nowMs ? locked.energy : 0n
     if (moveBandwidth === 0n && moveEnergy === 0n) return
     const remaining: DelegationEntry = {
       ...locked,
@@ -2383,7 +2771,9 @@ export class NodeCore {
     const field = NodeCore.pairField(resource)
 
     const receiverRecord = this.recordFor(receiver)
-    let transferUsage = 0
+    const hardened = this.common.isActivatedProposal(97)
+    const receiverUpdated = this.increasedResource(receiver, resource, 0)
+    let transferUsage: ResourceAmount = 0
     const acquired = { bandwidth: 0n, energy: 0n, ...receiverRecord.acquired }
     if (acquired[field] < amountSun) {
       acquired[field] = 0n
@@ -2395,32 +2785,45 @@ export class NodeCore {
               weight: this.totalNetWeightTrx,
             }
           : {
-              limit: this.configState.chainParameters.totalEnergyCurrentLimit,
+              limit: this.totalEnergyCurrentLimit,
               weight: this.totalEnergyWeightTrx,
             }
+      // A corrupt/non-positive global quota must never turn into a negative
+      // delegated usage transfer. Check the exact integer value before any
+      // conversion to Number (which could otherwise round a large int64).
+      const totalLimit = BigInt(totals.limit)
       const maxUsage =
-        totals.weight === 0n
+        totalLimit <= 0n || (totals.weight === 0n && !hardened)
           ? 0
-          : Math.trunc((Number(amountSun) / 1e6) * (totals.limit / Number(totals.weight)))
-      const allFrozen = this.frozenV2Of(receiver)[field] + acquired[field]
-      const usageNow =
-        resource === 'BANDWIDTH'
-          ? this.stakedNetUsedOf(receiver)
-          : this.stakedEnergyUsedOf(receiver)
-      transferUsage =
-        allFrozen === 0n ? 0 : Math.trunc(usageNow * (Number(amountSun) / Number(allFrozen)))
-      transferUsage = Math.min(maxUsage, transferUsage)
+          : Math.trunc((Number(amountSun) / 1e6) * (Number(totalLimit) / Number(totals.weight)))
+      let allFrozen = this.frozenV2Of(receiver)[field] + acquired[field]
+      allFrozen +=
+        (this.legacyFrozenOf(receiver)[field]?.amount ?? 0n) +
+        this.legacyAcquiredDelegatedOf(receiver)[field]
+      const ratioUsage = Number(receiverUpdated.usage) * (Number(amountSun) / Number(allFrozen))
+      if (hardened) {
+        // The wallet actuator retains these double formulas even under P97.
+        const maximum = resourceDoubleToLong(maxUsage)
+        const proportional = resourceDoubleToLong(ratioUsage)
+        transferUsage = compactResource(maximum < proportional ? maximum : proportional)
+      } else {
+        // Java narrows the selected double to long. Keep the result exact even
+        // when it exceeds Number.MAX_SAFE_INTEGER, and match long saturation.
+        transferUsage = compactResource(
+          resourceDoubleToLong(Math.min(maxUsage, allFrozen === 0n ? 0 : ratioUsage)),
+        )
+      }
+      const receiverUsage = BigInt(receiverUpdated.usage)
+      if (receiverUsage <= 0n || BigInt(transferUsage) < 0n) {
+        transferUsage = 0
+      } else if (BigInt(transferUsage) > receiverUsage) {
+        transferUsage = compactResource(receiverUsage)
+      }
       acquired[field] -= amountSun
     }
     receiverRecord.acquired = acquired
-    const receiverUsage =
-      resource === 'BANDWIDTH' ? this.stakedNetUsedOf(receiver) : this.stakedEnergyUsedOf(receiver)
-    const receiverLeft = Math.max(0, receiverUsage - transferUsage)
-    if (resource === 'BANDWIDTH') {
-      receiverRecord.stakedNet = { usedBytes: receiverLeft, lastMs: this.currentTimeMs() }
-    } else {
-      receiverRecord.energyLedger = { used: receiverLeft, lastMs: this.currentTimeMs() }
-    }
+    const receiverLeft = subtractResource(receiverUpdated.usage, transferUsage, hardened)
+    this.putResourceState(receiver, resource, { ...receiverUpdated, usage: receiverLeft })
 
     this.unlockExpiredDelegation(fromKey, toKey, nowMs)
     const unlockKey = NodeCore.delegationKey(fromKey, toKey, false)
@@ -2448,19 +2851,18 @@ export class NodeCore {
     frozen[field] += amountSun
     ownerRecord.frozenV2 = frozen
     if (transferUsage > 0) {
-      const ownerUsage =
-        resource === 'BANDWIDTH' ? this.stakedNetUsedOf(owner) : this.stakedEnergyUsedOf(owner)
-      if (resource === 'BANDWIDTH') {
-        ownerRecord.stakedNet = {
-          usedBytes: ownerUsage + transferUsage,
-          lastMs: this.currentTimeMs(),
-        }
-      } else {
-        ownerRecord.energyLedger = {
-          used: ownerUsage + transferUsage,
-          lastMs: this.currentTimeMs(),
-        }
-      }
+      this.putResourceState(
+        owner,
+        resource,
+        mergeResourceUsage(
+          this.resourceState(owner, resource),
+          { ...receiverUpdated, usage: receiverLeft },
+          transferUsage,
+          this.resourceTimeMs(),
+          this.configState.chainParameters.allowCancelAllUnfreezeV2 === 1,
+          hardened,
+        ),
+      )
     }
   }
 
@@ -2530,12 +2932,88 @@ export class NodeCore {
     return { to, from }
   }
 
+  /** Java resource processors use the committed head while a block executes. */
+  private resourceTimeMs(): number {
+    return this.blockTimestampMs === undefined ? this.clock.nowMs() : this.head().timestampMs
+  }
+
   /** a ledger's usage as it reads right now, recovered over the window */
   private decayedUsage(
-    entry: { usedBytes?: number; used?: number; lastMs: number } | undefined,
-  ): number {
+    entry:
+      | ({ usedBytes?: ResourceAmount; used?: ResourceAmount; lastMs: number } & ResourceWindow)
+      | undefined,
+  ): ResourceAmount {
     if (entry === undefined) return 0
-    return windowedUsage(entry.usedBytes ?? entry.used ?? 0, entry.lastMs, this.currentTimeMs(), 0)
+    const usage = entry.usedBytes ?? entry.used ?? 0
+    if (
+      this.common.isActivatedProposal(97) ||
+      this.configState.chainParameters.unfreezeDelayDays > 0
+    ) {
+      return compactResource(
+        recoverResource(
+          { ...entry, usage },
+          this.resourceTimeMs(),
+          this.common.isActivatedProposal(97),
+        ),
+      )
+    }
+    return windowedUsage(usage, entry.lastMs, this.resourceTimeMs(), 0)
+  }
+
+  private fixedUsage(
+    held: ResourceAmount,
+    lastMs: number,
+    nowMs: number,
+    added: ResourceAmount,
+  ): ResourceAmount {
+    const harden = this.common.isActivatedProposal(97)
+    const recovered = compactResource(recoverResource({ usage: held, lastMs }, nowMs, harden))
+    return increaseFixedResource({ usage: recovered, lastMs: nowMs }, added, nowMs, harden)
+  }
+
+  private resourceState(address: Address, resource: DelegatableResource): ResourceState {
+    const record = this.accounts.get(addressKey(address))
+    const ledger = resource === 'BANDWIDTH' ? record?.stakedNet : record?.energyLedger
+    return {
+      windowSize: ledger?.windowSize,
+      windowOptimized: ledger?.windowOptimized,
+      usage:
+        (resource === 'BANDWIDTH' ? record?.stakedNet?.usedBytes : record?.energyLedger?.used) ?? 0,
+      lastMs: ledger?.lastMs ?? this.resourceTimeMs(),
+    }
+  }
+
+  private putResourceState(
+    address: Address,
+    resource: DelegatableResource,
+    state: ResourceState,
+  ): void {
+    const { usage, ...window } = state
+    const record = this.recordFor(address)
+    if (resource === 'BANDWIDTH') record.stakedNet = { ...window, usedBytes: usage }
+    else record.energyLedger = { ...window, used: usage }
+  }
+
+  private increasedResource(
+    address: Address,
+    resource: DelegatableResource,
+    amount: ResourceAmount,
+  ): ResourceState {
+    const delay = this.configState.chainParameters.unfreezeDelayDays > 0
+    return increaseResource(
+      this.resourceState(address, resource),
+      amount,
+      this.resourceTimeMs(),
+      delay,
+      delay && this.configState.chainParameters.allowCancelAllUnfreezeV2 === 1,
+      this.common.isActivatedProposal(97),
+    )
+  }
+
+  /** Wallet's temporary updateUsage projection, without changing stored state. */
+  resourceWindowOf(address: Address, resource: DelegatableResource): ResourceWindow {
+    const { windowSize, windowOptimized } = this.increasedResource(address, resource, 0)
+    return { windowSize, windowOptimized }
   }
 
   /** grid share bought by this account's bandwidth weight, own and acquired */
@@ -2561,37 +3039,39 @@ export class NodeCore {
       (record?.acquired?.energy ?? 0n) +
       (record?.frozenLegacy?.energy?.amount ?? 0n) +
       (record?.acquiredLegacy?.energy ?? 0n)
-    return this.gridShare(
-      weightSun,
-      this.configState.chainParameters.totalEnergyCurrentLimit,
-      this.totalEnergyWeightTrx,
-    )
+    return this.gridShare(weightSun, this.totalEnergyCurrentLimit, this.totalEnergyWeightTrx)
   }
 
   /** weight × grid/total, in the double arithmetic the quota is defined in */
-  private gridShare(weightSun: bigint, totalLimit: number, totalWeightTrx: bigint): bigint {
+  private gridShare(weightSun: bigint, totalLimit: ResourceAmount, totalWeightTrx: bigint): bigint {
+    const v2 = this.configState.chainParameters.unfreezeDelayDays > 0
+    if (this.common.isActivatedProposal(97)) {
+      return resourceGlobalLimit(weightSun, totalLimit, totalWeightTrx, v2)
+    }
     if (totalWeightTrx <= 0n) return 0n
-    const weight = Number(weightSun) / 1e6
-    return BigInt(Math.trunc(weight * (totalLimit / Number(totalWeightTrx))))
+    const weight = v2 ? Number(weightSun) / 1e6 : Number(weightSun / TRX_SUN)
+    return resourceDoubleToLong(weight * (Number(totalLimit) / Number(totalWeightTrx)))
   }
 
   /** staked bandwidth used right now, decayed */
-  stakedNetUsedOf(address: Address): number {
+  stakedNetUsedOf(address: Address): ResourceAmount {
     return this.decayedUsage(this.accounts.get(addressKey(address))?.stakedNet)
   }
 
   /** free bandwidth of one asset this holder has drawn right now, decayed */
-  assetNetUsedOf(address: Address, assetId: number): number {
+  assetNetUsedOf(address: Address, assetId: number): ResourceAmount {
     return this.decayedUsage(this.accounts.get(addressKey(address))?.assetNet?.[assetId])
   }
 
   /** the raw per-asset bandwidth ledger, decay basis included */
-  assetNetLedgerOf(address: Address): Record<number, { usedBytes: number; lastMs: number }> {
+  assetNetLedgerOf(
+    address: Address,
+  ): Record<number, { usedBytes: ResourceAmount; lastMs: number }> {
     return { ...this.accounts.get(addressKey(address))?.assetNet }
   }
 
   /** the issuance's shared free-bandwidth pool spent right now, decayed */
-  assetPublicNetUsedOf(meta: AssetMeta): number {
+  assetPublicNetUsedOf(meta: AssetMeta): ResourceAmount {
     return this.decayedUsage({
       usedBytes: meta.publicFreeAssetNetUsage,
       lastMs: meta.publicLatestFreeNetTime,
@@ -2599,48 +3079,50 @@ export class NodeCore {
   }
 
   /**
-   * Bill an asset transfer against the issuance's free bandwidth. Three quotas
-   * must each hold the bytes — the shared pool, this holder's per-asset
-   * allowance, and the issuer's staked bandwidth — and all three are charged
-   * together; any gate failing leaves everything untouched and the caller
-   * falls back to the holder's own sources. The issuer pays from staked
-   * bandwidth only, never from the free allowance.
+   * Sponsor an asset transfer when the shared pool, the holder's per-asset
+   * allowance and the issuer's staked bandwidth all cover the bytes. Success
+   * charges the shared pool and the issuer's stake. The holder's asset usage
+   * is checked even for the issuer, but only a different holder's usage is updated.
+   * If any check fails, the caller tries the sender's regular bandwidth sources.
    */
   consumeAssetNet(holder: Address, meta: AssetMeta, bytes: number): boolean {
     const publicUsed = this.assetPublicNetUsedOf(meta)
-    if (publicUsed + bytes > meta.publicFreeAssetNetLimit) return false
+    if (BigInt(publicUsed) + BigInt(bytes) > BigInt(meta.publicFreeAssetNetLimit)) return false
     const holderUsed = this.assetNetUsedOf(holder, meta.id)
-    if (holderUsed + bytes > meta.freeAssetNetLimit) return false
+    if (BigInt(holderUsed) + BigInt(bytes) > BigInt(meta.freeAssetNetLimit)) return false
     const issuer = tronHexToAddress(`41${meta.ownerKey}`)
     if (!this.consumeStakedNet(issuer, bytes)) return false
-    const now = this.currentTimeMs()
+    const now = this.resourceTimeMs()
     const holderLedger = this.accounts.get(addressKey(holder))?.assetNet?.[meta.id]
     const record = this.recordFor(holder)
-    record.assetNet = {
-      ...record.assetNet,
-      [meta.id]: {
-        usedBytes: windowedUsage(
-          holderLedger?.usedBytes ?? 0,
-          holderLedger?.lastMs ?? now,
-          now,
-          bytes,
-        ),
-        lastMs: now,
-      },
-    }
+    // Java loads holder and issuer as separate capsules and writes the issuer
+    // last. For an issuer's own transfer its holder ledger is overwritten.
+    if (!holder.equals(issuer))
+      record.assetNet = {
+        ...record.assetNet,
+        [meta.id]: {
+          usedBytes: this.fixedUsage(
+            holderLedger?.usedBytes ?? 0,
+            holderLedger?.lastMs ?? now,
+            now,
+            bytes,
+          ),
+          lastMs: Math.max(holderLedger?.lastMs ?? now, now),
+        },
+      }
     const priorUsage = meta.publicFreeAssetNetUsage
     const priorTime = meta.publicLatestFreeNetTime
     this.recordUndo(() => {
       meta.publicFreeAssetNetUsage = priorUsage
       meta.publicLatestFreeNetTime = priorTime
     })
-    meta.publicFreeAssetNetUsage = publicUsed + bytes
-    meta.publicLatestFreeNetTime = now
+    meta.publicFreeAssetNetUsage = this.fixedUsage(publicUsed, now, now, bytes)
+    meta.publicLatestFreeNetTime = Math.max(priorTime, now)
     return true
   }
 
   /** staked energy used right now, decayed */
-  stakedEnergyUsedOf(address: Address): number {
+  stakedEnergyUsedOf(address: Address): ResourceAmount {
     return this.decayedUsage(this.accounts.get(addressKey(address))?.energyLedger)
   }
 
@@ -2650,36 +3132,55 @@ export class NodeCore {
     return left > 0n ? left : 0n
   }
 
-  /** bill staked bandwidth; false when the quota cannot cover the bytes */
-  consumeStakedNet(address: Address, bytes: number): boolean {
-    const limit = this.stakedNetLimitOf(address)
-    if (limit === 0n) return false
-    const used = this.stakedNetUsedOf(address)
-    if (BigInt(used + bytes) > limit) return false
-    const ledger = this.accounts.get(addressKey(address))?.stakedNet
-    const now = this.currentTimeMs()
-    this.recordFor(address).stakedNet = {
-      usedBytes: windowedUsage(ledger?.usedBytes ?? 0, ledger?.lastMs ?? now, now, bytes),
-      lastMs: now,
+  /** RepositoryImpl's VM budget uses whole-TRX weights even with Stake 2.0. */
+  private vmEnergyStake(address: Address) {
+    const record = this.accounts.get(addressKey(address))
+    const balance =
+      (record?.frozenV2?.energy ?? 0n) +
+      (record?.acquired?.energy ?? 0n) +
+      (record?.frozenLegacy?.energy?.amount ?? 0n) +
+      (record?.acquiredLegacy?.energy ?? 0n)
+    let limit = 0n
+    if (balance >= TRX_SUN && this.totalEnergyWeightTrx > 0n) {
+      limit = this.common.isActivatedProposal(97)
+        ? resourceGlobalLimit(
+            balance,
+            this.totalEnergyCurrentLimit,
+            this.totalEnergyWeightTrx,
+            false,
+          )
+        : resourceDoubleToLong(
+            Number(balance / TRX_SUN) *
+              (Number(this.totalEnergyCurrentLimit) / Number(this.totalEnergyWeightTrx)),
+          )
     }
+    const left = limit - BigInt(this.stakedEnergyUsedOf(address))
+    return { balance, limit, left: left > 0n ? left : 0n }
+  }
+
+  /** bill staked bandwidth; false when the quota cannot cover the bytes */
+  consumeStakedNet(address: Address, bytes: ResourceAmount): boolean {
+    // Negative bandwidth must not reduce a prior usage balance or make future
+    // transactions free. Treat malformed billing input as insufficient.
+    if (BigInt(bytes) < 0n) return false
+    const limit = this.stakedNetLimitOf(address)
+    const used = this.stakedNetUsedOf(address)
+    if (BigInt(used) + BigInt(bytes) > limit) return false
+    this.putResourceState(address, 'BANDWIDTH', this.increasedResource(address, 'BANDWIDTH', bytes))
     return true
   }
 
   /** bill staked energy the execution already drew */
   chargeStakedEnergy(address: Address, units: bigint): void {
-    const ledger = this.accounts.get(addressKey(address))?.energyLedger
-    const now = this.currentTimeMs()
-    this.recordFor(address).energyLedger = {
-      used: windowedUsage(ledger?.used ?? 0, ledger?.lastMs ?? now, now, Number(units)),
-      lastMs: now,
-    }
+    this.putResourceState(address, 'ENERGY', this.increasedResource(address, 'ENERGY', units))
     // Billing stamps both resource contributors, including a zero staked share.
+    this.addBlockEnergyUsage(units)
     this.noteOperation(address)
     this.noteEnergyTime(address)
   }
 
   /** free bandwidth used right now, recovered over the window */
-  getFreeBandwidthUsed(address: Address): number {
+  getFreeBandwidthUsed(address: Address): ResourceAmount {
     return this.decayedUsage(this.accounts.get(addressKey(address))?.bandwidth)
   }
 
@@ -2694,29 +3195,47 @@ export class NodeCore {
       return { source: 'staked' }
     }
     const used = this.getFreeBandwidthUsed(address)
-    if (used + bytes <= this.configState.chainParameters.freeNetLimit) {
+    const publicUsed = this.decayedUsage(this.publicBandwidth)
+    if (
+      BigInt(used) + BigInt(bytes) <= BigInt(this.configState.chainParameters.freeNetLimit) &&
+      BigInt(publicUsed) + BigInt(bytes) <= BigInt(this.configState.chainParameters.publicNetLimit)
+    ) {
       const ledger = this.accounts.get(addressKey(address))?.bandwidth
-      const now = this.currentTimeMs()
+      const now = this.resourceTimeMs()
       this.recordFor(address).bandwidth = {
-        usedBytes: windowedUsage(ledger?.usedBytes ?? 0, ledger?.lastMs ?? now, now, bytes),
-        lastMs: now,
+        usedBytes: this.fixedUsage(ledger?.usedBytes ?? 0, ledger?.lastMs ?? now, now, bytes),
+        lastMs: Math.max(ledger?.lastMs ?? now, now),
+      }
+      const previous = this.publicBandwidth
+      this.recordUndo(() => {
+        this.publicBandwidth = previous
+      })
+      this.publicBandwidth = {
+        usedBytes: this.fixedUsage(publicUsed, now, now, bytes),
+        lastMs: Math.max(previous.lastMs, now),
       }
       return { source: 'free' }
     }
     const feeSun = BigInt(bytes) * BigInt(this.configState.chainParameters.transactionFee)
-    if (await this.deductBalance(address, feeSun)) {
+    if (await this.deductBalance(address, feeSun, true)) {
       return { source: 'burn', feeSun }
     }
     return { source: 'insufficient', feeSun }
   }
 
-  /** burn TRX from an account (issuance fees); false when insufficient */
-  async deductBalance(address: Address, amountSun: bigint): Promise<boolean> {
+  /** Send an already deducted fee to its pool or the destroyed total. */
+  private routeFee(amountSun: bigint, poolEligible: boolean): void {
+    if (poolEligible && this.configState.chainParameters.allowTransactionFeePool === 1) {
+      if (amountSun > 0n) this.feePoolSun = BigInt.asIntN(64, this.feePoolSun + amountSun)
+    } else this.burnedSun += amountSun
+  }
+
+  /** Deduct a fee; only ordinary bandwidth is pool-eligible here. */
+  async deductBalance(address: Address, amountSun: bigint, poolEligible = false): Promise<boolean> {
     const account = await this.stateManager.getAccount(address)
     if (account === undefined || account.balance < amountSun) return false
     account.balance -= amountSun
-    // every deduction here leaves circulation; refunds credit it back
-    this.burnedSun += amountSun
+    this.routeFee(amountSun, poolEligible)
     await this.stateManager.putAccount(address, account)
     await this.stateManager.flush()
     return true
@@ -2739,6 +3258,7 @@ export class NodeCore {
     if (fromAccount === undefined || fromAccount.balance < amountSun || amountSun < 0n) return false
     fromAccount.balance -= amountSun
     await this.stateManager.putAccount(from, fromAccount)
+    await this.noteCreation(to)
     await this.stateManager.modifyAccountFields(to, {})
     const toAccount = (await this.stateManager.getAccount(to))!
     toAccount.balance += amountSun

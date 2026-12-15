@@ -17,7 +17,8 @@ describe('Precompiles: MODEXP', () => {
   let addressStr: string
   let MODEXP: PrecompileFunc
   beforeAll(async () => {
-    common = new Common({ chain: TronMainnet })
+    // The retained arithmetic vectors use Osaka's modulus-sized zero output.
+    common = new Common({ chain: TronMainnet, activatedProposals: [96] })
     tvm = await createTVM({
       common,
     })

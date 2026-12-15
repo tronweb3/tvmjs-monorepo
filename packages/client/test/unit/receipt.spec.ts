@@ -42,6 +42,7 @@ describe('contractResult', () => {
       ['insufficient balance', 'TRANSFER_FAILED'],
       ['insufficient token balance', 'TRANSFER_FAILED'],
       ['invalid token id', 'TRANSFER_FAILED'],
+      ['CPU timeout', 'OUT_OF_TIME'],
     ]
     for (const [error, want] of cases) {
       assert.strictEqual(contractRetOf(frame(error)), want, error)
@@ -66,6 +67,15 @@ describe('the runtime error a receipt carries', () => {
     assert.strictEqual(runtimeErrorText(frame('execution reverted')), 'REVERT opcode executed')
     // a frame that failed with no text at all is a bare REVERT
     assert.strictEqual(runtimeErrorText(frame('')), 'REVERT opcode executed')
+  })
+
+  it("carries java-tron's exact text when the VM supplies it", () => {
+    const outOfTime = {
+      execResult: {
+        exceptionError: { error: 'CPU timeout', detail: 'CPU timeout for 0x0a executing' },
+      },
+    }
+    assert.strictEqual(runtimeErrorText(outOfTime), 'CPU timeout for 0x0a executing')
   })
 
   it('passes any other condition through, so it agrees with the result code', () => {

@@ -770,6 +770,21 @@ export const handlers: Map<number, OpHandler> = new Map([
       runState.stack.push(runState.interpreter.getBlockBaseFee())
     },
   ],
+  // 0x49: BLOBHASH (TRON Proposal 89, always zero)
+  [
+    0x49,
+    function (runState) {
+      runState.stack.pop()
+      runState.stack.push(BIGINT_0)
+    },
+  ],
+  // 0x4a: BLOBBASEFEE (TRON Proposal 89, always zero)
+  [
+    0x4a,
+    function (runState) {
+      runState.stack.push(BIGINT_0)
+    },
+  ],
   // 0x50 range - 'storage' and execution
   // 0x50: POP
   [
@@ -936,6 +951,7 @@ export const handlers: Map<number, OpHandler> = new Map([
     0x5e,
     function (runState) {
       const [dst, src, length] = runState.stack.popN(3)
+      if (length === BIGINT_0) return
       const data = runState.memory.read(Number(src), Number(length), true)
       runState.memory.write(Number(dst), Number(length), data)
     },
@@ -1621,11 +1637,7 @@ export const handlers: Map<number, OpHandler> = new Map([
         trap(TVMError.errorMessages.VALUE_OVERFLOW)
       }
 
-      if (tokenId !== BIGINT_0 && !isValidTronTokenId(tokenId)) {
-        trap(TVMError.errorMessages.INVALID_TOKENID)
-      }
-
-      if (tokenId === BIGINT_0 && value > BIGINT_0) {
+      if (!isValidTronTokenId(tokenId)) {
         trap(TVMError.errorMessages.INVALID_TOKENID)
       }
 

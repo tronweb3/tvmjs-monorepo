@@ -2,7 +2,9 @@ import { hexToBytes } from '@tvmjs/util'
 import { utils } from 'tronweb'
 
 import { boolParam } from '../address.ts'
-import { packEnvelope, packTransaction } from './pack.ts'
+import { packTransaction } from './pack.ts'
+import { joinBytes } from './protobufWire.ts'
+import { TransactionEncodingError } from './types.ts'
 
 import type { SignedTronTx } from './types.ts'
 
@@ -31,9 +33,13 @@ interface ProtoRegistry {
   }
   CreateSmartContract: {
     deserializeBinary(bytes: Uint8Array): {
-      getNewContract(): {
-        setVersion(value: number): void
-      }
+      getNewContract():
+        | {
+            setVersion(value: number): void
+            setCodeHash(value: Uint8Array): void
+            setTrxHash(value: Uint8Array): void
+          }
+        | undefined
       setNewContract(value: unknown): void
       serializeBinary(): Uint8Array
     }
@@ -112,13 +118,38 @@ interface AnyPb {
 
 /** Raw data decoded from broadcasthex is already the signed representation. */
 const decodedRawData = new WeakMap<SignedTronTx, Uint8Array>()
+const decodedContractNames = new WeakMap<SignedTronTx, Uint8Array>()
+const invalidContractNames = new WeakSet<SignedTronTx>()
 
-export function bindRawData(tx: SignedTronTx, rawData: Uint8Array): void {
+export function bindRawData(
+  tx: SignedTronTx,
+  rawData: Uint8Array,
+  contractName?: Uint8Array,
+  contractNameIsValid = true,
+): void {
   decodedRawData.set(tx, rawData.slice())
+  if (contractName !== undefined) decodedContractNames.set(tx, contractName.slice())
+  else decodedContractNames.delete(tx)
+  if (contractNameIsValid) invalidContractNames.delete(tx)
+  else invalidContractNames.add(tx)
+}
+
+/** Every name occurrence must parse, even if a later field overwrites it. */
+export function hasInvalidContractName(tx: SignedTronTx): boolean {
+  return invalidContractNames.has(tx)
+}
+
+/** Original SmartContract.name bytes of a signed binary transaction. */
+export function boundContractName(tx: SignedTronTx): Uint8Array | undefined {
+  return decodedContractNames.get(tx)?.slice()
 }
 
 export function hasBoundRawData(tx: SignedTronTx): boolean {
   return decodedRawData.has(tx)
+}
+
+export function transactionRawBytes(tx: SignedTronTx): Uint8Array {
+  return decodedRawData.get(tx)?.slice() ?? transactionToPb(tx).getRawData().serializeBinary()
 }
 
 function safeNumber(value: unknown): number | undefined {
@@ -163,11 +194,17 @@ function canonicalContractFields(tx: SignedTronTx, pb: TransactionPb): void {
   }
   if (contract.type === 'CreateSmartContract') {
     const smart = value.new_contract as Record<string, unknown> | undefined
-    const version = smart === undefined ? undefined : int32Number(smart.version)
-    if (version === undefined) return
+    const version = int32Number(smart?.version)
+    if (version === undefined && smart?.code_hash === undefined && smart?.trx_hash === undefined)
+      return
     const create = proto.CreateSmartContract.deserializeBinary(parameter.getValue_asU8())
     const newContract = create.getNewContract()
-    newContract.setVersion(version)
+    if (newContract === undefined) {
+      throw new TransactionEncodingError('CreateSmartContract is missing new_contract')
+    }
+    if (version !== undefined) newContract.setVersion(version)
+    if (smart?.code_hash !== undefined) newContract.setCodeHash(rawBytes(smart.code_hash))
+    if (smart?.trx_hash !== undefined) newContract.setTrxHash(rawBytes(smart.trx_hash))
     create.setNewContract(newContract)
     parameter.setValue(create.serializeBinary())
   }
@@ -287,8 +324,8 @@ const OWN_ENCODERS: Record<
   // repeated element goes in, every int64 keeps its digits, and a field left
   // at its protobuf default stays out of the bytes
   AssetIssueContract: (proto, value) => {
-    const bytes: number[] = []
-    const varint = (raw: bigint): number[] => {
+    const chunks: Uint8Array[] = []
+    const varint = (raw: bigint): Uint8Array => {
       // negatives ride as their 64-bit two's complement, ten bytes long
       let held = raw < 0n ? raw + (1n << 64n) : raw
       const out: number[] = []
@@ -297,19 +334,19 @@ const OWN_ENCODERS: Record<
         held >>= 7n
       }
       out.push(Number(held))
-      return out
+      return Uint8Array.from(out)
     }
-    const key = (field: number, wire: number): number[] => varint(BigInt(field * 8 + wire))
+    const key = (field: number, wire: number): Uint8Array => varint(BigInt(field * 8 + wire))
     const bytesField = (field: number, raw: unknown): void => {
       const hex = String(raw ?? '')
       if (hex === '') return
       const data = hexToBytes(`0x${hex}`)
-      bytes.push(...key(field, 2), ...varint(BigInt(data.length)), ...data)
+      chunks.push(key(field, 2), varint(BigInt(data.length)), data)
     }
     const intField = (field: number, raw: unknown): void => {
       const held = BigInt(String(raw ?? 0))
       if (held === 0n) return
-      bytes.push(...key(field, 0), ...varint(held))
+      chunks.push(key(field, 0), varint(held))
     }
     bytesField(1, value.owner_address)
     bytesField(2, value.name)
@@ -317,12 +354,13 @@ const OWN_ENCODERS: Record<
     intField(4, value.total_supply)
     for (const entry of Array.isArray(value.frozen_supply) ? value.frozen_supply : []) {
       const row = entry as Record<string, unknown>
-      const tranche: number[] = []
+      const trancheParts: Uint8Array[] = []
       const amount = BigInt(String(row.frozen_amount ?? 0))
-      if (amount !== 0n) tranche.push(...key(1, 0), ...varint(amount))
+      if (amount !== 0n) trancheParts.push(key(1, 0), varint(amount))
       const days = BigInt(String(row.frozen_days ?? 0))
-      if (days !== 0n) tranche.push(...key(2, 0), ...varint(days))
-      bytes.push(...key(5, 2), ...varint(BigInt(tranche.length)), ...tranche)
+      if (days !== 0n) trancheParts.push(key(2, 0), varint(days))
+      const tranche = joinBytes(trancheParts)
+      chunks.push(key(5, 2), varint(BigInt(tranche.length)), tranche)
     }
     intField(6, value.trx_num)
     intField(7, value.precision)
@@ -340,10 +378,11 @@ const OWN_ENCODERS: Record<
     const id = String(value.id ?? '')
     if (id !== '') {
       const data = new TextEncoder().encode(id)
-      bytes.push(...key(41, 2), ...varint(BigInt(data.length)), ...data)
+      chunks.push(key(41, 2), varint(BigInt(data.length)), data)
     }
+    const encoded = joinBytes(chunks)
     return {
-      message: { serializeBinary: () => new Uint8Array(bytes) },
+      message: { serializeBinary: () => encoded },
       typeName: 'AssetIssueContract',
       contractType: proto.Transaction.Contract.ContractType.ASSETISSUECONTRACT,
     }
@@ -383,9 +422,9 @@ function encodeLocally(tx: SignedTronTx): TransactionPb {
   raw.addContract(contractPb)
   raw.setRefBlockBytes(rawBytes(tx.raw_data.ref_block_bytes))
   raw.setRefBlockHash(rawBytes(tx.raw_data.ref_block_hash))
-  if (tx.raw_data.expiration) raw.setExpiration(tx.raw_data.expiration)
-  if (tx.raw_data.timestamp) raw.setTimestamp(tx.raw_data.timestamp)
-  if (tx.raw_data.fee_limit) raw.setFeeLimit(tx.raw_data.fee_limit)
+  if (tx.raw_data.expiration) raw.setExpiration(Number(tx.raw_data.expiration))
+  if (tx.raw_data.timestamp) raw.setTimestamp(Number(tx.raw_data.timestamp))
+  if (tx.raw_data.fee_limit) raw.setFeeLimit(Number(tx.raw_data.fee_limit))
   if (tx.raw_data.data) raw.setData(hexToBytes(`0x${tx.raw_data.data}`))
 
   const transaction = new proto.Transaction()
@@ -403,9 +442,9 @@ function encodeEnvelope(tx: SignedTronTx): TransactionPb {
   const raw = new proto.Transaction.raw()
   raw.setRefBlockBytes(rawBytes(tx.raw_data.ref_block_bytes))
   raw.setRefBlockHash(rawBytes(tx.raw_data.ref_block_hash))
-  if (tx.raw_data.expiration) raw.setExpiration(tx.raw_data.expiration)
-  if (tx.raw_data.timestamp) raw.setTimestamp(tx.raw_data.timestamp)
-  if (tx.raw_data.fee_limit) raw.setFeeLimit(tx.raw_data.fee_limit)
+  if (tx.raw_data.expiration) raw.setExpiration(Number(tx.raw_data.expiration))
+  if (tx.raw_data.timestamp) raw.setTimestamp(Number(tx.raw_data.timestamp))
+  if (tx.raw_data.fee_limit) raw.setFeeLimit(Number(tx.raw_data.fee_limit))
   if (tx.raw_data.data) raw.setData(hexToBytes(`0x${tx.raw_data.data}`))
   const transaction = new proto.Transaction()
   transaction.setRawData(raw)
@@ -432,7 +471,6 @@ function int64AsText(value: unknown): unknown {
 export function transactionToPb(tx: SignedTronTx): TransactionPb {
   const rawData = decodedRawData.get(tx)
   if (rawData !== undefined) {
-    packEnvelope(structuredClone(tx))
     const transaction = new (protoRegistry().Transaction)()
     transaction.setRawData(protoRegistry().Transaction.raw.deserializeBinary(rawData))
     return transaction
@@ -461,7 +499,7 @@ export function transactionToPb(tx: SignedTronTx): TransactionPb {
  */
 export function transactionId(tx: SignedTronTx): string {
   try {
-    return utils.ethersUtils.sha256(transactionToPb(tx).getRawData().serializeBinary()).slice(2)
+    return utils.ethersUtils.sha256(transactionRawBytes(tx)).slice(2)
   } catch {
     // raw_data that will not encode still hashes — as no bytes at all, which
     // is the id an empty message carries

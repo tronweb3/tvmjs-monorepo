@@ -6,7 +6,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 (modification: no type change headlines) and this project adheres to
 [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 1.3.0
+
+- Copy address bytes into standalone `Uint8Array` instances inside `createDefaultTronPermissions()`.
+- Accept exact int64 `number | bigint` permission thresholds and key weights, preserving the RLP layout and safe-value bytes. Decode safe values as numbers and larger values as bigints; reject unsafe numbers and out-of-range values during serialization. Add `createDefaultTronPermissions()` and `DEFAULT_TRON_ACTIVE_OPERATIONS` for consistent normal-account defaults.
+- Validate permission thresholds and key weights when constructing accounts or assigning/updating permissions, so non-RLP StateManagers reject invalid numeric values too.
+
+## 1.2.0
 
 ### Breaking Changes
 

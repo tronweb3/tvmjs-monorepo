@@ -1,4 +1,4 @@
-import { createBlock } from '@tvmjs/block'
+import { createBlock, createBlockHeader } from '@tvmjs/block'
 import { Common, TronMainnet, TronNile, TronShasta } from '@tvmjs/common'
 import { assert, describe, expect, it } from 'vitest'
 
@@ -46,6 +46,57 @@ describe.each([TronMainnet, TronNile, TronShasta])(
       const validChild = createBlock({ header: nextHeader }, { common })
       await blockchain.putBlock(validChild)
       assert.deepEqual((await blockchain.getCanonicalHeadBlock()).hash(), validChild.hash())
+    })
+
+    it('validates parent header constraints when importing standalone headers via putHeader/putHeaders', async () => {
+      const common = new Common({ chain })
+      const genesisBlock = createBlock(
+        { header: { gasLimit: 1000000n, baseFeePerGas: 8n, timestamp: 1000n } },
+        { common },
+      )
+      const blockchain = await createBlockchain({ common, genesisBlock, validateBlocks: true })
+
+      // 1. 验证拒绝时间戳回退的 header
+      const badTimestampHeader = createBlockHeader(
+        {
+          number: 1n,
+          parentHash: genesisBlock.hash(),
+          timestamp: 999n,
+          gasLimit: 1000000n,
+          baseFeePerGas: 7n,
+        },
+        { common },
+      )
+      await expect(blockchain.putHeader(badTimestampHeader)).rejects.toThrow(/invalid timestamp/)
+      assert.deepEqual((await blockchain.getCanonicalHeadHeader()).hash(), genesisBlock.hash())
+
+      // 2. 验证拒绝 BaseFee 错误的 header
+      const badBaseFeeHeader = createBlockHeader(
+        {
+          number: 1n,
+          parentHash: genesisBlock.hash(),
+          timestamp: 1001n,
+          gasLimit: 1000000n,
+          baseFeePerGas: 1000n,
+        },
+        { common },
+      )
+      await expect(blockchain.putHeader(badBaseFeeHeader)).rejects.toThrow(/base fee not correct/)
+      assert.deepEqual((await blockchain.getCanonicalHeadHeader()).hash(), genesisBlock.hash())
+
+      // 3. 验证正常合法的 header 可顺利导入
+      const validHeader = createBlockHeader(
+        {
+          number: 1n,
+          parentHash: genesisBlock.hash(),
+          timestamp: 1001n,
+          gasLimit: 1000000n,
+          baseFeePerGas: 7n,
+        },
+        { common },
+      )
+      await blockchain.putHeader(validHeader)
+      assert.deepEqual((await blockchain.getCanonicalHeadHeader()).hash(), validHeader.hash())
     })
   },
 )

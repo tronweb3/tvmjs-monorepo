@@ -29,6 +29,7 @@ let failures = 0
 
 interface PackageManifest {
   name: string
+  version: string
   dependencies?: Record<string, string>
 }
 
@@ -40,14 +41,20 @@ const fail = (name: string, why: string): void => {
   failures += 1
   console.log(`\n  ✗ ${name}\n    ${why}`)
 }
-const run = (command: string, args: string[], cwd: string): { code: number; out: string } => {
+/** `stdout` is for parsing; `out` adds stderr (npm notices, warnings) for failure messages. */
+const run = (
+  command: string,
+  args: string[],
+  cwd: string,
+): { code: number; stdout: string; out: string } => {
   const done = spawnSync(command, args, { cwd, encoding: 'utf8' })
-  return { code: done.status ?? 1, out: `${done.stdout ?? ''}${done.stderr ?? ''}` }
+  const stdout = done.stdout ?? ''
+  return { code: done.status ?? 1, stdout, out: `${stdout}${done.stderr ?? ''}` }
 }
 const manifest = (path: string): PackageManifest =>
   JSON.parse(readFileSync(join(path, 'package.json'), 'utf8')) as PackageManifest
 
-/** Internal dependency packages in build order, followed by the client itself. */
+/** Internal runtime dependencies plus blockchain, followed by the client itself. */
 const packageOrder = (): string[] => {
   const packagePaths = new Map<string, string>()
   for (const entry of readdirSync(join(root, 'packages'), { withFileTypes: true })) {
@@ -77,6 +84,7 @@ const packageOrder = (): string[] => {
     visited.add(current.name)
     ordered.push(path)
   }
+  visit(packagePaths.get('@tvmjs/blockchain')!)
   visit(pkg)
   return ordered
 }
@@ -100,8 +108,22 @@ const reachable = async (url: string): Promise<Response | undefined> => {
   return undefined
 }
 
+// Check version coverage before packing local sources: tarball installs alone
+// would otherwise hide changed packages still using an already released version.
+let note = step('release versions cover the branch')
+const versionCheck = run(
+  'node',
+  ['--import', 'tsx', join(root, 'scripts/check-release-versions.ts'), process.argv[2] ?? 'master'],
+  root,
+)
+if (versionCheck.code !== 0) {
+  fail('release versions', versionCheck.out)
+  process.exit(1)
+}
+note('source changes, dependency pins and lockfile')
+
 // ---- clean, build and pack, the way publishing does ----
-let note = step('clean build + pack')
+note = step('clean build + pack')
 const packagePaths = packageOrder()
 const tarballs: string[] = []
 let tarball = ''
@@ -118,7 +140,7 @@ for (const packagePath of packagePaths) {
     process.exit(1)
   }
   const packed = run('npm', ['pack', '--pack-destination', workspace, '--silent'], packagePath)
-  const packedName = packed.out.trim().split('\n').pop() ?? ''
+  const packedName = packed.stdout.trim().split('\n').pop() ?? ''
   if (packed.code !== 0 || packedName === '') {
     fail(`pack ${packageName}`, packed.out.slice(-600))
     process.exit(1)
@@ -135,7 +157,7 @@ note(`${tarball} + ${tarballs.length - 1} workspace dependencies`)
 
 // ---- what the tarball carries ----
 note = step('tarball holds the built entry points')
-const listed = run('tar', ['tzf', join(workspace, tarball)], workspace).out
+const listed = run('tar', ['tzf', join(workspace, tarball)], workspace).stdout
 for (const entry of [
   'package/dist/cjs/index.js',
   'package/dist/cjs/index.d.ts',
@@ -160,6 +182,37 @@ if (added.code !== 0) {
 }
 note(install)
 
+note = step('installed dependency versions match')
+const expectedVersions = new Map(
+  packagePaths.map((path) => {
+    const { name, version } = manifest(path)
+    return [name, version]
+  }),
+)
+const resolvedTree = run('npm', ['ls', '--all', '--json', ...expectedVersions.keys()], install)
+if (resolvedTree.code !== 0) {
+  fail('dependency versions', resolvedTree.out.slice(-1000))
+} else {
+  interface DependencyNode {
+    version?: string
+    dependencies?: Record<string, DependencyNode>
+  }
+  const verifyVersions = (dependencies: DependencyNode['dependencies']) => {
+    for (const [name, dependency] of Object.entries(dependencies ?? {})) {
+      const expected = expectedVersions.get(name)
+      if (expected !== undefined && dependency.version !== expected) {
+        fail(
+          'dependency versions',
+          `${name}: installed ${dependency.version}, expected ${expected}`,
+        )
+      }
+      verifyVersions(dependency.dependencies)
+    }
+  }
+  verifyVersions((JSON.parse(resolvedTree.stdout) as DependencyNode).dependencies)
+}
+note(`${expectedVersions.size} packed package versions, including transitive copies`)
+
 // ---- both builds against the surface the package promises ----
 note = step('require() and import() carry the whole surface')
 const exposed = (label: string, args: string[]): string[] => {
@@ -168,7 +221,7 @@ const exposed = (label: string, args: string[]): string[] => {
     fail(label, printed.out.slice(-400))
     return PUBLIC_SURFACE
   }
-  return JSON.parse(printed.out.trim()) as string[]
+  return JSON.parse(printed.stdout.trim()) as string[]
 }
 const surfaces: [string, string[]][] = [
   [
@@ -195,35 +248,90 @@ for (const [label, names] of surfaces) {
 }
 note(`${PUBLIC_SURFACE.length} names, both builds`)
 
+note = step('require() returns node info')
+const cjs = run(
+  'node',
+  [
+    '--input-type=commonjs',
+    '-e',
+    `
+const assert = require('node:assert/strict')
+const os = require('node:os')
+const v8 = require('node:v8')
+const { TronNode, TronProvider } = require('@tvmjs/client')
+TronNode.create().then(async (node) => {
+  const provider = new TronProvider(node)
+  for (const method of ['wallet/getnodeinfo', 'walletsolidity/getnodeinfo']) {
+    const { machineInfo } = await provider.request({ method })
+    assert.equal(machineInfo.osName, os.type() + ' ' + os.release())
+    assert.equal(machineInfo.jvmTotalMemory, v8.getHeapStatistics().heap_size_limit)
+  }
+}).catch((error) => { console.error(error); process.exitCode = 1 })
+`,
+  ],
+  install,
+)
+if (cjs.code !== 0) fail('CommonJS getnodeinfo', cjs.out)
+note('wallet and walletsolidity')
+
 // ---- import, and a chain that answers over HTTP ----
 note = step('import() serves a chain over HTTP')
 writeFileSync(
   join(install, 'esm.mjs'),
   `import { TronNode, TronProvider, startHttpServer } from '@tvmjs/client'
+import { MerkleStateManager } from '@tvmjs/statemanager'
+import { TronWeb } from 'tronweb'
 const lines = []
 const node = await TronNode.create({ runtime: { logger: { log: (line) => lines.push(line) } } })
 if (lines.length !== 1 || !lines[0].endsWith('Produced block number=1 txs=0')) throw new Error('Missing initial block log')
-const started = await startHttpServer(new TronProvider(node), { port: 0 })
+if (typeof MerkleStateManager.prototype.adoptState !== 'function') throw new Error('Installed statemanager lacks adoptState')
+const provider = new TronProvider(node)
+const { privateKeys } = await node.admin.accounts()
+const owner = TronWeb.address.fromPrivateKey(privateKeys[0])
+await node.tre.unlockedAccounts([owner])
+const tx = await provider.request({ method: 'wallet/deploycontract', params: {
+  owner_address: owner, name: 'PackagedDeploy', bytecode: '600180600b6000396000f300',
+  fee_limit: 100_000_000, consume_user_resource_percent: 100, origin_energy_limit: 1_000_000,
+} })
+if ('Error' in tx) throw new Error(tx.Error)
+const sent = await provider.request({ method: 'wallet/broadcasttransaction', params: tx })
+if (!sent.result) throw new Error('Packaged deployment rejected')
+const info = await provider.request({ method: 'wallet/gettransactioninfobyid', params: { value: tx.txID } })
+if (info.receipt?.result !== 'SUCCESS') throw new Error('Packaged deployment failed')
+const started = await startHttpServer(provider, { port: 0 })
 const block = await (await fetch(\`\${started.url}/wallet/getnowblock\`)).json()
 console.log(block.block_header.raw_data.number)
 started.server.close()
 `,
 )
 const esm = run('node', ['esm.mjs'], install)
-const head = Number(esm.out.trim())
+const head = Number(esm.stdout.trim())
 if (esm.code !== 0) fail('import', esm.out.slice(-400))
 else if (!Number.isSafeInteger(head) || head < 1) {
-  fail('import', `head number ${JSON.stringify(esm.out.trim())}`)
+  fail('import', `head number ${JSON.stringify(esm.stdout.trim())}`)
 }
-note(`head block ${esm.out.trim()}`)
+note(`head block ${esm.stdout.trim()}`)
 
 // ---- the declarations a TypeScript caller compiles against ----
 note = step('type declarations resolve and hold')
 const compiles = `import { TronNode, TronProvider } from '@tvmjs/client'
-import type { AdminApi, ClientConfig, DebugApi, NodeAccounts, NodeBlock, TreApi } from '@tvmjs/client'
-const config: ClientConfig = { runtime: { logger: { log: (line: string) => {} } } }
+import type { AdminApi, ClientConfig, DebugApi, NodeAccounts, NodeBlock, TransferContractType, TransferTransaction, TreApi } from '@tvmjs/client'
+const config: ClientConfig = { runtime: { maxTraceBytes: 64 * 1024, logger: { log: (line: string) => {} } } }
 export const node = TronNode.create(config)
 export const defaultNode = TronNode.create()
+export async function makeTransfer(provider: TronProvider) {
+  const transfer = await provider.request({ method: 'wallet/createtransaction', params: {
+    owner_address: 'owner', to_address: 'receiver', amount: 1,
+  } })
+  if ('Error' in transfer) throw new Error(transfer.Error)
+  return transfer
+}
+export async function makeTransferContract(provider: TronProvider) {
+  return (await makeTransfer(provider)).raw_data.contract[0]
+}
+export async function makeTransferContractType(provider: TronProvider) {
+  return (await makeTransfer(provider)).raw_data.contract[0].type
+}
 export async function query() {
   const started = await node
   const provider = new TronProvider(started)
@@ -242,6 +350,13 @@ export async function query() {
   await admin.accountsGeneration()
   const trace = await debug.traceTransaction('0x' + '00'.repeat(32))
   const failed: boolean = trace.failed
+  const transfer: TransferTransaction = await makeTransfer(provider)
+  const amount: number = transfer.raw_data.contract[0].parameter.value.amount
+  const contractType: 'TransferContract' = transfer.raw_data.contract[0].type
+  const enumType: TransferContractType.TransferContract = transfer.raw_data.contract[0].type
+  const visible: boolean = transfer.visible
+  // @ts-expect-error Transfer amounts remain typed, rather than becoming any.
+  const invalidAmount: string = transfer.raw_data.contract[0].parameter.value.amount
   return provider.request({ method: 'wallet/getnowblock' })
 }
 `
@@ -250,7 +365,14 @@ const contradicts = `import { TronNode } from '@tvmjs/client'
 export const wrong: number = TronNode.create()
 `
 const tsc = join(root, 'node_modules', 'typescript', 'bin', 'tsc')
-for (const mode of ['nodenext', 'node16', 'bundler']) {
+for (const [mode, extension] of [
+  ['nodenext', 'mts'],
+  ['nodenext', 'cts'],
+  ['node16', 'mts'],
+  ['node16', 'cts'],
+  ['bundler', 'ts'],
+]) {
+  const consumer = `consumer.${extension}`
   writeFileSync(
     join(install, 'tsconfig.json'),
     JSON.stringify({
@@ -259,23 +381,29 @@ for (const mode of ['nodenext', 'node16', 'bundler']) {
         moduleResolution: mode,
         target: 'es2022',
         strict: true,
-        noEmit: true,
-        skipLibCheck: true,
+        declaration: true,
+        emitDeclarationOnly: true,
+        outDir: `declarations/${mode}-${extension}`,
+        // Only Node16 CommonJS rejects declarations referencing ESM-only Noble dependencies.
+        skipLibCheck: mode === 'node16' && extension === 'cts',
       },
-      files: ['consumer.ts'],
+      files: [consumer],
     }),
   )
-  writeFileSync(join(install, 'consumer.ts'), compiles)
+  writeFileSync(join(install, consumer), compiles)
   const typed = run('node', [tsc, '-p', '.'], install)
-  if (typed.code !== 0) fail(`types (${mode})`, typed.out.slice(-400))
+  if (typed.code !== 0) fail(`types (${mode}, .${extension})`, typed.out.slice(-400))
 
-  writeFileSync(join(install, 'consumer.ts'), contradicts)
+  writeFileSync(join(install, consumer), contradicts)
   const caught = run('node', [tsc, '-p', '.'], install)
   if (caught.code === 0) {
-    fail(`types (${mode})`, 'a type error went unreported: the declarations are not being read')
+    fail(
+      `types (${mode}, .${extension})`,
+      'a type error went unreported: the declarations are not being read',
+    )
   }
 }
-note('nodenext, node16, bundler')
+note('strict nodenext, node16 ESM, bundler + declaration emit; node16 CJS')
 
 // ---- the command the package installs ----
 note = step('the installed command serves')

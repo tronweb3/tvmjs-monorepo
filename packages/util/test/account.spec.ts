@@ -1,3 +1,4 @@
+import { Buffer } from 'buffer'
 import { RLP } from '@tvmjs/rlp'
 import { assert, describe, it } from 'vitest'
 
@@ -16,6 +17,7 @@ import {
   createAccount,
   createAccountFromBytesArray,
   createAccountFromRLP,
+  createDefaultTronPermissions,
   createPartialAccount,
   createPartialAccountFromRLP,
   equalsBytes,
@@ -48,6 +50,102 @@ import type { AccountBodyBytes, AccountData, PrefixedHexString } from '../src/in
 const _0n = BigInt(0)
 
 describe('Account', () => {
+  it('round-trips exact int64 permission values and retains small number compatibility', () => {
+    for (const value of [1, Number.MAX_SAFE_INTEGER, 9007199254740993n, (1n << 63n) - 1n]) {
+      const permissions = createDefaultTronPermissions(new Uint8Array(20).fill(1))
+      permissions[1].threshold = value
+      permissions[1].keys[0].weight = value
+      const account = createAccount({ activePermissions: permissions })
+      const restored = createAccountFromRLP(account.serialize())
+      assert.strictEqual(restored.getPermissionById(2)!.threshold, value)
+      assert.strictEqual(restored.getPermissionById(2)!.keys[0].weight, value)
+      assert.deepEqual(restored.serialize(), account.serialize())
+    }
+    const permissions = createDefaultTronPermissions(new Uint8Array(20))
+    const legacy = createAccount({ activePermissions: permissions }).serialize()
+    permissions[1].threshold = 1n
+    permissions[1].keys[0].weight = 1n
+    assert.deepEqual(createAccount({ activePermissions: permissions }).serialize(), legacy)
+  })
+
+  it('rejects unsafe numbers and out-of-range int64 permission values before encoding', () => {
+    for (const value of [Number.MAX_SAFE_INTEGER + 1, NaN, Infinity, 1.5, -1n, 1n << 63n]) {
+      for (const field of ['threshold', 'weight']) {
+        const permissions = createDefaultTronPermissions(new Uint8Array(20))
+        if (field === 'threshold') permissions[1].threshold = value
+        else permissions[1].keys[0].weight = value
+        assert.throws(
+          () => createAccount({ activePermissions: permissions }).serialize(),
+          /Permission/,
+        )
+      }
+    }
+  })
+
+  it('validates permission weights and thresholds at construction and assignment', () => {
+    const invalid = createDefaultTronPermissions(new Uint8Array(20))
+    invalid[1].threshold = -1n
+    assert.throws(
+      () => new Account(0n, 0n, undefined, undefined, undefined, undefined, {}, invalid),
+    )
+
+    const account = createAccount({
+      activePermissions: createDefaultTronPermissions(new Uint8Array(20)),
+    })
+    const badThreshold = createDefaultTronPermissions(new Uint8Array(20))
+    badThreshold[1].threshold = 1.5
+    assert.throws(() => {
+      account.activePermissions = badThreshold
+    }, /Permission/)
+
+    const badWeight = createDefaultTronPermissions(new Uint8Array(20))
+    badWeight[1].keys[0].weight = 1n << 63n
+    assert.throws(() => account.updatePermissions({ activePermissions: badWeight }), /Permission/)
+
+    // null means partial/not loaded, not an empty permission list.
+    account.activePermissions = null
+    assert.throws(() => account.activePermissions, /not loaded/)
+
+    for (const field of ['type', 'id', 'parentId'] as const) {
+      for (const bad of [NaN, -1, 1.5, Number.MAX_SAFE_INTEGER + 1]) {
+        const invalidMeta = createDefaultTronPermissions(new Uint8Array(20))
+        ;(invalidMeta[1] as unknown as Record<string, unknown>)[field] = bad
+        assert.throws(() => createAccount({ activePermissions: invalidMeta }), /Permission/)
+      }
+    }
+  })
+
+  it('round-trips 0x-prefixed permission names as UTF-8 bytes without hex misinterpretation', () => {
+    for (const name of [`${'0x'}owner`, '0x1234', '0x', '0Xdeadbeef', 'active']) {
+      const permissions = createDefaultTronPermissions(new Uint8Array(20).fill(4))
+      permissions[1].permissionName = name
+      const account = createAccount({ activePermissions: permissions })
+      const restored = createAccountFromRLP(account.serialize())
+      assert.strictEqual(restored.getPermissionById(2)?.permissionName, name)
+    }
+  })
+
+  it('owns default permission bytes independently for every account and permission', () => {
+    const address = new Uint8Array(20).fill(1)
+    const permissions = createDefaultTronPermissions(address)
+    address.fill(2)
+    permissions[0].keys[0].address.fill(3)
+    assert.deepEqual(permissions[1].keys[0].address, new Uint8Array(20).fill(1))
+    assert.deepEqual(
+      createDefaultTronPermissions(new Uint8Array(20))[0].keys[0].address,
+      new Uint8Array(20),
+    )
+    assert.throws(() => createDefaultTronPermissions(new Uint8Array(21)), /length of 20/)
+  })
+  it('copies Buffer permission addresses without retaining shared views', () => {
+    const address = Buffer.alloc(20, 1)
+    const [owner, active] = createDefaultTronPermissions(address)
+    address.fill(2)
+    assert.deepEqual(owner.keys[0].address, new Uint8Array(20).fill(1))
+    owner.keys[0].address.fill(3)
+    assert.deepEqual(active.keys[0].address, new Uint8Array(20).fill(1))
+    assert.deepEqual(address, Buffer.alloc(20, 2))
+  })
   it('empty constructor', () => {
     const account = new Account()
     assert.strictEqual(account.nonce, _0n, 'should have zero nonce')

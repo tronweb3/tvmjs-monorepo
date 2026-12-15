@@ -45,7 +45,8 @@ const vectors = [
     energy: 4918867n,
     codeSize: 0,
     error: 'out of gas',
-    returnSize: 0,
+    // Java retains HReturn while reverting the failed code deposit.
+    returnSize: 24577,
   },
   {
     name: 'large REVERT data',
@@ -63,7 +64,7 @@ const vectors = [
     energy: 100000n,
     codeSize: 0,
     error: 'invalid bytecode deployed',
-    returnSize: 0,
+    returnSize: 1,
   },
 ]
 

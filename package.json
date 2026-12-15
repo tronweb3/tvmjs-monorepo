@@ -23,6 +23,7 @@
     "lint:fix": "npm run biome:fix && eslint --fix --config ./eslint.config.mjs .",
     "prepare": "git config --local core.hooksPath .githooks",
     "release:simple": "tsx ./scripts/simple-release.ts",
+    "release:check": "tsx ./scripts/check-release-versions.ts",
     "sc": "npm run spellcheck",
     "sort-package-json": "sort-package-json \"package.json\" \"packages/*/package.json\"",
     "spellcheck": "npm run spellcheck:ts && npm run spellcheck:md",
@@ -71,15 +72,17 @@
     "brace-expansion@1": "1.1.21",
     "brace-expansion@2": "2.1.7",
     "brace-expansion@5": "5.0.12",
+    "follow-redirects": "1.16.3",
     "form-data": "4.0.6",
     "js-yaml@3": "3.15.2",
     "js-yaml@4": "4.3.2",
     "linkify-it": "5.0.2",
-    "markdown-it": "14.3.2",
+    "markdown-it": "14.3.3",
     "nanoid": "3.3.18",
     "postcss": "8.5.25",
     "source-map-js": "1.2.2",
     "tmp": "0.2.7",
-    "ws": "8.21.1"
+    "vite": "6.4.6",
+    "ws": "8.23.0"
   }
 }

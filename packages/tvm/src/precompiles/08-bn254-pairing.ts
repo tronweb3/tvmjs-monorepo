@@ -27,9 +27,10 @@ export function precompile08(opts: PrecompileInput): ExecResult {
   let returnData
   try {
     returnData = (opts._TVM as TVM)['_bn254'].pairing(opts.data)
-  } catch (e: any) {
+  } catch (e) {
+    if (!(e instanceof TVMError)) throw e
     if (opts._debug !== undefined) {
-      opts._debug(`${pName} failed: ${e.message}`)
+      opts._debug(`${pName} failed: ${e.error}`)
     }
     return TVMErrorResult(e, opts.gasLimit)
   }

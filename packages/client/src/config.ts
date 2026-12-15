@@ -1,5 +1,5 @@
 import { paramsBlock } from '@tvmjs/block'
-import { TronMainnet } from '@tvmjs/common'
+import { Common, DEFAULT_FORK_VERSION, TronMainnet } from '@tvmjs/common'
 import { paramsTVM } from '@tvmjs/tvm'
 import { paramsVM } from '@tvmjs/vm'
 import { TronWeb } from 'tronweb'
@@ -19,7 +19,7 @@ import { requestKeyed } from './lookup.ts'
 export type { ParamsDict }
 
 /** Execution rules passed to Common when the chain is initialized. */
-export type CommonOptions = Pick<BaseOpts, 'eips' | 'activatedProposals' | 'params'>
+export type CommonOptions = Pick<BaseOpts, 'eips' | 'activatedProposals' | 'params' | 'forkVersion'>
 
 export interface AccountConfig {
   /** 32-byte private key as unprefixed hex */
@@ -84,14 +84,27 @@ export interface ChainParameters {
   accountUpgradeCost: number
   /** sun burned when a transaction carries more than one signature */
   multiSignFee: number
+  /** route ordinary bandwidth and eligible Energy fees to block-producer rewards */
+  allowTransactionFeePool: number
   /** TRC-10 issuance fee in sun (getAssetIssueFee) */
   assetIssueFee: number
   createAccountFee: number
   createNewAccountFeeInSystemContract: number
+  /** staked bandwidth charged per byte when creating an account */
+  createNewAccountBandwidthRate: number
   freeNetLimit: number
+  /** chain-wide daily free bandwidth; separate from per-account freeNetLimit */
+  publicNetLimit: number
   /** chain-wide daily bandwidth points (getTotalNetLimit) */
   totalNetLimit: number
   totalEnergyCurrentLimit: number
+  /** Initial base/minimum daily Energy limit; defaults to totalEnergyCurrentLimit. */
+  totalEnergyLimit: number
+  /** Enable block-level adaptive global Energy quotas. */
+  allowAdaptiveEnergy: number
+  /** Public proposal units; the stored ratio is this value × 1440. */
+  adaptiveResourceLimitTargetRatio: number
+  adaptiveResourceLimitMultiplier: number
   maintenanceTimeIntervalMs: number
   /** days an unstake waits before it can be withdrawn (getUnfreezeDelayDays) */
   unfreezeDelayDays: number
@@ -129,12 +142,19 @@ const DEFAULT_CHAIN_PARAMETERS: ChainParameters = requestKeyed({
   updateAccountPermissionFee: 100_000_000,
   accountUpgradeCost: 9_999_000_000,
   multiSignFee: 1_000_000,
+  allowTransactionFeePool: 0,
   assetIssueFee: 1_024_000_000,
   createAccountFee: 100_000,
   createNewAccountFeeInSystemContract: 1_000_000,
+  createNewAccountBandwidthRate: 1,
   freeNetLimit: 600,
+  publicNetLimit: 14_400_000_000,
   totalNetLimit: 43_200_000_000,
   totalEnergyCurrentLimit: 180_000_000_000,
+  totalEnergyLimit: 180_000_000_000,
+  allowAdaptiveEnergy: 0,
+  adaptiveResourceLimitTargetRatio: 10,
+  adaptiveResourceLimitMultiplier: 1000,
   maintenanceTimeIntervalMs: 21_600_000, // 6h, mainnet value
   unfreezeDelayDays: 14,
   checkFrozenTime: 1,
@@ -154,8 +174,10 @@ export interface NodeRuntimeOptions {
   common: Required<CommonOptions>
   /** Constant-call energy budget. Default: 100,000,000 energy. */
   maxEnergyLimitForConstant: bigint
+  /** Estimated trace allocation budget in bytes. Minimum: 64 KiB; default: 32 MiB. */
+  maxTraceBytes: number
   /**
-   * First block at which contract origin-energy-limit updates are available.
+   * Parent height activating fixed-ratio Energy budgets and contract origin-limit updates.
    * This is a startup hard-fork height, rather than a governance parameter.
    * A dev chain starts with the feature active; callers can move the height
    * forward to exercise the pre-fork REST behaviour.
@@ -191,7 +213,7 @@ export interface ClientConfig extends InitialConfigInput {
  * Kept in step with package.json by a unit test.
  */
 export const CLIENT_NAME = '@tvmjs/client'
-export const CLIENT_VERSION = '1.0.0'
+export const CLIENT_VERSION = '1.1.0'
 
 export const DEFAULT_ACCOUNT_COUNT = 10
 /** Maximum mnemonic-derived accounts in one configured or generated wallet. */
@@ -339,9 +361,36 @@ function chainParameterConfig(value: unknown): Partial<ChainParameters> {
       throw new RangeError(`chainParameters.${name} ${fault}`)
     }
   }
-  return Object.fromEntries(
+  const overrides = Object.fromEntries(
     Object.entries(value).filter(([, entry]) => entry !== undefined),
   ) as Partial<ChainParameters>
+  const effective = { ...DEFAULT_CHAIN_PARAMETERS, ...overrides }
+  if (effective.allowAdaptiveEnergy === 1) {
+    // adaptiveEnergyLimit() intentionally preserves java-tron arithmetic.
+    // Constrain every state reachable under the configured multiplier so a
+    // future P97 activation cannot fail on current * 1000 / 999.
+    const int64Max = (1n << 63n) - 1n
+    // Integer division means this is the greatest current whose expanded
+    // quotient is still <= INT64_MAX (the next current produces MAX + 1).
+    const maxCurrent = ((int64Max + 1n) * 999n - 1n) / 1000n
+    // resolveConfig() defaults totalEnergyLimit to totalEnergyCurrentLimit
+    // when only the latter is supplied. Validate that effective value too.
+    const baseEnergyLimit =
+      overrides.totalEnergyLimit ??
+      overrides.totalEnergyCurrentLimit ??
+      DEFAULT_CHAIN_PARAMETERS.totalEnergyLimit
+    const maximumConfiguredCurrent =
+      BigInt(baseEnergyLimit) * BigInt(effective.adaptiveResourceLimitMultiplier)
+    if (
+      BigInt(effective.totalEnergyCurrentLimit) > maxCurrent ||
+      maximumConfiguredCurrent > maxCurrent
+    ) {
+      throw new RangeError(
+        'chainParameters adaptive energy limits exceed the safe int64 expansion range',
+      )
+    }
+  }
+  return overrides
 }
 
 // Derive accepted names from the same library tables used during initialization.
@@ -387,10 +436,25 @@ function commonConfig(value: unknown = {}): Required<CommonOptions> {
     eips: [7939],
     activatedProposals: [65, 96],
     params: {},
+    forkVersion: DEFAULT_FORK_VERSION,
   }
   for (const [key, entry] of Object.entries(value)) {
     if (key === 'params') {
       common.params = commonParams(entry)
+      continue
+    }
+    if (key === 'forkVersion') {
+      if (entry === undefined) continue
+      try {
+        common.forkVersion = new Common({
+          chain: TronMainnet,
+          forkVersion: entry as string,
+        }).forkVersion()
+      } catch {
+        throw new TypeError(
+          'runtime.common.forkVersion must be a dotted java-tron version such as "4.8.2.3"',
+        )
+      }
       continue
     }
     if (key !== 'eips' && key !== 'activatedProposals') {
@@ -434,7 +498,8 @@ export interface NodeRuntimeOverrides {
   /** Output for formatted logs, including the first produced block. Omitted: quiet. */
   logger?: Logger
   /**
-   * Defaults: EIP [7939], proposals [65, 96]. Supplied lists replace defaults;
+   * Defaults: EIP [7939], proposals [65, 96], java-tron fork version 4.8.2.3
+   * (fork-gated rules of that release and earlier apply). Supplied lists replace defaults;
    * params overrides individual fields within each library's parameter groups.
    * Unknown groups or names are rejected. Overrides in known inactive groups
    * are retained but take effect only when their rule is active.
@@ -442,7 +507,9 @@ export interface NodeRuntimeOverrides {
   common?: CommonOptions
   /** Constant-call energy budget. Default: 100,000,000 energy. */
   maxEnergyLimitForConstant?: IntegerInput
-  /** First block allowing origin-energy-limit updates. Default: 0 (active from startup). */
+  /** Safe integer allocation budget per trace. Minimum: 64 KiB; default: 32 MiB. */
+  maxTraceBytes?: number
+  /** Parent height activating fixed-ratio Energy budgets and origin-limit updates. Default: 0. */
   energyLimitActivationBlock?: IntegerInput
   /** First block rejecting frozen-supply expiry overflow. Default: 0 (active from startup). */
   assetFrozenSupplyOverflowActivationBlock?: IntegerInput
@@ -461,7 +528,18 @@ export function resolveConfig(input: ClientConfig = {}): ResolvedConfig {
   return {
     mnemonic,
     accounts: initial.accounts ?? [],
-    chainParameters: { ...DEFAULT_CHAIN_PARAMETERS, ...initial.chainParameters },
+    chainParameters: {
+      ...DEFAULT_CHAIN_PARAMETERS,
+      ...initial.chainParameters,
+      totalEnergyLimit:
+        initial.chainParameters?.totalEnergyLimit ??
+        initial.chainParameters?.totalEnergyCurrentLimit ??
+        DEFAULT_CHAIN_PARAMETERS.totalEnergyLimit,
+      totalEnergyCurrentLimit:
+        initial.chainParameters?.totalEnergyCurrentLimit ??
+        initial.chainParameters?.totalEnergyLimit ??
+        DEFAULT_CHAIN_PARAMETERS.totalEnergyCurrentLimit,
+    },
     runtime: resolveRuntime(runtime),
   }
 }
@@ -477,12 +555,16 @@ function resolveRuntime(overrides: unknown): NodeRuntimeOptions {
     if (
       key !== 'logger' &&
       key !== 'common' &&
+      key !== 'maxTraceBytes' &&
       !Object.prototype.hasOwnProperty.call(defaults, key)
     ) {
       throw new TypeError(`Unknown key "${key}" in runtime`)
     }
   }
   const common = commonConfig(overrides.common)
+  const maxTraceBytes =
+    overrides.maxTraceBytes === undefined ? 32 * 1024 * 1024 : overrides.maxTraceBytes
+  requireInteger(maxTraceBytes as number, 'runtime.maxTraceBytes', 64 * 1024)
   let logger: Logger | undefined
   if (overrides.logger !== undefined) {
     if (!isObject(overrides.logger) || typeof overrides.logger.log !== 'function') {
@@ -500,6 +582,7 @@ function resolveRuntime(overrides: unknown): NodeRuntimeOptions {
       ]),
     ) as typeof defaults),
     common,
+    maxTraceBytes: maxTraceBytes as number,
     ...(logger === undefined ? {} : { logger }),
   }
 }

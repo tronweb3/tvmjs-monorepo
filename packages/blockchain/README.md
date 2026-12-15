@@ -1,4 +1,4 @@
-# @tvmjs/blockchain `1.2.0`
+# @tvmjs/blockchain `1.3.0`
 
 Header validation uses the parent-derived base fee and ordinary gas-limit bounds at every height. Ethereum London activation heights do not override these checks. Invalid fees or doubled gas limits are rejected without advancing the canonical head.
 
@@ -80,6 +80,10 @@ await blockchain.iterator('example', (block) => {
 
 More examples can be found in the [examples](./examples/) folder.
 
+### Iterator callbacks and locks
+
+`iterator()` holds the chain mutex while invoking its callback by default. In browsers and other environments without `AsyncLocalStorage`, use the callback's third argument for mutations: `context.delBlock()`, `context.putBlock()`, `context.putBlocks()`, `context.putHeader()`, `context.resetCanonicalHead()` and `context.setIteratorHead()`. The matching blockchain methods also accept the context explicitly. These methods carry the current ownership token; unrelated writes still wait for the mutex. For other methods that acquire the chain lock, run the iterator with `releaseLockOnCallback=true`. That option permits reorgs during the callback, which the iterator checks after reacquiring the lock. Custom consensus adapters invoked while the mutex is held receive `lockContext` in `setup()` and can pass it to `getCanonicalHeadHeader()`.
+
 ## Setup
 
 ### Block Storage
@@ -97,6 +101,16 @@ By default there is no consensus implementation: TRON presets contain execution 
 `Ethash`, `Clique`, `Casper` and custom consensus adapters remain extension tools. To use one, provide the metadata in a complete TRON `ChainConfig` and supply any required implementation through `consensusDict`. Setting `validateConsensus: true` without metadata or a matching implementation is rejected. These adapters do not implement TRON DPoS or permit Ethereum Hardfork schedules.
 
 The [Clique example](./examples/clique.ts) demonstrates explicit metadata and genesis initialization. The [custom consensus test](./test/customConsensus.spec.ts) demonstrates the adapter contract (`genesisInit`, `setup`, `validateConsensus`, `validateDifficulty`, and `newBlock`).
+
+Clique persists snapshots by block hash and batches consensus updates together with each block and its head pointers. The database backend must provide atomic batch writes. On startup, missing head snapshots are reconstructed by replaying headers from a trusted snapshot. Legacy aggregate snapshot records are migrated automatically. Custom adapters can implement `prepareNewBlock()` to return writes for the block batch and a rollback callback for failed batches; otherwise `newBlock()` runs after the block is stored.
+
+Canonical `delBlock()` and `resetCanonicalHead()` restore Clique votes, authorized signers and recent signers to the retained head, removing later snapshots in the same database batch. Failed batches restore the previous in-memory state. Custom adapters can implement `prepareCanonicalHead()` for the same rewind behavior. Snapshot reconstruction stages its writes until the full replay succeeds and discards partial results on failure.
+
+Each consensus instance is initialized once per blockchain instance. Head-based hardfork checks reuse that initialization, so extending the same consensus chain does not reload its snapshot history or issue setup writes outside the block batch.
+
+`checkAndTransitionHardForkByNumber()` acquires the chain mutex before updating `Common` and holds it through any required `setup()` and `genesisInit()` calls. In an iterator callback that holds the mutex, pass the callback context as the third argument to `blockchain.checkAndTransitionHardForkByNumber(number, timestamp, context)` when `AsyncLocalStorage` is unavailable.
+
+Public Clique `setup()` tolerates initialization before genesis or heads have been loaded. Once heads are available, startup replay and migration commit all consensus writes in a single atomic batch; a failed read or batch restores the prior in-memory state and propagates the error.
 
 ## Custom Genesis State
 

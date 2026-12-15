@@ -1,4 +1,4 @@
-import { assert, describe, it, vi } from 'vitest'
+import { assert, describe, expect, it, vi } from 'vitest'
 
 import { fetchFromProvider, getProvider } from '../src/index.ts'
 
@@ -115,6 +115,45 @@ describe('fetchFromProvider', () => {
     }
     vi.unstubAllGlobals()
   })
+
+  it.each([200, 503])(
+    'keeps the fallback timeout active while reading an HTTP %i body',
+    async (status) => {
+      vi.useFakeTimers()
+      vi.stubGlobal('AbortSignal', {})
+      const readBody = vi.fn(
+        (signal: AbortSignal) =>
+          new Promise<never>((_, reject) => {
+            signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+          }),
+      )
+      vi.stubGlobal('fetch', async (_url: string, { signal }: { signal: AbortSignal }) => ({
+        ok: status === 200,
+        status,
+        json: () => readBody(signal),
+        text: () => readBody(signal),
+      }))
+      try {
+        const request = fetchFromProvider(
+          providerUrl,
+          { method: 'eth_blockNumber', params: [] },
+          { timeout: 50 },
+        )
+        const rejection = expect(request).rejects.toMatchObject({ name: 'AbortError' })
+
+        await vi.advanceTimersByTimeAsync(49)
+        expect(readBody).toHaveBeenCalledOnce()
+        const [[signal]] = readBody.mock.calls
+        expect(signal.aborted).toBe(false)
+        await vi.advanceTimersByTimeAsync(1)
+        expect(signal.aborted).toBe(true)
+        await rejection
+      } finally {
+        vi.unstubAllGlobals()
+        vi.useRealTimers()
+      }
+    },
+  )
 
   it('handles the corner case of res.text() failing because of a network error not receiving the full response', async () => {
     vi.stubGlobal('fetch', async (_url: string, _req: any) => {

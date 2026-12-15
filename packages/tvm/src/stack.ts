@@ -157,6 +157,15 @@ export class Stack {
   }
 
   /**
+   * Returns the stack item `offsetFromTop` positions below the top without allocating.
+   */
+  peekAt(offsetFromTop: number): bigint | undefined {
+    if (!Number.isSafeInteger(offsetFromTop) || offsetFromTop < 0) return undefined
+    const index = this._len - 1 - offsetFromTop
+    return index >= 0 ? this._store[index] : undefined
+  }
+
+  /**
    * Returns a copy of the current stack. This represents the actual state of the stack
    * (not the internal state of the stack, which might have unreachable elements in it)
    */

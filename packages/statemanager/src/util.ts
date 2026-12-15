@@ -4,7 +4,7 @@ import type { AccountFields, StateManagerInterface } from '@tvmjs/common'
 import type { Address } from '@tvmjs/util'
 
 export async function modifyAccountFields(
-  stateManager: StateManagerInterface,
+  stateManager: Pick<StateManagerInterface, 'getAccount' | 'putAccount'>,
   address: Address,
   accountFields: AccountFields,
 ): Promise<void> {

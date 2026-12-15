@@ -3,6 +3,7 @@ import { AsyncResource } from 'node:async_hooks'
 import { Buffer } from 'node:buffer'
 import { readFile } from 'node:fs/promises'
 import { nodeCore } from '../../src/core/nodeAccess.ts'
+import { advanceMiningTime } from '../advanceMiningTime.ts'
 import { createNode } from '../createNode.ts'
 
 import { bytesToBigInt, hexToBytes } from '@tvmjs/util'
@@ -286,7 +287,7 @@ describe('TronNode core', () => {
       try {
         await node.tre.blockTime(1)
         for (let tick = 1; tick <= 2; tick++) {
-          await vi.advanceTimersByTimeAsync(1000)
+          await advanceMiningTime(node, 1000)
           assert.strictEqual(nodeCore(node).head().number, head.number)
           assert.lengthOf(reported.mock.calls, tick)
           assert.lengthOf(reported.mock.calls[tick - 1], 1)
@@ -294,13 +295,13 @@ describe('TronNode core', () => {
           assert.notInclude(reported.mock.calls[tick - 1][0], 'state root unavailable')
         }
 
-        await vi.advanceTimersByTimeAsync(1000)
+        await advanceMiningTime(node, 1000)
         assert.strictEqual(nodeCore(node).head().number, head.number + 1n)
         assert.strictEqual(nodeCore(node).head().parentBlockID, head.blockID)
         assert.lengthOf(reported.mock.calls, 2)
 
         await node.tre.blockTime(0)
-        await vi.advanceTimersByTimeAsync(2000)
+        await advanceMiningTime(node, 2000)
         assert.strictEqual(nodeCore(node).head().number, head.number + 1n)
         assert.lengthOf(reported.mock.calls, 2)
       } finally {

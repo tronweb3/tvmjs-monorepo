@@ -70,6 +70,17 @@ import type { OnFound } from './util/asyncWalk.ts'
  * - Extension: short path (nibbles) → child node
  * - Leaf: remaining path (nibbles) → value
  */
+interface DagDelta {
+  addedActive: Set<string>
+  removedActive: Set<string>
+  addedShared: Set<string>
+  removedShared: Set<string>
+  prevDagTrackingComplete: boolean
+  savedActive?: Set<string>
+  savedShared?: Set<string>
+  trackingInvalidated?: boolean
+}
+
 export class MerklePatriciaTrie {
   /** Options with defaults applied */
   protected readonly _opts: MPTOptsWithDefaults = {
@@ -89,7 +100,12 @@ export class MerklePatriciaTrie {
   protected _db!: CheckpointDB
   protected _hashLen: number
   protected _lock = new Lock()
+  private _pendingCheckpointOps = 0
   protected _root: Uint8Array
+  protected _activeNodeHashes?: Set<string>
+  protected _sharedNodeHashes?: Set<string>
+  protected _dagDeltaStack: DagDelta[] = []
+  protected _dagTrackingComplete: boolean = true
 
   /** Debug logging */
   protected DEBUG: boolean
@@ -134,6 +150,12 @@ export class MerklePatriciaTrie {
     if (opts?.root) {
       this.root(opts.root)
     }
+    if (this._opts.useNodePruning) {
+      this._activeNodeHashes = new Set()
+      this._sharedNodeHashes = new Set()
+      this._dagTrackingComplete =
+        opts?.root === undefined || equalsBytes(this.root(), this.EMPTY_TRIE_ROOT)
+    }
     this.DEBUG &&
       this.debug(`Trie created:
     || Root: ${bytesToHex(this.root())}
@@ -151,9 +173,19 @@ export class MerklePatriciaTrie {
       }
 
       this._db = new CheckpointDB({ db, cacheSize: this._opts.cacheSize, valueEncoding })
+      // Storage tries and historical views must keep the backing database's encoding.
+      this._opts.valueEncoding = valueEncoding ?? ValueEncoding.String
     }
 
     return this._db
+  }
+
+  private _validateRootLength(root: Uint8Array): void {
+    if (root.length !== this._hashLen) {
+      throw EthereumJSErrorWithoutCode(
+        `Invalid root length. Roots are ${this._hashLen} bytes, got ${root.length} bytes`,
+      )
+    }
   }
 
   /**
@@ -165,10 +197,40 @@ export class MerklePatriciaTrie {
         value = this.EMPTY_TRIE_ROOT
       }
       this.DEBUG && this.debug(`Setting root to ${bytesToHex(value)}`)
-      if (value.length !== this._hashLen) {
-        throw EthereumJSErrorWithoutCode(
-          `Invalid root length. Roots are ${this._hashLen} bytes, got ${value.length} bytes`,
-        )
+      this._validateRootLength(value)
+
+      if (this._opts.useNodePruning && !equalsBytes(this._root, value)) {
+        if (this._dagDeltaStack.length > 0) {
+          const top = this._dagDeltaStack[this._dagDeltaStack.length - 1]
+          if (top.savedActive === undefined) {
+            const sActive: Set<string> =
+              this._activeNodeHashes !== undefined
+                ? new Set(this._activeNodeHashes)
+                : new Set<string>()
+            const sShared: Set<string> =
+              this._sharedNodeHashes !== undefined
+                ? new Set(this._sharedNodeHashes)
+                : new Set<string>()
+            for (const hex of top.addedActive) sActive.delete(hex)
+            for (const hex of top.removedActive) sActive.add(hex)
+            for (const hex of top.addedShared) sShared.delete(hex)
+            for (const hex of top.removedShared) sShared.add(hex)
+            top.savedActive = sActive
+            top.savedShared = sShared
+          }
+          for (const d of this._dagDeltaStack) {
+            d.trackingInvalidated = true
+          }
+        }
+        if (equalsBytes(value, this.EMPTY_TRIE_ROOT)) {
+          this._activeNodeHashes?.clear()
+          this._sharedNodeHashes?.clear()
+          this._dagTrackingComplete = true
+        } else {
+          this._activeNodeHashes?.clear()
+          this._sharedNodeHashes?.clear()
+          this._dagTrackingComplete = false
+        }
       }
 
       this._root = value
@@ -200,6 +262,7 @@ export class MerklePatriciaTrie {
    */
   async get(key: Uint8Array, throwIfMissing = false): Promise<Uint8Array | null> {
     this.DEBUG && this.debug(`Key: ${bytesToHex(key)}`, ['get'])
+    if (equalsBytes(this.root(), this.EMPTY_TRIE_ROOT)) return null
     const { node, remaining } = await this.findPath(this.appliedKey(key), throwIfMissing)
     let value: Uint8Array | null = null
     if (node && remaining.length === 0) {
@@ -232,35 +295,31 @@ export class MerklePatriciaTrie {
 
     // If value is empty, delete
     if (value === null || value.length === 0) {
-      return this.del(key)
+      return this.del(key, skipKeyTransform)
     }
 
     await this._lock.acquire()
     try {
+      await this._ensureDagTracking()
       const appliedKey = skipKeyTransform ? key : this.appliedKey(key)
       if (equalsBytes(this.root(), this.EMPTY_TRIE_ROOT)) {
         await this._createInitialNode(appliedKey, value)
       } else {
         // A missing referenced node is an incomplete trie, not an absent key.
         // Reject it before updating or pruning any part of the path.
-        const { remaining, stack } = await this.findPath(appliedKey, true)
-        let ops: BatchDBOp[] = []
-        if (this._opts.useNodePruning) {
-          const val = await this.get(key)
-          // Only delete keys if it either does not exist, or if it gets updated
-          // (The update will update the hash of the node, thus we can delete the original leaf node)
-          if (val === null || !equalsBytes(val, value)) {
-            ops = this._createPruneDeleteOps(stack)
-          }
+        const { node, remaining, stack } = await this.findPath(appliedKey, true)
+        const previousValue = node?.value()
+        if (
+          (node instanceof LeafMPTNode || node instanceof BranchMPTNode) &&
+          remaining.length === 0 &&
+          previousValue &&
+          equalsBytes(previousValue, value)
+        ) {
+          return
         }
-        // then update
-        await this._updateNode(appliedKey, value, remaining, stack)
-        if (this._opts.useNodePruning) {
-          // Only after updating the node it is possible to delete the keyHashes
-          await this._db.batch(ops)
-        }
+        const pruneOps = this._opts.useNodePruning ? this._createPruneDeleteOps(stack) : []
+        await this._updateNode(appliedKey, value, remaining, stack, pruneOps)
       }
-      await this.persistRoot()
     } finally {
       this._lock.release()
     }
@@ -276,22 +335,26 @@ export class MerklePatriciaTrie {
     this.DEBUG && this.debug(`Key: ${bytesToHex(key)}`, ['del'])
     await this._lock.acquire()
     try {
+      await this._ensureDagTracking()
       const appliedKey = skipKeyTransform ? key : this.appliedKey(key)
-      const { node, stack } = await this.findPath(appliedKey)
+      if (equalsBytes(this.root(), this.EMPTY_TRIE_ROOT)) return
+      const { node, remaining, stack } = await this.findPath(appliedKey, true)
+      const keyExists = node !== null && remaining.length === 0 && node.value() !== null
 
       let ops: BatchDBOp[] = []
       // Only delete if the `key` currently has any value
-      if (this._opts.useNodePruning && node !== null) {
+      if (this._opts.useNodePruning && keyExists) {
         ops = this._createPruneDeleteOps(stack)
       }
-      if (node) {
-        await this._deleteNode(appliedKey, stack)
+      if (keyExists) {
+        // Prune candidates for the replaced path are filtered together with the
+        // nodes _deleteNode removes, in a single safe-prune pass after the new root
+        // is set. Filtering them in a second pass would see shared marks already
+        // expired by the first pass and delete nodes that are still referenced.
+        await this._deleteNode(appliedKey, stack, ops)
+      } else {
+        await this.persistRoot()
       }
-      if (this._opts.useNodePruning) {
-        // Only after deleting the node it is possible to delete the keyHashes
-        await this._db.batch(ops)
-      }
-      await this.persistRoot()
     } finally {
       this._lock.release()
     }
@@ -450,7 +513,14 @@ export class MerklePatriciaTrie {
    * @returns Resolves when finished walking trie.
    */
   async walkAllNodes(onFound: OnFound): Promise<void> {
-    for await (const { node, currentKey } of this.walkTrieIterable(this.root())) {
+    for await (const { node, currentKey } of this.walkTrieIterable(
+      this.root(),
+      [],
+      undefined,
+      undefined,
+      undefined,
+      { allowMissingNodes: false },
+    )) {
       await onFound(node, currentKey)
     }
   }
@@ -470,12 +540,110 @@ export class MerklePatriciaTrie {
           node instanceof LeafMPTNode || (node instanceof BranchMPTNode && node.value() !== null)
         )
       },
+      undefined,
+      { allowMissingNodes: false },
     )) {
       await onFound(node, currentKey)
     }
   }
 
   // ─── Node persistence (internal) ─────────────────────────────────────────────
+
+  /**
+   * Rebuilds active and shared node sets from the current root when a trie
+   * was instantiated or root was set from an existing DB without complete DAG tracking.
+   */
+  protected async _ensureDagTracking(): Promise<void> {
+    if (!this._opts.useNodePruning || this._dagTrackingComplete) return
+    if (equalsBytes(this.root(), this.EMPTY_TRIE_ROOT)) {
+      this._dagTrackingComplete = true
+      return
+    }
+
+    const active = new Set<string>()
+    const shared = new Set<string>()
+    try {
+      await this.walkTrie(this.root(), async (nodeRef, node, _nibbles, walkController) => {
+        if (nodeRef !== null && nodeRef !== undefined && !Array.isArray(nodeRef)) {
+          const hex = bytesToUnprefixedHex(nodeRef as Uint8Array)
+          if (active.has(hex)) {
+            shared.add(hex)
+          } else {
+            active.add(hex)
+          }
+        }
+        if (node !== null) {
+          walkController.allChildren(node, _nibbles)
+        }
+      })
+      this._activeNodeHashes = active
+      this._sharedNodeHashes = shared
+      this._dagTrackingComplete = true
+      if (this._dagDeltaStack.length > 0) {
+        for (const d of this._dagDeltaStack) {
+          d.trackingInvalidated = true
+        }
+      }
+    } catch {
+      // If walk fails (e.g. missing node in partial proof trie), keep _dagTrackingComplete false
+      // so pruning falls back to conservative checks without deleting candidates
+      this._dagTrackingComplete = false
+    }
+  }
+
+  protected _recordDeltaAddedActive(hex: string) {
+    if (this._dagDeltaStack.length === 0) return
+    const top = this._dagDeltaStack[this._dagDeltaStack.length - 1]
+    if (top.removedActive.has(hex)) {
+      top.removedActive.delete(hex)
+    } else {
+      top.addedActive.add(hex)
+    }
+  }
+
+  protected _recordDeltaRemovedActive(hex: string) {
+    if (this._dagDeltaStack.length === 0) return
+    const top = this._dagDeltaStack[this._dagDeltaStack.length - 1]
+    if (top.addedActive.has(hex)) {
+      top.addedActive.delete(hex)
+    } else {
+      top.removedActive.add(hex)
+    }
+  }
+
+  protected _recordDeltaAddedShared(hex: string) {
+    if (this._dagDeltaStack.length === 0) return
+    const top = this._dagDeltaStack[this._dagDeltaStack.length - 1]
+    if (top.removedShared.has(hex)) {
+      top.removedShared.delete(hex)
+    } else {
+      top.addedShared.add(hex)
+    }
+  }
+
+  protected _recordDeltaRemovedShared(hex: string) {
+    if (this._dagDeltaStack.length === 0) return
+    const top = this._dagDeltaStack[this._dagDeltaStack.length - 1]
+    if (top.addedShared.has(hex)) {
+      top.addedShared.delete(hex)
+    } else {
+      top.removedShared.add(hex)
+    }
+  }
+
+  protected _registerNodeRef(rawHash: Uint8Array) {
+    if (this._activeNodeHashes === undefined || this._sharedNodeHashes === undefined) return
+    const hex = bytesToUnprefixedHex(rawHash)
+    if (this._activeNodeHashes.has(hex)) {
+      if (!this._sharedNodeHashes.has(hex)) {
+        this._sharedNodeHashes.add(hex)
+        this._recordDeltaAddedShared(hex)
+      }
+    } else {
+      this._activeNodeHashes.add(hex)
+      this._recordDeltaAddedActive(hex)
+    }
+  }
 
   /**
    * Creates the initial leaf node when inserting into an empty trie.
@@ -485,9 +653,11 @@ export class MerklePatriciaTrie {
     const newNode = new LeafMPTNode(bytesToNibbles(key), value)
 
     const encoded = newNode.serialize()
-    this.root(this.hash(encoded))
-    await this._db.put(this._getDbKey(this.root()), encoded)
-    await this.persistRoot()
+    const root = this.hash(encoded)
+    await this._db.put(this._getDbKey(root), encoded)
+    await this.persistRoot(root)
+    this._root = root
+    this._registerNodeRef(root)
   }
 
   /**
@@ -551,8 +721,8 @@ export class MerklePatriciaTrie {
     value: Uint8Array,
     keyRemainder: Nibbles,
     stack: MPTNode[],
+    opStack: BatchDBOp[] = [],
   ): Promise<void> {
-    const opStack: BatchDBOp[] = []
     const lastNode = stack.pop()
     if (!lastNode) {
       throw EthereumJSErrorWithoutCode('Stack underflow')
@@ -623,12 +793,16 @@ export class MerklePatriciaTrie {
    * - Deleting from a leaf: remove leaf, possibly collapse parent branch
    * - Deleting from a branch value: clear value, possibly collapse if branch has single child
    *
-   * When a branch ends up with only one child after deletion, we collapse it into
-   * an extension (or merge with parent extension) to keep the trie minimal.
+   * A branch with one child can only collapse when it has no value of its own.
+   * A branch with a value and no children becomes a leaf.
    *
    * @private
    */
-  protected async _deleteNode(keyBytes: Uint8Array, stack: MPTNode[]): Promise<void> {
+  protected async _deleteNode(
+    keyBytes: Uint8Array,
+    stack: MPTNode[],
+    pruneOps: BatchDBOp[] = [],
+  ): Promise<void> {
     /**
      * Collapses a branch with one child into a simpler structure.
      * Parent can be: Branch (branch→branch), Extension (ext→branch), or null (branch is root).
@@ -639,6 +813,7 @@ export class MerklePatriciaTrie {
       childNode: MPTNode,
       parentNode: MPTNode | null | undefined,
       nodeStack: MPTNode[],
+      reusedChildRef?: Uint8Array,
     ): Nibbles => {
       const parentIsBranchOrRoot =
         parentNode === null || parentNode === undefined || parentNode instanceof BranchMPTNode
@@ -646,9 +821,10 @@ export class MerklePatriciaTrie {
       if (parentIsBranchOrRoot) {
         if (parentNode instanceof BranchMPTNode) nodeStack.push(parentNode)
         if (childNode instanceof BranchMPTNode) {
-          const extensionNode = new ExtensionMPTNode([branchIndex], new Uint8Array())
+          const extensionNode = new ExtensionMPTNode([branchIndex], reusedChildRef!)
           nodeStack.push(extensionNode)
           pathNibbles.push(branchIndex)
+          return pathNibbles
         } else {
           const childNodeKey = childNode.key()
           childNodeKey.unshift(branchIndex)
@@ -656,8 +832,6 @@ export class MerklePatriciaTrie {
           nodeStack.push(childNode)
           return pathNibbles.concat(childNodeKey)
         }
-        nodeStack.push(childNode)
-        return pathNibbles
       }
 
       if (!(parentNode instanceof ExtensionMPTNode)) {
@@ -668,7 +842,9 @@ export class MerklePatriciaTrie {
         parentKey.push(branchIndex)
         pathNibbles.push(branchIndex)
         parentNode.key(parentKey)
+        parentNode.value(reusedChildRef!)
         nodeStack.push(parentNode)
+        return pathNibbles
       } else {
         const childNodeKey = childNode.key()
         childNodeKey.unshift(branchIndex)
@@ -677,18 +853,25 @@ export class MerklePatriciaTrie {
         nodeStack.push(childNode)
         return pathNibbles.concat(childNodeKey)
       }
-      nodeStack.push(childNode)
-      return pathNibbles
     }
 
     let lastNode = stack.pop()
     if (lastNode === undefined) throw EthereumJSErrorWithoutCode('missing last node')
     let parentNode = stack.pop()
-    const opStack: BatchDBOp[] = []
+    // Seed with the caller's prune candidates so saveStack filters every
+    // candidate of this deletion in one safe-prune pass.
+    const opStack: BatchDBOp[] = [...pruneOps]
     let pathNibbles = bytesToNibbles(keyBytes)
 
-    if (parentNode === undefined) {
+    if (parentNode === undefined && lastNode instanceof LeafMPTNode) {
+      // Publish the new root before deleting the sole leaf. If pruning fails,
+      // the persisted root still points at a valid empty trie. Propagate the
+      // prune error without rolling back the published root.
+      await this.persistRoot(this.EMPTY_TRIE_ROOT)
       this.root(this.EMPTY_TRIE_ROOT)
+      if (this._opts.useNodePruning && pruneOps.length > 0) {
+        await this._executeSafePruneOps(pruneOps)
+      }
       return
     }
 
@@ -708,39 +891,46 @@ export class MerklePatriciaTrie {
     }
 
     const branchNodes: [number, NodeReferenceOrRawMPTNode][] = lastNode.getChildren()
+    const branchValue = lastNode.value()
 
-    if (branchNodes.length === 1) {
+    if (branchNodes.length === 1 && branchValue === null) {
       // add the one remaining branch node to node above it
       const branchNode = branchNodes[0][1]
       const branchNodeKey = branchNodes[0][0]
 
-      // Special case where one needs to delete an extra node:
-      // In this case, after updating the branch, the branch node has just one branch left
-      // However, this violates the trie spec; this should be converted in either an ExtensionMPTNode
-      // Or a LeafMPTNode
-      // Since this branch is deleted, one can thus also delete this branch from the DB
-      // So add this to the `opStack` and mark the keyHash to be deleted
-      if (this._opts.useNodePruning) {
-        // If the branchNode has length < 32, it will be a RawNode (Uint8Array[]) instead of a Uint8Array
-        // In that case, we need to serialize and hash it into a Uint8Array, otherwise the operation will throw
+      // Collapsing the parent preserves a child branch's incoming reference.
+      const foundNode = await this.lookupNode(branchNode)
+      const reusedChildRef =
+        foundNode instanceof BranchMPTNode ? (branchNode as Uint8Array) : undefined
+      if (this._opts.useNodePruning && reusedChildRef === undefined) {
+        // The collapsed child node is replaced in this path. Queue it for deletion;
+        // _executeSafePruneOps will ensure it is retained if still referenced elsewhere in a Merkle DAG.
         const hashToDelete = isRawMPTNode(branchNode)
           ? this.hash(RLP.encode(branchNode))
           : branchNode
         opStack.push({ type: 'del', key: this._getDbKey(hashToDelete) })
       }
 
-      // look up node
-      const foundNode = await this.lookupNode(branchNode)
       pathNibbles = collapseBranchWithOneChild(
         pathNibbles,
         branchNodeKey,
         foundNode,
         parentNode as MPTNode,
         stack,
+        reusedChildRef,
       )
       await this.saveStack(pathNibbles, stack, opStack)
+    } else if (branchNodes.length === 0 && branchValue !== null) {
+      const leafNode = new LeafMPTNode([], branchValue)
+      if (parentNode instanceof ExtensionMPTNode) {
+        leafNode.key(parentNode.key())
+      } else if (parentNode instanceof BranchMPTNode) {
+        stack.push(parentNode)
+      }
+      stack.push(leafNode)
+      await this.saveStack(pathNibbles, stack, opStack)
     } else {
-      // Branch has multiple children: just persist the updated branch
+      // Keep branches with multiple children, or one child and a prefix value.
       if (parentNode) {
         stack.push(parentNode)
       }
@@ -779,11 +969,37 @@ export class MerklePatriciaTrie {
       childHash = this._formatNode(node, stack.length === 0, opStack) as Uint8Array
     }
 
-    if (childHash !== undefined) {
-      this.root(childHash)
+    const putOps: BatchDBOp[] = []
+    const delOps: BatchDBOp[] = []
+    for (const op of opStack) {
+      if (op.type === 'del') {
+        delOps.push(op)
+      } else {
+        putOps.push(op)
+      }
     }
-    await this._db.batch(opStack)
-    await this.persistRoot()
+    if (putOps.length > 0) {
+      await this._db.batch(putOps)
+    }
+    if (childHash !== undefined) {
+      this.DEBUG && this.debug(`Setting root to ${bytesToHex(childHash)}`)
+      await this.persistRoot(childHash)
+      this._root = childHash
+      if (this._opts.useNodePruning && equalsBytes(childHash, this.EMPTY_TRIE_ROOT)) {
+        this._activeNodeHashes?.clear()
+        this._sharedNodeHashes?.clear()
+        this._dagTrackingComplete = true
+      }
+    }
+    for (const op of putOps) {
+      const rawHash = this._opts.keyPrefix ? op.key.slice(this._opts.keyPrefix.length) : op.key
+      this._registerNodeRef(rawHash)
+    }
+    // Root persistence happened before mutating the live root and DAG sets.
+    // Only now is it safe to run destructive pruning.
+    if (this._opts.useNodePruning && delOps.length > 0) {
+      await this._executeSafePruneOps(delOps)
+    }
   }
 
   /**
@@ -850,57 +1066,34 @@ export class MerklePatriciaTrie {
   }
 
   /**
-   * Verifies that every key in the DB is reachable from the root. Used to ensure
-   * pruning is correct – unreachable keys indicate a bug or corrupt state.
+   * Verifies that every stored node hash in this trie's namespace is reachable
+   * from the root. Metadata and other trie prefixes are outside this check.
    */
   async verifyPrunedIntegrity(): Promise<boolean> {
-    // Using deprecated bytesToUnprefixedHex for performance: used for string comparisons with database keys.
-    const roots = [
-      bytesToUnprefixedHex(this.root()),
-      bytesToUnprefixedHex(this.appliedKey(ROOT_DB_KEY)),
-    ]
-    for (const dbKeyHex of (this._db.db as any)._database.keys()) {
-      if (roots.includes(dbKeyHex)) {
-        // The root key can never be found from the trie, otherwise this would
-        // convert the tree from a directed acyclic graph to a directed cycling graph
-        continue
-      }
-
-      // Track if key is found
-      let found = false
-      try {
-        await this.walkTrie(this.root(), async (_, node, currentKeyNibbles, walkController) => {
-          if (found) return
-          if (node instanceof BranchMPTNode) {
-            for (const branchRef of node._branches) {
-              if (
-                branchRef !== null &&
-                bytesToUnprefixedHex(
-                  isRawMPTNode(branchRef)
-                    ? walkController.trie.appliedKey(RLP.encode(branchRef))
-                    : branchRef,
-                ) === dbKeyHex
-              ) {
-                found = true
-                return
-              }
-            }
-            walkController.allChildren(node, currentKeyNibbles)
+    const active = new Set<string>()
+    try {
+      if (!equalsBytes(this.root(), this.EMPTY_TRIE_ROOT)) {
+        await this.walkTrie(this.root(), async (nodeRef, node, nibbles, controller) => {
+          if (nodeRef !== null && !Array.isArray(nodeRef)) {
+            active.add(bytesToUnprefixedHex(nodeRef))
           }
-          if (node instanceof ExtensionMPTNode) {
-            if (bytesToUnprefixedHex(node.value()) === dbKeyHex) {
-              found = true
-              return
-            }
-            walkController.allChildren(node, currentKeyNibbles)
-          }
+          if (node !== null) controller.allChildren(node, nibbles)
         })
-      } catch {
-        return false
       }
-      if (!found) {
-        return false
-      }
+    } catch {
+      return false
+    }
+    const prefix = this._opts.keyPrefix ? bytesToUnprefixedHex(this._opts.keyPrefix) : ''
+    const rootKey = bytesToUnprefixedHex(this.appliedKey(ROOT_DB_KEY))
+    for (const dbKey of (this._db.db as any)._database.keys() as Iterable<string>) {
+      // Ignore other trie namespaces, but detect every unreachable entry in ours.
+      if (!dbKey.startsWith(prefix)) continue
+      const hash = dbKey.slice(prefix.length)
+      if (hash === rootKey) continue
+      // A longer prefix can start with ours while belonging to another trie.
+      // Only keys with exactly one node hash after our prefix are in scope.
+      if (hash.length !== this._hashLen * 2) continue
+      if (!active.has(hash)) return false
     }
     return true
   }
@@ -917,34 +1110,100 @@ export class MerklePatriciaTrie {
    * explicitly setting `cacheSize` as an option on the method.
    *
    * @param includeCheckpoints - If true and during a checkpoint, the copy will contain the checkpointing metadata and will use the same scratch as underlying db.
+   * If false, the copy uses the state before the outermost pending checkpoint.
    */
   shallowCopy(includeCheckpoints = true, opts?: TrieShallowCopyOpts): MerklePatriciaTrie {
+    const root =
+      !includeCheckpoints && this.hasCheckpoints() ? this._db.checkpoints[0].root : this.root()
     const trie = new MerklePatriciaTrie({
       ...this._opts,
       db: this._db.db.shallowCopy(),
-      root: this.root(),
+      root,
       cacheSize: 0,
       ...(opts ?? {}),
     })
     if (includeCheckpoints && this.hasCheckpoints()) {
       trie._db.setCheckpoints(this._db.checkpoints)
     }
+    const samePrefix = equalsBytes(
+      this._opts.keyPrefix ?? new Uint8Array(),
+      trie._opts.keyPrefix ?? new Uint8Array(),
+    )
+    if (!trie._opts.useNodePruning) {
+      return trie
+    }
+    if (!this._opts.useNodePruning || !samePrefix || this._activeNodeHashes === undefined) {
+      // A new namespace or newly enabled pruning must establish its own
+      // tracking baseline, including when root() receives the same hash or is checkpointed.
+      trie._activeNodeHashes = new Set()
+      trie._sharedNodeHashes = new Set()
+      trie._dagTrackingComplete = false
+      trie._dagDeltaStack =
+        includeCheckpoints && this.hasCheckpoints()
+          ? this._db.checkpoints.map(() => ({
+              addedActive: new Set<string>(),
+              removedActive: new Set<string>(),
+              addedShared: new Set<string>(),
+              removedShared: new Set<string>(),
+              prevDagTrackingComplete: false,
+              trackingInvalidated: true,
+            }))
+          : []
+    } else {
+      trie._activeNodeHashes = new Set(this._activeNodeHashes)
+      trie._sharedNodeHashes = new Set(this._sharedNodeHashes)
+      trie._dagTrackingComplete = this._dagTrackingComplete
+      if (includeCheckpoints && this.hasCheckpoints()) {
+        trie._dagDeltaStack = this._dagDeltaStack.map((d) => ({
+          addedActive: new Set(d.addedActive),
+          removedActive: new Set(d.removedActive),
+          addedShared: new Set(d.addedShared),
+          removedShared: new Set(d.removedShared),
+          prevDagTrackingComplete: d.prevDagTrackingComplete,
+          savedActive: d.savedActive !== undefined ? new Set(d.savedActive) : undefined,
+          savedShared: d.savedShared !== undefined ? new Set(d.savedShared) : undefined,
+          trackingInvalidated: d.trackingInvalidated,
+        }))
+      } else if (!includeCheckpoints && this.hasCheckpoints()) {
+        const hasInvalidated = this._dagDeltaStack.some(
+          (d) => d.trackingInvalidated || !d.prevDagTrackingComplete || d.savedActive !== undefined,
+        )
+        if (hasInvalidated) {
+          trie._activeNodeHashes.clear()
+          trie._sharedNodeHashes.clear()
+          trie._dagTrackingComplete = false
+        } else {
+          trie._dagTrackingComplete = true
+          for (let i = this._dagDeltaStack.length - 1; i >= 0; i--) {
+            const delta = this._dagDeltaStack[i]
+            for (const hex of delta.addedActive) trie._activeNodeHashes.delete(hex)
+            for (const hex of delta.removedActive) trie._activeNodeHashes.add(hex)
+            for (const hex of delta.addedShared) trie._sharedNodeHashes.delete(hex)
+            for (const hex of delta.removedShared) trie._sharedNodeHashes.add(hex)
+          }
+        }
+        trie._dagDeltaStack = []
+      } else {
+        trie._dagDeltaStack = []
+      }
+    }
     return trie
   }
 
   /**
-   * Persists the root hash in the underlying database
+   * Persists the current root or stages a candidate root without changing the live trie.
    */
-  async persistRoot() {
+  async persistRoot(root = this.root()) {
     if (this._opts.useRootPersistence) {
+      this._validateRootLength(root)
       this.DEBUG &&
         this.debug(
-          `Persisting root: \n|| RootHash: ${bytesToHex(this.root())}\n|| RootKey: ${bytesToHex(
+          `Persisting root: \n|| RootHash: ${bytesToHex(root)}\n|| RootKey: ${bytesToHex(
             this.appliedKey(ROOT_DB_KEY),
           )}`,
           ['persist_root'],
         )
-      await this._db.put(this._getDbKey(this.appliedKey(ROOT_DB_KEY)), this.root())
+      await this._db.put(this._getDbKey(this.appliedKey(ROOT_DB_KEY)), root)
     }
   }
 
@@ -986,6 +1245,120 @@ export class MerklePatriciaTrie {
     })
   }
 
+  /**
+   * Filters and executes prune deletion operations, ensuring no node still referenced
+   * in the active Merkle DAG is removed from the underlying database.
+   */
+  protected async _executeSafePruneOps(candidateOps: BatchDBOp[]): Promise<void> {
+    const delOps = candidateOps.filter((op) => op.type === 'del')
+    if (delOps.length === 0) return
+
+    const candidateMap = new Map<string, BatchDBOp>()
+    for (const op of delOps) {
+      const rawHash = this._opts.keyPrefix ? op.key.slice(this._opts.keyPrefix.length) : op.key
+      candidateMap.set(bytesToUnprefixedHex(rawHash), op)
+    }
+
+    // If candidate equals current root, it is definitely active
+    const currentRootHex = bytesToUnprefixedHex(this.root())
+    candidateMap.delete(currentRootHex)
+
+    if (candidateMap.size === 0) return
+
+    // If tracking is incomplete, or shared hashes undefined, or any candidate in _sharedNodeHashes,
+    // we must defensively inspect the tree DAG
+    const mayContainSharedNode =
+      !this._dagTrackingComplete ||
+      this._sharedNodeHashes === undefined ||
+      Array.from(candidateMap.keys()).some((hash) => this._sharedNodeHashes!.has(hash))
+
+    if (
+      mayContainSharedNode &&
+      candidateMap.size > 0 &&
+      !equalsBytes(this.root(), this.EMPTY_TRIE_ROOT)
+    ) {
+      const walkedActive = !this._dagTrackingComplete ? new Set<string>() : undefined
+      const walkedShared = !this._dagTrackingComplete ? new Set<string>() : undefined
+      const singleRefs = new Set<string>()
+      const uncertain = new Set(
+        Array.from(candidateMap.keys()).filter((hash) => this._sharedNodeHashes?.has(hash)),
+      )
+
+      try {
+        await this.walkTrie(this.root(), async (nodeRef, node, _nibbles, walkController) => {
+          if (this._dagTrackingComplete && candidateMap.size === 0 && uncertain.size === 0) {
+            return
+          }
+          if (nodeRef !== null && nodeRef !== undefined && !Array.isArray(nodeRef)) {
+            const refHex = bytesToUnprefixedHex(nodeRef as Uint8Array)
+            if (uncertain.has(refHex)) {
+              if (singleRefs.has(refHex)) {
+                singleRefs.delete(refHex)
+                uncertain.delete(refHex)
+              } else {
+                singleRefs.add(refHex)
+              }
+            }
+            if (candidateMap.has(refHex)) {
+              candidateMap.delete(refHex)
+            }
+            if (walkedActive !== undefined && walkedShared !== undefined) {
+              if (walkedActive.has(refHex)) {
+                walkedShared.add(refHex)
+              } else {
+                walkedActive.add(refHex)
+              }
+            }
+          }
+          if (
+            node !== null &&
+            (!this._dagTrackingComplete || candidateMap.size > 0 || uncertain.size > 0)
+          ) {
+            walkController.allChildren(node, _nibbles)
+          }
+        })
+
+        // A conservative shared mark expires when only one live path still uses the hash.
+        for (const hash of singleRefs) {
+          this._sharedNodeHashes?.delete(hash)
+          this._recordDeltaRemovedShared(hash)
+        }
+        if (
+          !this._dagTrackingComplete &&
+          walkedActive !== undefined &&
+          walkedShared !== undefined
+        ) {
+          this._activeNodeHashes = walkedActive
+          this._sharedNodeHashes = walkedShared
+          this._dagTrackingComplete = true
+        }
+      } catch {
+        // On read errors during walk, preserve candidates defensively
+        candidateMap.clear()
+        return
+      }
+    }
+
+    const safeOps = Array.from(candidateMap.values())
+    if (safeOps.length > 0) {
+      await this._db.batch(safeOps)
+      if (this._activeNodeHashes !== undefined) {
+        for (const op of safeOps) {
+          const rawHash = this._opts.keyPrefix ? op.key.slice(this._opts.keyPrefix.length) : op.key
+          const hex = bytesToUnprefixedHex(rawHash)
+          if (this._activeNodeHashes.has(hex)) {
+            this._activeNodeHashes.delete(hex)
+            this._recordDeltaRemovedActive(hex)
+          }
+          if (this._sharedNodeHashes?.has(hex)) {
+            this._sharedNodeHashes.delete(hex)
+            this._recordDeltaRemovedShared(hex)
+          }
+        }
+      }
+    }
+  }
+
   /** Applies key hashing (keccak) when useKeyHashing is enabled (Ethereum-style). */
   protected appliedKey(key: Uint8Array) {
     if (this._opts.useKeyHashing) {
@@ -1010,7 +1383,21 @@ export class MerklePatriciaTrie {
    * After this is called, all changes can be reverted until `commit` is called.
    */
   checkpoint() {
+    if (this._pendingCheckpointOps > 0) {
+      throw EthereumJSErrorWithoutCode(
+        'Cannot modify checkpoints while commit or revert is in progress',
+      )
+    }
     this.DEBUG && this.debug(`${bytesToHex(this.root())}`, ['checkpoint'])
+    if (this._opts.useNodePruning && this._activeNodeHashes !== undefined) {
+      this._dagDeltaStack.push({
+        addedActive: new Set(),
+        removedActive: new Set(),
+        addedShared: new Set(),
+        removedShared: new Set(),
+        prevDagTrackingComplete: this._dagTrackingComplete,
+      })
+    }
     this._db.checkpoint(this.root())
   }
 
@@ -1024,12 +1411,79 @@ export class MerklePatriciaTrie {
       throw EthereumJSErrorWithoutCode('trying to commit when not checkpointed')
     }
     this.DEBUG && this.debug(`${bytesToHex(this.root())}`, ['commit'])
-    await this._lock.acquire()
+    this._pendingCheckpointOps++
     try {
-      await this._db.commit()
-      await this.persistRoot()
+      await this._lock.acquire()
+      try {
+        // Another queued commit/revert may have consumed the last checkpoint
+        // after the fast check above but before this call acquired the lock.
+        if (!this.hasCheckpoints()) {
+          throw EthereumJSErrorWithoutCode('trying to commit when not checkpointed')
+        }
+        // Stage the root with the nodes so either failure keeps both stacks intact.
+        await this.persistRoot()
+        await this._db.commit()
+
+        if (this._opts.useNodePruning && this._dagDeltaStack.length > 0) {
+          const childDelta = this._dagDeltaStack.pop()!
+          if (this._dagDeltaStack.length > 0) {
+            const parentDelta = this._dagDeltaStack[this._dagDeltaStack.length - 1]
+            if (childDelta.savedActive !== undefined) {
+              if (parentDelta.savedActive === undefined) {
+                const sActive = new Set(childDelta.savedActive)
+                const sShared = new Set(childDelta.savedShared ?? [])
+                for (const hex of parentDelta.addedActive) sActive.delete(hex)
+                for (const hex of parentDelta.removedActive) sActive.add(hex)
+                for (const hex of parentDelta.addedShared) sShared.delete(hex)
+                for (const hex of parentDelta.removedShared) sShared.add(hex)
+                parentDelta.savedActive = sActive
+                parentDelta.savedShared = sShared
+              }
+              parentDelta.addedActive.clear()
+              parentDelta.removedActive.clear()
+              parentDelta.addedShared.clear()
+              parentDelta.removedShared.clear()
+              for (const hex of childDelta.addedActive) parentDelta.addedActive.add(hex)
+              for (const hex of childDelta.removedActive) parentDelta.removedActive.add(hex)
+              for (const hex of childDelta.addedShared) parentDelta.addedShared.add(hex)
+              for (const hex of childDelta.removedShared) parentDelta.removedShared.add(hex)
+            } else {
+              for (const hex of childDelta.addedActive) {
+                if (parentDelta.removedActive.has(hex)) {
+                  parentDelta.removedActive.delete(hex)
+                } else {
+                  parentDelta.addedActive.add(hex)
+                }
+              }
+              for (const hex of childDelta.removedActive) {
+                if (parentDelta.addedActive.has(hex)) {
+                  parentDelta.addedActive.delete(hex)
+                } else {
+                  parentDelta.removedActive.add(hex)
+                }
+              }
+              for (const hex of childDelta.addedShared) {
+                if (parentDelta.removedShared.has(hex)) {
+                  parentDelta.removedShared.delete(hex)
+                } else {
+                  parentDelta.addedShared.add(hex)
+                }
+              }
+              for (const hex of childDelta.removedShared) {
+                if (parentDelta.addedShared.has(hex)) {
+                  parentDelta.addedShared.delete(hex)
+                } else {
+                  parentDelta.removedShared.add(hex)
+                }
+              }
+            }
+          }
+        }
+      } finally {
+        this._lock.release()
+      }
     } finally {
-      this._lock.release()
+      this._pendingCheckpointOps--
     }
   }
 
@@ -1044,12 +1498,67 @@ export class MerklePatriciaTrie {
     }
 
     this.DEBUG && this.debug(`${bytesToHex(this.root())}`, ['revert', 'before'])
-    await this._lock.acquire()
+    this._pendingCheckpointOps++
     try {
-      this.root(await this._db.revert())
-      await this.persistRoot()
+      await this._lock.acquire()
+      try {
+        // A competing operation may have consumed the last checkpoint while
+        // this call was waiting for the trie lock.
+        if (!this.hasCheckpoints()) {
+          throw EthereumJSErrorWithoutCode('trying to revert when not checkpointed')
+        }
+        const outermost = this._db.checkpoints.length === 1
+        const targetRoot = this._db.checkpoints[this._db.checkpoints.length - 1].root
+        if (outermost && this._opts.useRootPersistence) {
+          await this._db.putToBackingStore(this._getDbKey(this.appliedKey(ROOT_DB_KEY)), targetRoot)
+        }
+        if (this._opts.useNodePruning && this._dagDeltaStack.length > 0) {
+          const delta = this._dagDeltaStack.pop()!
+          if (delta.savedActive !== undefined) {
+            this._activeNodeHashes = delta.savedActive
+            this._sharedNodeHashes = delta.savedShared ?? new Set()
+            this._dagTrackingComplete = false
+            if (this._dagDeltaStack.length > 0) {
+              for (const d of this._dagDeltaStack) {
+                d.trackingInvalidated = true
+              }
+            }
+          } else if (!delta.prevDagTrackingComplete || delta.trackingInvalidated) {
+            this._activeNodeHashes?.clear()
+            this._sharedNodeHashes?.clear()
+            this._dagTrackingComplete = false
+            if (this._dagDeltaStack.length > 0) {
+              for (const d of this._dagDeltaStack) {
+                d.trackingInvalidated = true
+              }
+            }
+          } else {
+            this._dagTrackingComplete = true
+            if (this._activeNodeHashes !== undefined) {
+              for (const hex of delta.addedActive) {
+                this._activeNodeHashes.delete(hex)
+              }
+              for (const hex of delta.removedActive) {
+                this._activeNodeHashes.add(hex)
+              }
+            }
+            if (this._sharedNodeHashes !== undefined) {
+              for (const hex of delta.addedShared) {
+                this._sharedNodeHashes.delete(hex)
+              }
+              for (const hex of delta.removedShared) {
+                this._sharedNodeHashes.add(hex)
+              }
+            }
+          }
+        }
+        this._root = await this._db.revert()
+        if (!outermost) await this.persistRoot()
+      } finally {
+        this._lock.release()
+      }
     } finally {
-      this._lock.release()
+      this._pendingCheckpointOps--
     }
     this.DEBUG && this.debug(`${bytesToHex(this.root())}`, ['revert', 'after'])
   }
@@ -1058,8 +1567,40 @@ export class MerklePatriciaTrie {
    * Flushes all checkpoints, restoring the initial checkpoint state.
    */
   flushCheckpoints() {
+    if (this._pendingCheckpointOps > 0) {
+      throw EthereumJSErrorWithoutCode(
+        'Cannot modify checkpoints while commit or revert is in progress',
+      )
+    }
     this.DEBUG &&
       this.debug(`Deleting ${this._db.checkpoints.length} checkpoints.`, ['flush_checkpoints'])
+    if (this.hasCheckpoints()) {
+      this._root = this._db.checkpoints[0].root
+    }
+    if (this._opts.useNodePruning && this._dagDeltaStack.length > 0) {
+      const hasInvalidated = this._dagDeltaStack.some(
+        (d) => d.trackingInvalidated || !d.prevDagTrackingComplete || d.savedActive !== undefined,
+      )
+      if (hasInvalidated) {
+        this._activeNodeHashes?.clear()
+        this._sharedNodeHashes?.clear()
+        this._dagTrackingComplete = false
+      } else {
+        this._dagTrackingComplete = true
+        for (let i = this._dagDeltaStack.length - 1; i >= 0; i--) {
+          const delta = this._dagDeltaStack[i]
+          if (this._activeNodeHashes !== undefined) {
+            for (const hex of delta.addedActive) this._activeNodeHashes.delete(hex)
+            for (const hex of delta.removedActive) this._activeNodeHashes.add(hex)
+          }
+          if (this._sharedNodeHashes !== undefined) {
+            for (const hex of delta.addedShared) this._sharedNodeHashes.delete(hex)
+            for (const hex of delta.removedShared) this._sharedNodeHashes.add(hex)
+          }
+        }
+      }
+      this._dagDeltaStack = []
+    }
     this._db.checkpoints = []
   }
 
@@ -1092,7 +1633,7 @@ export class MerklePatriciaTrie {
         if (limit === undefined || valueCount < limit) {
           values[bytesToHex(keyBytes)] = bytesToHex(node._value)
           valueCount++
-        } else if (valueCount === limit) {
+        } else if (valueCount === limit && nextKey === null) {
           nextKey = bytesToHex(keyBytes)
         }
       }

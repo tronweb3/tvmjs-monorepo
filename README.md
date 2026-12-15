@@ -67,7 +67,7 @@ java-tron's full resource system (bandwidth, staking, energy delegation, feeLimi
 
 ### Prerequisites
 
-- Node.js >= 20
+- Node.js 24.24.0 for development and testing (`nvm use` from the repository root)
 - npm >= 9
 
 ### Install
@@ -97,6 +97,35 @@ npx vitest run packages/vm/test/api/tvm/
 ```
 
 ## Development
+
+Before preparing a release, run `npm run release:check -- master` (or replace
+`master` with the release baseline). This read-only check includes committed and
+uncommitted source changes, requires a changed version for each affected package
+and each package with changed runtime dependencies, and checks all internal pins
+against workspace versions and the lockfile. It does not query npm; confirm that
+each target version is unpublished before publishing.
+
+The current release preparation covers these packages in dependency order:
+
+| Package | Prepared version |
+| --- | --- |
+| `@tvmjs/util` | `1.3.0` |
+| `@tvmjs/common` | `1.3.0` |
+| `@tvmjs/tx` | `1.2.1` |
+| `@tvmjs/binarytree` | `1.2.1` |
+| `@tvmjs/mpt` | `1.0.3` |
+| `@tvmjs/block` | `1.2.1` |
+| `@tvmjs/statemanager` | `1.3.0` |
+| `@tvmjs/tvm` | `1.3.0` |
+| `@tvmjs/blockchain` | `1.3.0` |
+| `@tvmjs/vm` | `1.2.1` |
+| `@tvmjs/client` | `1.1.0` |
+
+The client package end-to-end check runs this version check before packing. It
+installs tarballs outside the workspace and verifies every resolved internal
+version, so local workspace links cannot hide stale dependency pins. Updates to
+`testdata` in this preparation only synchronize its development dependencies on
+`block` and `util`; its source, runtime dependencies and version are unchanged.
 
 See [DEVELOPER.md](./DEVELOPER.md) for a full guide covering workspace structure, linting, testing, and documentation generation.
 

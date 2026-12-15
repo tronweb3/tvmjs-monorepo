@@ -3,6 +3,7 @@ import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { nodeCore } from '../../src/core/nodeAccess.ts'
+import { advanceMiningTime } from '../advanceMiningTime.ts'
 import { createNode } from '../createNode.ts'
 
 import { concatBytes, hexToBytes } from '@tvmjs/util'
@@ -11,6 +12,7 @@ import { assert, afterEach, beforeEach, describe, it, vi } from 'vitest'
 
 import { accountsFromMnemonic, resolveConfig } from '../../src/config.ts'
 import { Clock } from '../../src/core/clock.ts'
+import { TransactionRejectedError } from '../../src/core/mining.ts'
 import { NodeCore } from '../../src/core/node.ts'
 import { BlockTimeChangeError } from '../../src/index.ts'
 import type { TronNode } from '../../src/node.ts'
@@ -414,7 +416,7 @@ describe('instant and interval transaction mining', () => {
         assert.lengthOf(block.transactions!, 1)
       }
       const height = nodeCore(node).head().number
-      await vi.advanceTimersByTimeAsync(10_000)
+      await advanceMiningTime(node, 10_000)
       assert.strictEqual(nodeCore(node).head().number, height)
     },
   )
@@ -434,9 +436,9 @@ describe('instant and interval transaction mining', () => {
       }
       assert.deepEqual(await probeState(node), before)
       assert.strictEqual(await balance(), held)
-      await vi.advanceTimersByTimeAsync(4_999)
+      await advanceMiningTime(node, 4_999)
       assert.strictEqual(nodeCore(node).head().number, before.height)
-      await vi.advanceTimersByTimeAsync(1)
+      await advanceMiningTime(node, 1)
       const block = await head()
       assert.strictEqual(block.block_header.raw_data.number, Number(before.height + 1n))
       assert.deepEqual(
@@ -472,7 +474,7 @@ describe('instant and interval transaction mining', () => {
       })
       const expectedRoot = hash(concatBytes(hash(concatBytes(...leaves.slice(0, 2))), leaves[2]))
       assert.strictEqual(block.block_header.raw_data.txTrieRoot, expectedRoot.toString('hex'))
-      await vi.advanceTimersByTimeAsync(5_000)
+      await advanceMiningTime(node, 5_000)
       assert.isUndefined((await head()).transactions)
     },
   )
@@ -508,7 +510,7 @@ describe('instant and interval transaction mining', () => {
     assert.strictEqual(nodeCore(node).head().number, before + 2n)
     assert.strictEqual((await info(txs[0].txID)).blockNumber, Number(before + 1n))
     assert.strictEqual((await info(txs[1].txID)).blockNumber, Number(before + 2n))
-    await vi.advanceTimersByTimeAsync(10_000)
+    await advanceMiningTime(node, 10_000)
     assert.strictEqual(nodeCore(node).head().number, before + 2n)
     await send(await transfer(300))
     assert.strictEqual(nodeCore(node).head().number, before + 3n)
@@ -544,9 +546,9 @@ describe('instant and interval transaction mining', () => {
     await rejects(node.tre.blockTime(61), /must be/)
     await setInterval(10)
     const before = nodeCore(node).head().number
-    await vi.advanceTimersByTimeAsync(5_000)
+    await advanceMiningTime(node, 5_000)
     assert.strictEqual(nodeCore(node).head().number, before)
-    await vi.advanceTimersByTimeAsync(5_000)
+    await advanceMiningTime(node, 5_000)
     assert.strictEqual(nodeCore(node).head().number, before + 1n)
     assert.strictEqual((await info(tx.txID)).blockNumber, Number(before + 1n))
   })
@@ -609,7 +611,7 @@ describe('instant and interval transaction mining', () => {
       )
       assert.strictEqual(core.head().number, before)
       // A failed switch must preserve the original tick, not restart its 60-second wait.
-      await vi.advanceTimersByTimeAsync(20_000)
+      await advanceMiningTime(node, 20_000)
       const sealBlock = core.sealBlock.bind(core)
       const cause = new Error('seal unavailable')
       const seal = vi
@@ -643,9 +645,9 @@ describe('instant and interval transaction mining', () => {
       assert.strictEqual(core.head().number, before + 1n)
       assert.strictEqual(await balance(), held + 100)
       assert.deepEqual(core.pendingIds(), [txs[1].txID])
-      await vi.advanceTimersByTimeAsync(39_999)
+      await advanceMiningTime(node, 39_999)
       assert.strictEqual((await head()).block_header.raw_data.number, Number(before + 1n))
-      await vi.advanceTimersByTimeAsync(1)
+      await advanceMiningTime(node, 1)
       const secondReceipt = await info(txs[1].txID)
       assert.strictEqual(secondReceipt.blockNumber, Number(before + 2n))
       assert.strictEqual(secondReceipt.blockTimeStamp, NOW + 60_000)
@@ -845,6 +847,27 @@ describe('instant and interval transaction mining', () => {
       assert.isEmpty(await info(tx.txID))
     },
   )
+
+  it('rebuilds admission state after draining a rejected candidate without sealing a block', async () => {
+    await setInterval(60)
+    const originalHead = (await head()).block_header.raw_data.number
+    const held = await balance(owner)
+    const rejected = await transfer(held - 1_000_000)
+    await send(rejected)
+    vi.spyOn(nodeCore(node), 'execute').mockRejectedValueOnce(
+      new TransactionRejectedError('packing rejected'),
+    )
+    await setInterval(0)
+    assert.strictEqual((await head()).block_header.raw_data.number, originalHead)
+    assert.strictEqual(nodeCore(node).pendingSize(), 0)
+    assert.isEmpty(await info(rejected.txID))
+
+    await setInterval(60)
+    const next = await transfer(2_000_000)
+    await send(next)
+    await mine()
+    assert.strictEqual((await info(next.txID)).blockNumber, originalHead + 1)
+  })
 
   it('rejects cumulative overspending at admission without undoing earlier or blocking later transactions', async () => {
     await setInterval(5)
@@ -1355,6 +1378,45 @@ describe('instant and interval transaction mining', () => {
     assert.strictEqual(failing.mock.calls.length, 1)
   })
 
+  it('queues observer writes until the mining lock is released', async () => {
+    const core = nodeCore(node)
+    const events: string[] = []
+    let observerWrite: Promise<void> | undefined
+    const remove = core.onBlock(() => {
+      observerWrite = core.withWriteLock(async () => {
+        events.push('observer write')
+      })
+    })
+
+    await core.withWriteLock(async () => {
+      await node.tre.mine()
+      events.push('mining complete')
+      assert.isDefined(observerWrite)
+      assert.deepEqual(events, ['mining complete'])
+    })
+    await observerWrite
+    remove()
+    assert.deepEqual(events, ['mining complete', 'observer write'])
+  })
+
+  it('handles rejected asynchronous observers without interrupting later observers', async () => {
+    const core = nodeCore(node)
+    const removeFailing = core.onBlock(async () => {
+      await Promise.resolve()
+      throw new Error('async output unavailable')
+    })
+    const seen: bigint[] = []
+    const remove = core.onBlock((block) => {
+      seen.push(block.number)
+    })
+    const block = await node.tre.mine()
+    await delay(0)
+    assert.deepEqual(seen, [block.number])
+    assert.strictEqual(core.head().number, block.number)
+    remove()
+    removeFailing()
+  })
+
   it('emits block notifications for mined transactions, not candidates expired by that block', async () => {
     await setInterval(60)
     await send(await transfer(200))
@@ -1432,7 +1494,7 @@ describe('instant and interval transaction mining', () => {
     vi.spyOn(core.stateManager, 'getStateRoot').mockRejectedValueOnce(
       new Error('private failure details'),
     )
-    await vi.advanceTimersByTimeAsync(1000)
+    await advanceMiningTime(node, 1000)
     assert.strictEqual(core.head().number, before)
     assert.lengthOf(
       logged.filter((line) => line.includes('ERROR Interval mining failed')),
@@ -1440,7 +1502,7 @@ describe('instant and interval transaction mining', () => {
     )
     assert.isFalse(logged.some((line) => line.includes('private failure details')))
     assert.strictEqual(fallback.mock.calls.length, 0)
-    await vi.advanceTimersByTimeAsync(1000)
+    await advanceMiningTime(node, 1000)
     assert.strictEqual(core.head().number, before + 1n)
     assert.lengthOf(
       logged.filter((line) => line.includes('Produced block')),
@@ -1457,7 +1519,7 @@ describe('instant and interval transaction mining', () => {
       vi.spyOn(nodeCore(quiet).stateManager, 'getStateRoot').mockRejectedValueOnce(
         new Error('private details'),
       )
-      await vi.advanceTimersByTimeAsync(1000)
+      await advanceMiningTime(quiet, 1000)
       assert.strictEqual(error.mock.calls.length, 1)
       assert.match(String(error.mock.calls[0][0]), /ERROR Interval mining failed$/)
       assert.notInclude(String(error.mock.calls[0][0]), 'private details')

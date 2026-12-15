@@ -1,4 +1,4 @@
-import { EthereumJSErrorWithoutCode, equalsBytes } from '@tvmjs/util'
+import { EthereumJSErrorWithoutCode, bytesToHex, equalsBytes } from '@tvmjs/util'
 
 import { createBinaryTree } from './constructors.ts'
 import { decodeBinaryNode, isStemBinaryNode } from './node/index.ts'
@@ -35,6 +35,9 @@ export async function verifyBinaryProof(
   key: Uint8Array,
   proof: Uint8Array[],
 ): Promise<Uint8Array | null> {
+  if (key.length !== 32) {
+    throw EthereumJSErrorWithoutCode('Invalid proof key length: expected 32 bytes')
+  }
   // An empty proof can only prove non-existence in an empty tree.
   if (proof.length === 0) {
     if (!equalsBytes(rootHash, new Uint8Array(32))) {
@@ -47,17 +50,20 @@ export async function verifyBinaryProof(
     throw EthereumJSErrorWithoutCode('rootHash does not match proof root')
   }
   const stem = key.slice(0, 31)
-  const [value] = await proofTrie.get(stem, [key[31]])
-  // Non-existence proofs may end at an internal node or at a stem node with a different stem.
-  const lastNode = decodeBinaryNode(proof[proof.length - 1])
-  const expectedValue =
-    isStemBinaryNode(lastNode) && equalsBytes(lastNode.stem, stem) ? lastNode.values[key[31]] : null
-  if (!expectedValue) {
-    if (value) {
-      throw EthereumJSErrorWithoutCode('Proof is invalid')
+  const foundPath = await proofTrie.findPath(stem)
+  const traversed = new Set(foundPath.stack.map(([node]) => bytesToHex(node.serialize())))
+  if (foundPath.node !== null) traversed.add(bytesToHex(foundPath.node.serialize()))
+
+  // Hash equality alone is insufficient: different path metadata can have the same hash.
+  // Require every supplied encoding to occur on the authenticated traversal.
+  for (const raw of proof) {
+    if (!traversed.has(bytesToHex(raw))) {
+      throw EthereumJSErrorWithoutCode('Proof is invalid: extraneous or conflicting node')
     }
-  } else if (value && !equalsBytes(value, expectedValue)) {
-    throw EthereumJSErrorWithoutCode('Proof is invalid')
   }
-  return value
+  if (foundPath.node === null) return null
+  if (!isStemBinaryNode(foundPath.node) || !equalsBytes(foundPath.node.stem, stem)) {
+    throw EthereumJSErrorWithoutCode('Proof is invalid: target stem mismatch')
+  }
+  return foundPath.node.getValue(key[31])
 }

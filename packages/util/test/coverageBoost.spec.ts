@@ -129,9 +129,10 @@ describe('Util Coverage Boost Tests', () => {
     const slot1 = new Uint8Array([5])
     bal.addAddress(addr3)
     bal.addStorageWrite(addr3, slot1, new Uint8Array([99]), 0)
-    // Now write original value back: net-zero change
+    // A later transaction writes the value already stored by index 0.
     bal.addStorageWrite(addr3, slot1, new Uint8Array([99]), 1, new Uint8Array([99]))
-    expect(bal.accesses[addr3].storageChanges['0x05']).toBeUndefined()
+    expect(bal.accesses[addr3].storageChanges['0x05']).toEqual([[0, new Uint8Array([99])]])
+    expect(bal.accesses[addr3].storageReads.has('0x05')).toBe(false)
   })
 
   it('covers bytes.ts conversions and equalsBytes', () => {

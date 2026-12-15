@@ -189,16 +189,19 @@ describe('Common execution rules', () => {
     }
   })
 
-  it('keeps the unsupported P256 precompile unavailable', async () => {
-    const { node, provider, params } = await configuredContract({}, P256_CALL)
+  it.each([false, true])('selects P256 with Proposal 96 (enabled=%s)', async (enabled) => {
+    const { node, provider, params } = await configuredContract(
+      { runtime: { common: { activatedProposals: enabled ? [96] : [] } } },
+      P256_CALL,
+    )
     const address = '0000000000000000000000000000000000000100'
-    assert.isFalse(getActivePrecompiles(nodeCore(node).common).has(address))
+    assert.strictEqual(getActivePrecompiles(nodeCore(node).common).has(address), enabled)
     const result = await provider.request({
       method: 'wallet/triggerconstantcontract',
       params: { ...params, data: P256_INPUT },
     })
     assert.isTrue(result.result?.result)
-    assert.deepEqual(result.constant_result, [''])
+    assert.deepEqual(result.constant_result, [enabled ? '1'.padStart(64, '0') : ''])
   })
 
   it.each([false, true])(
@@ -209,6 +212,7 @@ describe('Common execution rules', () => {
           runtime: {
             common: {
               eips: enabled ? [7939] : [],
+              activatedProposals: [65],
               params: { 7939: { clzGas: 17 } },
             },
           },
@@ -318,7 +322,7 @@ describe('Common execution rules', () => {
           ['60011e60005260206000f3', '00', 'ff'.padStart(64, '0')],
           ['60206000606060006009612710fa60005260206000f3', '00', '0'.repeat(64)],
           ['6020600060606000600a612710fa60005260206000f3', '00', '0'.repeat(64)],
-          [P256_CALL, P256_INPUT, ''],
+          [P256_CALL, P256_INPUT, '1'.padStart(64, '0')],
         ]) {
           await node.tre.setAccountCode(params.contract_address, code)
           const input = { ...params, data }

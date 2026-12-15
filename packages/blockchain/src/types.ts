@@ -1,10 +1,44 @@
 import type { Block, BlockHeader } from '@tvmjs/block'
 import type { Common, ConsensusAlgorithm, GenesisState } from '@tvmjs/common'
-import type { DB, DBObject } from '@tvmjs/util'
+import type { BatchDBOp, DB, DBObject } from '@tvmjs/util'
 import type { EventEmitter } from 'eventemitter3'
 import type { Blockchain } from './index.ts'
 
-export type OnBlock = (block: Block, reorg: boolean) => Promise<void> | void
+/**
+ * Context provided to iterator callbacks. In environments without
+ * AsyncLocalStorage (such as browsers), chain mutations from the callback must
+ * use the corresponding context method to safely re-enter the iterator lock.
+ */
+export interface IteratorContext {
+  /** Internal lock context token */
+  lock?: unknown
+  /** Safe re-entrant block deletion inside iterator callback */
+  delBlock: (blockHash: Uint8Array) => Promise<void>
+  /** Safe re-entrant block insertion inside iterator callback */
+  putBlock: (block: Block) => Promise<void>
+  /** Safe re-entrant batch insertion inside iterator callback */
+  putBlocks: (blocks: Block[]) => Promise<void>
+  /** Safe re-entrant header insertion inside iterator callback */
+  putHeader: (header: BlockHeader) => Promise<void>
+  /** Safe re-entrant canonical-head reset inside iterator callback */
+  resetCanonicalHead: (canonicalHead: bigint) => Promise<void>
+  /** Safe re-entrant iterator-head update inside iterator callback */
+  setIteratorHead: (tag: string, headHash: Uint8Array) => Promise<void>
+}
+
+/**
+ * Callback invoked on each block during blockchain iteration.
+ *
+ * @param block - The current block
+ * @param reorg - Whether a reorganization occurred before this block
+ * @param context - Optional iterator context. In browser / non-ALS environments,
+ * callers mutating the chain must use the corresponding `context` method.
+ */
+export type OnBlock = (
+  block: Block,
+  reorg: boolean,
+  context?: IteratorContext,
+) => Promise<void> | void
 
 export type BlockchainEvent = {
   deletedCanonicalBlocks: (data: Block[], resolve?: (result?: any) => void) => void
@@ -17,15 +51,24 @@ export interface BlockchainInterface {
    *
    * @param block - The block to be added to the blockchain.
    */
-  putBlock(block: Block): Promise<void>
+  putBlock(block: Block, lockContext?: unknown): Promise<void>
+
+  /** Adds a batch of blocks, optionally using an iterator lock context. */
+  putBlocks?(blocks: Block[], lockContext?: unknown): Promise<void>
+
+  /** Resets the canonical head, optionally using an iterator lock context. */
+  resetCanonicalHead?(canonicalHead: bigint, lockContext?: unknown): Promise<void>
 
   /**
    * Deletes a block from the blockchain. All child blocks in the chain are
    * deleted and any encountered heads are set to the parent block.
    *
    * @param blockHash - The hash of the block to be deleted
+   * @param lockContext - Optional lock context from IteratorContext. When called inside an
+   * `iterator` callback in non-ALS / browser environments, this must be passed (or use `context.delBlock()`)
+   * to avoid deadlocking on the iterator's mutex lock.
    */
-  delBlock(blockHash: Uint8Array): Promise<void>
+  delBlock(blockHash: Uint8Array, lockContext?: unknown): Promise<void>
 
   /**
    * Returns a block by its hash or number.
@@ -37,9 +80,11 @@ export interface BlockchainInterface {
    * the onBlock function on each block.
    *
    * @param name - Name of the state root head
-   * @param onBlock - Function called on each block with params (block: Block,
+   * @param onBlock - Function called on each block with params `(block: Block, reorg: boolean, context?: IteratorContext)`.
+   * Note: In non-ALS / browser environments, callers mutating the chain within
+   * the callback MUST use the corresponding context method.
    * @param maxBlocks - optional maximum number of blocks to iterate through
-   * reorg: boolean)
+   * @param releaseLockOnCallback - optional boolean to release lock during callback execution
    */
   iterator(
     name: string,
@@ -73,7 +118,7 @@ export interface BlockchainInterface {
    * @param tag - The tag to save the headHash to
    * @param headHash - The head hash to save
    */
-  setIteratorHead(tag: string, headHash: Uint8Array): Promise<void>
+  setIteratorHead(tag: string, headHash: Uint8Array, lockContext?: unknown): Promise<void>
 
   /**
    * Gets total difficulty for a block specified by hash and number
@@ -217,13 +262,16 @@ export interface BlockchainOptions extends GenesisOptions {
 export interface Consensus {
   algorithm: ConsensusAlgorithm | string
   /**
-   * Initialize genesis for consensus mechanism
+   * Initialize genesis when requested during setup. The blockchain can skip
+   * this hook when reopening an existing database.
    * @param genesisBlock genesis block
    */
   genesisInit(genesisBlock: Block): Promise<void>
 
   /**
-   * Set up consensus mechanism
+   * Bind this adapter to a blockchain. After successful initialization,
+   * hardfork checks on that blockchain reuse the same adapter without
+   * calling setup or genesisInit again.
    */
   setup({ blockchain }: ConsensusOptions): Promise<void>
 
@@ -246,6 +294,18 @@ export interface Consensus {
     commonAncestor?: BlockHeader,
     ancientHeaders?: BlockHeader[],
   ): Promise<void>
+
+  /** Prepare consensus writes for the block's atomic batch, restoring memory on failure. */
+  prepareNewBlock?(
+    block: Block,
+    commonAncestor?: BlockHeader,
+    ancientHeaders?: BlockHeader[],
+  ): Promise<{ dbOps: BatchDBOp<Uint8Array | string>[]; rollback: () => void }>
+
+  /** Prepare a canonical rewind, committed atomically with head updates and block deletions. */
+  prepareCanonicalHead?(
+    head: BlockHeader,
+  ): Promise<{ dbOps: BatchDBOp<Uint8Array | string>[]; rollback: () => void }>
 }
 
 /**
@@ -253,4 +313,6 @@ export interface Consensus {
  */
 export interface ConsensusOptions {
   blockchain: Blockchain
+  /** Explicit ownership when setup is invoked while the chain mutex is held. */
+  lockContext?: unknown
 }

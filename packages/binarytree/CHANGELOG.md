@@ -6,7 +6,23 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 (modification: no type change headlines) and this project adheres to
 [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 1.2.1
+
+- Persist nodes and root hash before updating the in-memory root on direct writes and deletions, keeping the tree readable and retryable after storage failures.
+- Commit the persistent root and its nodes in the same checkpoint batch.
+- Restore the durable root before popping the outermost checkpoint so a failed root-metadata write leaves the checkpoint available for retry.
+
+- Bind binary proofs to the authenticated tree root, child path and stem metadata; reject proofs whose stems, paths or depth contradict the authenticated traversal.
+- Tighten binary node decoding to reject empty stem nodes, empty internal nodes, non-32-byte internal child hashes, and malformed node type or child path encodings.
+- Restore checkpoint baselines and persisted roots when discarding speculative writes, and retain sufficient state to retry or revert failed commits.
+- Publish before `@tvmjs/statemanager@1.3.0` and `@tvmjs/tvm@1.3.0`, which pin this version.
+
+### Known Limitations
+
+- Tree commitments do not encode the node type. A stem node and an internal node can hash to the same value, so `verifyBinaryProof()` can accept a substituted node as proof that an existing key is absent. Proof binding in this release does not remove this ambiguity. Do not rely on non-existence proofs from untrusted provers.
+- A complete fix requires domain-separated node hashes, which changes every non-empty root. It is deferred until the commitment format and migration strategy are settled. TVMJS does not activate EIP-7864 for TRON execution; MPT-based state is unaffected.
+
+## 1.2.0
 
 ### Bug Fixes
 

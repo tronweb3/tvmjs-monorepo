@@ -1,5 +1,5 @@
 import { equalsBytes, hexToBytes } from '@tvmjs/util'
-import { assert, describe, it } from 'vitest'
+import { assert, describe, expect, it } from 'vitest'
 
 import { BinaryNodeType, InternalBinaryNode, decodeBinaryNode } from '../../src/index.ts'
 
@@ -42,5 +42,51 @@ describe('InternalBinaryNode', () => {
       rightCanonicalChild.path,
       'Right child path should round-trip',
     )
+  })
+
+  it('rejects non-32-byte child hashes, empty internal nodes, and invalid empty child paths', () => {
+    for (const badLen of [1, 16, 31, 33, 48, 64]) {
+      const forged = InternalBinaryNode.create([
+        { hash: new Uint8Array(badLen).fill(0x11), path: [0] },
+        null,
+      ])
+      expect(() => InternalBinaryNode.fromRawNode(forged.raw())).toThrow(
+        'Invalid child hash length: expected 32 bytes',
+      )
+      expect(() => decodeBinaryNode(forged.serialize())).toThrow(
+        'Invalid child hash length: expected 32 bytes',
+      )
+    }
+
+    const empty = InternalBinaryNode.create([null, null])
+    expect(() => InternalBinaryNode.fromRawNode(empty.raw())).toThrow(
+      'Invalid internal node: must contain at least one child',
+    )
+    expect(() => decodeBinaryNode(empty.serialize())).toThrow(
+      'Invalid internal node: must contain at least one child',
+    )
+
+    const rawWithStrayPath = [
+      new Uint8Array([BinaryNodeType.Internal]),
+      new Uint8Array(),
+      new Uint8Array(32).fill(0x22),
+      new Uint8Array([0x01]),
+      InternalBinaryNode.create([
+        null,
+        { hash: new Uint8Array(32).fill(0x22), path: [1] },
+      ]).raw()[4],
+    ]
+    expect(() => InternalBinaryNode.fromRawNode(rawWithStrayPath)).toThrow(
+      'Invalid empty child path',
+    )
+  })
+
+  it('rejects all-zero child hashes because zero encodes an empty child', () => {
+    const forged = InternalBinaryNode.create([
+      { hash: new Uint8Array(32), path: [0] },
+      { hash: new Uint8Array(32).fill(0x22), path: [1] },
+    ])
+    expect(() => InternalBinaryNode.fromRawNode(forged.raw())).toThrow(/zero hash/)
+    expect(() => decodeBinaryNode(forged.serialize())).toThrow(/zero hash/)
   })
 })

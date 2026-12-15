@@ -92,7 +92,7 @@ const EMPTY_FIELDS: ReadonlySet<string> = new Set()
  * `undefined` marks a value JSON omits: an object drops the member, an array
  * states it as null.
  */
-function writeJSON(value: unknown): string | undefined {
+export function writeJSON(value: unknown): string | undefined {
   if (typeof value === 'bigint') return value.toString()
   if (value instanceof Float) return value.text
   if (value === null || typeof value !== 'object') return JSON.stringify(value)

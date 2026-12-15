@@ -1,12 +1,6 @@
 import {
   BIGINT_0,
   BIGINT_1,
-  BIGINT_2,
-  BIGINT_7,
-  BIGINT_8,
-  BIGINT_32,
-  BIGINT_64,
-  BIGINT_96,
   bigIntToBytes,
   bytesToBigInt,
   bytesToHex,
@@ -14,202 +8,139 @@ import {
   setLengthRight,
 } from '@tvmjs/util'
 
+import { checkOutOfTime } from '../errors.ts'
 import { OOGResult } from '../tvm.ts'
-
 import { getPrecompileName } from './index.ts'
 import { gasLimitCheck } from './util.ts'
 
 import type { ExecResult } from '../types.ts'
 import type { PrecompileInput } from './types.ts'
 
-const BIGINT_4 = BigInt(4)
-const BIGINT_16 = BigInt(16)
-const BIGINT_480 = BigInt(480)
-const BIGINT_200 = BigInt(200)
-const BIGINT_500 = BigInt(500)
-const BIGINT_1024 = BigInt(1024)
-const BIGINT_3072 = BigInt(3072)
-const BIGINT_199680 = BigInt(199680)
-const BIGINT_2147483647 = BigInt(2147483647)
+const MAX_LENGTH = 2147483647
+const MAX_ENERGY = (1n << 63n) - 1n
 
-const maxInt = BigInt(Number.MAX_SAFE_INTEGER)
+// java-tron's DataWord.intValueSafe() saturates ABI lengths at Integer.MAX_VALUE.
+function parseLength(data: Uint8Array, offset: number): number {
+  const value = bytesToBigInt(data.subarray(offset, offset + 32))
+  return Number(value > BigInt(MAX_LENGTH) ? BigInt(MAX_LENGTH) : value)
+}
+
+function parseArg(data: Uint8Array, offset: number, length: number): bigint {
+  // ByteUtil.parseBytes returns empty when the offset is outside the input.
+  if (offset >= data.length || length === 0) return 0n
+  return bytesToBigInt(setLengthRight(data.subarray(offset, offset + length), length))
+}
 
 function multiplicationComplexity(x: bigint): bigint {
-  let fac1
-  let fac2
-  if (x <= BIGINT_64) {
-    return x ** BIGINT_2
-  } else if (x <= BIGINT_1024) {
-    // return Math.floor(Math.pow(x, 2) / 4) + 96 * x - 3072
-    fac1 = x ** BIGINT_2 / BIGINT_4
-    fac2 = x * BIGINT_96
-    return fac1 + fac2 - BIGINT_3072
-  } else {
-    // return Math.floor(Math.pow(x, 2) / 16) + 480 * x - 199680
-    fac1 = x ** BIGINT_2 / BIGINT_16
-    fac2 = x * BIGINT_480
-    return fac1 + fac2 - BIGINT_199680
-  }
+  if (x <= 64n) return x * x
+  if (x <= 1024n) return (x * x) / 4n + 96n * x - 3072n
+  return (x * x) / 16n + 480n * x - 199680n
 }
 
-function getAdjustedExponentLength(data: Uint8Array, opts: PrecompileInput): bigint {
-  let expBytesStart
-  try {
-    const baseLen = bytesToBigInt(data.subarray(0, 32))
-    expBytesStart = 96 + Number(baseLen) // 96 for base length, then exponent length, and modulus length, then baseLen for the base data, then exponent bytes start
-  } catch {
-    expBytesStart = Number.MAX_SAFE_INTEGER - 32
+function getAdjustedExponentLength(
+  data: Uint8Array,
+  baseLen: number,
+  expLen: number,
+  osaka: boolean,
+): bigint {
+  const expStart = Math.min(96 + baseLen, MAX_LENGTH)
+  const headLength = Math.min(expLen, 32)
+  const head = setLengthRight(data.subarray(expStart, expStart + headLength), headLength)
+  let value = bytesToBigInt(head)
+  let highestBit = -1n
+  while (value > 0n) {
+    highestBit++
+    value >>= 1n
   }
-  const expLen = bytesToBigInt(data.subarray(32, 64))
-  let firstExpBytes = data.subarray(expBytesStart, expBytesStart + 32) // first word of the exponent data
-  firstExpBytes = setLengthRight(firstExpBytes, 32) // reading past the data reads virtual zeros
-  let firstExpBigInt = bytesToBigInt(firstExpBytes)
-  let max32expLen = 0
-  if (expLen < BIGINT_32) {
-    max32expLen = 32 - Number(expLen)
-  }
-  firstExpBigInt = firstExpBigInt >> (BIGINT_8 * BigInt(Math.max(max32expLen, 0)))
-
-  let bitLen = -1
-  while (firstExpBigInt > BIGINT_0) {
-    bitLen = bitLen + 1
-    firstExpBigInt = firstExpBigInt >> BIGINT_1
-  }
-  let expLenMinus32OrZero = expLen - BIGINT_32
-  if (expLenMinus32OrZero < BIGINT_0) {
-    expLenMinus32OrZero = BIGINT_0
-  }
-  let adjustedExpLen =
-    expLenMinus32OrZero * (opts.common.isActivatedEIP(7883) === true ? BIGINT_16 : BIGINT_8)
-  if (bitLen > 0) {
-    adjustedExpLen += BigInt(bitLen)
-  }
-  return adjustedExpLen
+  const adjusted =
+    BigInt(Math.max(expLen - 32, 0)) * (osaka ? 16n : 8n) + (highestBit > 0n ? highestBit : 0n)
+  return adjusted > 0n ? adjusted : 1n
 }
 
-export function expMod(a: bigint, power: bigint, modulo: bigint) {
-  if (power === BIGINT_0) {
-    return BIGINT_1 % modulo
-  }
+/** Scan exponent bytes without repeatedly copying a shrinking BigInt. */
+function expModBytes(
+  a: bigint,
+  power: Uint8Array,
+  modulo: bigint,
+  paddedLength = power.length,
+): bigint {
+  if (modulo === BIGINT_1) return BIGINT_0
+  let first = 0
+  while (first < power.length && power[first] === 0) first++
+  if (first === power.length) return BIGINT_1 % modulo
+
+  a %= modulo
+  if (a === BIGINT_0 || a === BIGINT_1) return a
   let res = BIGINT_1
-  while (power > BIGINT_0) {
-    if (power & BIGINT_1) res = (res * a) % modulo
-    a = (a * a) % modulo
-    power >>= BIGINT_1
+  for (let i = first; i < paddedLength; i++) {
+    // Missing ABI bytes are virtual right padding, not an allocated buffer.
+    const byte = power[i] ?? 0
+    for (let mask = 0x80; mask !== 0; mask >>>= 1) {
+      res = (res * res) % modulo
+      if ((byte & mask) !== 0) res = (res * a) % modulo
+    }
   }
   return res
+}
+
+export function expMod(a: bigint, power: bigint, modulo: bigint): bigint {
+  return expModBytes(a, bigIntToBytes(power), modulo)
 }
 
 export function precompile05(opts: PrecompileInput): ExecResult {
   const pName = getPrecompileName('05')
   const data = opts.data.length < 96 ? setLengthRight(opts.data, 96) : opts.data
+  const osaka = opts.common.isActivatedProposal(96)
+  const bLen = parseLength(data, 0)
+  const eLen = parseLength(data, 32)
+  const mLen = parseLength(data, 64)
+  const maxLen = BigInt(Math.max(bLen, mLen))
+  const adjustedELen = getAdjustedExponentLength(data, bLen, eLen, osaka)
 
-  let adjustedELen = getAdjustedExponentLength(data, opts)
-  if (adjustedELen < BIGINT_1) {
-    adjustedELen = BIGINT_1
-  }
-
-  const bLen = bytesToBigInt(data.subarray(0, 32))
-  const eLen = bytesToBigInt(data.subarray(32, 64))
-  const mLen = bytesToBigInt(data.subarray(64, 96))
-
-  let maxLen = bLen
-  if (maxLen < mLen) {
-    maxLen = mLen
-  }
-  const Gquaddivisor = opts.common.param('modexpGquaddivisorGas')
-  let gasUsed
-
-  const bStart = BIGINT_96
-  const bEnd = bStart + bLen
-  const eStart = bEnd
-  const eEnd = eStart + eLen
-  const mStart = eEnd
-  const mEnd = mStart + mLen
-
-  if (opts.common.isActivatedEIP(2565)) {
-    const words = (maxLen + BIGINT_7) / BIGINT_8
-    if (opts.common.isActivatedEIP(7883)) {
-      gasUsed = adjustedELen * (maxLen > BIGINT_32 ? BIGINT_2 * words * words : BIGINT_16)
-      if (gasUsed < BIGINT_500) {
-        gasUsed = BIGINT_500
-      }
-    } else {
-      gasUsed = (adjustedELen * words * words) / Gquaddivisor
-      if (gasUsed < BIGINT_200) {
-        gasUsed = BIGINT_200
-      }
-    }
+  let gasUsed: bigint
+  if (osaka) {
+    const words = (maxLen + 7n) / 8n
+    gasUsed = adjustedELen * (maxLen > 32n ? 2n * words * words : 16n)
+    if (gasUsed < 500n) gasUsed = 500n
   } else {
-    gasUsed = (adjustedELen * multiplicationComplexity(maxLen)) / Gquaddivisor
+    gasUsed =
+      (adjustedELen * multiplicationComplexity(maxLen)) / opts.common.param('modexpGquaddivisorGas')
   }
-
-  if (!gasLimitCheck(opts, gasUsed, pName)) {
-    return OOGResult(opts.gasLimit)
-  }
-
-  // Upper bounds by EIP-7823 (Osaka and upwards) or otherwise
-  // @tvmjs/util setLengthRight limitation
-  const maxSize = opts.common.isActivatedEIP(7823) ? BIGINT_1024 : BIGINT_2147483647
+  // PrecompiledContracts.ModExp clamps the calculated charge to Long.MAX_VALUE.
+  if (gasUsed > MAX_ENERGY) gasUsed = MAX_ENERGY
+  if (!gasLimitCheck(opts, gasUsed, pName)) return OOGResult(opts.gasLimit)
 
   if (opts._debug !== undefined) {
-    // Lengths value debugging
-    const total = BigInt(96) + bLen + eLen + mLen
-    const data = BigInt(opts.data.length)
-    let msg = `${pName} length values: maxSize(b/e/m)=${maxSize} bLen=${bLen} eLen=${eLen} mLen=${mLen} 96+b+e+m=${total} `
-    msg += `data=${data} lengthMatch=${total === data}`
-    opts._debug(msg)
+    opts._debug(`${pName} lengths bLen=${bLen} eLen=${eLen} mLen=${mLen} osaka=${osaka}`)
   }
 
-  // Optimization: do not compute for b and m being 0 but return early
-  if (!opts.common.isActivatedEIP(7823) && bLen === BIGINT_0 && mLen === BIGINT_0) {
+  // Osaka rejects excessive lengths as a frame failure before the older guard.
+  if (osaka && (bLen > 1024 || eLen > 1024 || mLen > 1024)) {
+    return OOGResult(opts.gasLimit)
+  }
+  // Without Osaka this rejects the whole transaction, including from a child call.
+  if (!osaka && bLen === 0 && mLen === 0) {
+    if (eLen > 1024) {
+      checkOutOfTime(opts.common, '4.8.1.1', 'CPU timeout for modExp executing')
+    }
+    return { executionGasUsed: gasUsed, returnValue: new Uint8Array() }
+  }
+
+  // Match java-tron's saturated addSafely() offsets and virtual right padding.
+  const bStart = 96
+  const eStart = Math.min(bStart + bLen, MAX_LENGTH)
+  const mStart = Math.min(eStart + eLen, MAX_LENGTH)
+  const M = parseArg(data, mStart, mLen)
+  if (M === BIGINT_0) {
     return {
       executionGasUsed: gasUsed,
-      returnValue: new Uint8Array(),
+      returnValue: osaka ? new Uint8Array(mLen) : new Uint8Array(),
     }
   }
-
-  if (bLen > maxSize || eLen > maxSize || mLen > maxSize) {
-    if (opts._debug !== undefined) {
-      opts._debug(`${pName} failed: one or more input values too large`)
-    }
-    return OOGResult(opts.gasLimit)
-  }
-
-  if (mEnd > maxInt) {
-    if (opts._debug !== undefined) {
-      opts._debug(`${pName} failed: total input too large`)
-    }
-    return OOGResult(opts.gasLimit)
-  }
-
-  const B = bytesToBigInt(setLengthRight(data.subarray(Number(bStart), Number(bEnd)), Number(bLen)))
-  const E = bytesToBigInt(setLengthRight(data.subarray(Number(eStart), Number(eEnd)), Number(eLen)))
-  const M = bytesToBigInt(setLengthRight(data.subarray(Number(mStart), Number(mEnd)), Number(mLen)))
-
-  if (opts._debug !== undefined) {
-    opts._debug(`${pName} input: B=${B} E=${E} M=${M}`)
-  }
-
-  let R
-  if (M === BIGINT_0) {
-    R = new Uint8Array()
-  } else {
-    R = expMod(B, E, M)
-    if (R === BIGINT_0) {
-      R = new Uint8Array()
-    } else {
-      R = bigIntToBytes(R)
-    }
-  }
-
-  const res = setLengthLeft(R, Number(mLen))
-  if (opts._debug !== undefined) {
-    opts._debug(`${pName} return value=${bytesToHex(res)}`)
-  }
-
-  return {
-    executionGasUsed: gasUsed,
-    returnValue: res,
-  }
+  const B = parseArg(data, bStart, bLen)
+  const E = data.subarray(eStart, eStart + eLen)
+  const R = expModBytes(B, E, M, eLen)
+  const res = setLengthLeft(R === BIGINT_0 ? new Uint8Array() : bigIntToBytes(R), mLen)
+  if (opts._debug !== undefined) opts._debug(`${pName} return value=${bytesToHex(res)}`)
+  return { executionGasUsed: gasUsed, returnValue: res }
 }

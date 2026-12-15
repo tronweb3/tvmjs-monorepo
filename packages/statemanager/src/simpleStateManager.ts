@@ -1,11 +1,11 @@
 import { keccak_256 } from '@noble/hashes/sha3.js'
-import { Account, EthereumJSErrorWithoutCode, bytesToHex, tokenIdFromKey } from '@tvmjs/util'
+import { EthereumJSErrorWithoutCode, bytesToHex, equalsBytes, tokenIdFromKey } from '@tvmjs/util'
 
 import { OriginalStorageCache } from './cache/originalStorageCache.ts'
 import { modifyAccountFields } from './util.ts'
 
 import type { AccountFields, Common, StateManagerInterface } from '@tvmjs/common'
-import type { Address, PrefixedHexString } from '@tvmjs/util'
+import type { Account, Address, PrefixedHexString } from '@tvmjs/util'
 import type { SimpleStateManagerOpts } from './index.ts'
 
 function copyAccount(account: Account | undefined): Account | undefined {
@@ -14,6 +14,8 @@ function copyAccount(account: Account | undefined): Account | undefined {
   // through REVERT and OOG, even when the Account instances themselves are copied.
   return Object.assign(Object.create(Object.getPrototypeOf(account)), account, {
     _asset: account._asset === null ? null : { ...account._asset },
+    _activePermissions:
+      account._activePermissions === null ? null : structuredClone(account._activePermissions),
   })
 }
 
@@ -37,6 +39,10 @@ export class SimpleStateManager implements StateManagerInterface {
   public codeStack: Map<PrefixedHexString, Uint8Array>[] = []
   public storageStack: Map<string, Uint8Array>[] = []
   private tokenIdStack: Set<bigint>[] = []
+
+  get checkpointDepth(): number {
+    return this.accountStack.length - 1
+  }
 
   originalStorageCache: {
     get(address: Address, key: Uint8Array): Promise<Uint8Array>
@@ -78,8 +84,24 @@ export class SimpleStateManager implements StateManagerInterface {
   }
 
   async putAccount(address: Address, account?: Account | undefined): Promise<void> {
-    const tokenIds = account === undefined ? [] : Object.keys(account.asset).map(tokenIdFromKey)
-    this.topAccountStack().set(address.toString(), account)
+    if (account === undefined) {
+      await this.deleteAccount(address)
+      return
+    }
+    const tokenIds = Object.keys(account.asset).map(tokenIdFromKey)
+    const key = address.toString()
+    const cachedCode = this.topCodeStack().get(key)
+    if (
+      cachedCode !== undefined &&
+      (account._codeHash === null ||
+        !equalsBytes(
+          (this.common?.customCrypto.keccak256 ?? keccak_256)(cachedCode),
+          account.codeHash,
+        ))
+    ) {
+      this.topCodeStack().delete(key)
+    }
+    this.topAccountStack().set(key, account)
     // Account assets seed the local registry. A known token remains registered
     // when its balance is spent or its holder is deleted, unless the write reverts.
     const registry = this.tokenIdStack[this.tokenIdStack.length - 1]
@@ -88,6 +110,8 @@ export class SimpleStateManager implements StateManagerInterface {
 
   async deleteAccount(address: Address): Promise<void> {
     this.topAccountStack().set(address.toString(), undefined)
+    this.topCodeStack().delete(address.toString())
+    await this.clearStorage(address)
   }
 
   async modifyAccountFields(address: Address, accountFields: AccountFields): Promise<void> {
@@ -99,13 +123,10 @@ export class SimpleStateManager implements StateManagerInterface {
   }
 
   async putCode(address: Address, value: Uint8Array): Promise<void> {
-    this.topCodeStack().set(address.toString(), value)
-    if ((await this.getAccount(address)) === undefined) {
-      await this.putAccount(address, new Account())
-    }
     await this.modifyAccountFields(address, {
       codeHash: (this.common?.customCrypto.keccak256 ?? keccak_256)(value),
     })
+    this.topCodeStack().set(address.toString(), value)
   }
 
   async getCodeSize(address: Address): Promise<number> {
@@ -123,23 +144,37 @@ export class SimpleStateManager implements StateManagerInterface {
     this.topStorageStack().set(`${address.toString()}_${bytesToHex(key)}`, value)
   }
 
-  async clearStorage(): Promise<void> {}
+  async clearStorage(address: Address): Promise<void> {
+    const prefix = `${address.toString()}_`
+    const storage = this.topStorageStack()
+    for (const key of storage.keys()) {
+      if (key.startsWith(prefix)) storage.delete(key)
+    }
+  }
 
   async checkpoint(): Promise<void> {
     this.checkpointSync()
   }
   async commit(): Promise<void> {
+    if (this.checkpointDepth === 0) {
+      throw EthereumJSErrorWithoutCode('trying to commit when not checkpointed')
+    }
     this.accountStack.splice(-2, 1)
     this.codeStack.splice(-2, 1)
     this.storageStack.splice(-2, 1)
     this.tokenIdStack.splice(-2, 1)
+    if (this.checkpointDepth === 0) this.originalStorageCache.clear()
   }
 
   async revert(): Promise<void> {
+    if (this.checkpointDepth === 0) {
+      throw EthereumJSErrorWithoutCode('trying to revert when not checkpointed')
+    }
     this.accountStack.pop()
     this.codeStack.pop()
     this.storageStack.pop()
     this.tokenIdStack.pop()
+    if (this.checkpointDepth === 0) this.originalStorageCache.clear()
   }
 
   async flush(): Promise<void> {}

@@ -50,6 +50,41 @@ const TRANSACTION_TYPES = [
 const common = new Common({ chain: TronMainnet })
 
 describe('runTx() -> successful API parameter usage', async () => {
+  it('preserves the enclosing checkpoint across successful and rejected transactions', async () => {
+    const vm = await createVM({ common })
+    const tx = getTransaction(vm.common, 0, true)
+    await setBalance(vm, tx.getSenderAddress())
+    const root = await vm.stateManager.getStateRoot()
+    const journal = vm.tvm.journal
+    await journal.checkpoint()
+    await runTx(vm, { tx })
+    await expect(runTx(vm, { tx })).rejects.toThrow(/nonce/)
+    assert.strictEqual((journal as any).journalHeight, 1)
+    await journal.revert()
+    assert.deepEqual(await vm.stateManager.getStateRoot(), root)
+    assert.strictEqual((journal as any).journalHeight, 0)
+    assert.isUndefined((await runTx(vm, { tx })).execResult.exceptionError)
+  })
+
+  it('preserves an outer checkpoint when transaction commit reports a persistence error after consuming its checkpoint', async () => {
+    const vm = await createVM({ common })
+    const tx = getTransaction(vm.common, 0, true)
+    await setBalance(vm, tx.getSenderAddress())
+    const journal = vm.tvm.journal
+    await journal.checkpoint()
+    vm.events.once('afterTx', () => {
+      const commit = journal.commit.bind(journal)
+      journal.commit = async () => {
+        await commit()
+        throw new Error('transaction commit failed')
+      }
+    })
+    await expect(runTx(vm, { tx })).rejects.toThrow('transaction commit failed')
+    assert.strictEqual((journal as any).journalHeight, 1)
+    await journal.revert()
+    assert.strictEqual((await vm.stateManager.getAccount(tx.getSenderAddress()))?.nonce, tx.nonce)
+  })
+
   async function simpleRun(vm: VM, msg: string) {
     for (const txType of TRANSACTION_TYPES) {
       const tx = getTransaction(vm.common, txType.type, true)

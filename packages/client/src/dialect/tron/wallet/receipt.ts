@@ -17,6 +17,8 @@ export function contractRetOf(result: WriteResult): string {
   const error = String(result.execResult.exceptionError?.error ?? '').toLowerCase()
   if (error.includes('revert')) return 'REVERT'
   if (error.includes('out of gas')) return 'OUT_OF_ENERGY'
+  // java-tron's deterministic OutOfTimeException guards ("CPU timeout for …")
+  if (error.includes('cpu timeout')) return 'OUT_OF_TIME'
   if (error.includes('invalid jump')) return 'BAD_JUMP_DESTINATION'
   if (error.includes('out of range') || error.includes('memory')) return 'OUT_OF_MEMORY'
   if (error.includes('stack underflow')) return 'STACK_TOO_SMALL'
@@ -44,9 +46,11 @@ export function contractRetOf(result: WriteResult): string {
  * else names the condition that stopped execution.
  */
 export function runtimeErrorText(result: {
-  execResult: { exceptionError?: { error?: string } }
+  execResult: { exceptionError?: { error?: string; detail?: string } }
 }): string {
-  const error = String(result.execResult.exceptionError?.error ?? '')
+  const exceptionError = result.execResult.exceptionError
+  if (exceptionError?.detail !== undefined) return exceptionError.detail
+  const error = String(exceptionError?.error ?? '')
   if (error === '') return 'REVERT opcode executed'
   return error.includes('revert') ? 'REVERT opcode executed' : error
 }
@@ -104,6 +108,7 @@ export function buildTransactionInfo(
     blockTimeStamp: blockRecord.timestampMs,
     contractResult: [bytesToHex(result.returnValue).slice(2)],
   }
+  if ((result.packingFeeSun ?? 0n) > 0n) info.packingFee = result.packingFeeSun
   // the contract this transaction touched: the one it created, or the one it
   // named
   const called = tx.raw_data?.contract?.[0]

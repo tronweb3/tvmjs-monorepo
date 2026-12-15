@@ -321,32 +321,35 @@ export class BlockLevelAccessList {
   ): void {
     const strippedKey = normalizeStorageKeyHex(bytesToHex(stripLeadingZeros(storageKey)))
     const strippedValue = stripLeadingZeros(value)
-    const strippedOriginal = originalValue ? stripLeadingZeros(originalValue) : undefined
-    const isZeroWrite = strippedValue.length === 0
-
-    // EIP-7928: Check if this is a no-op write (value equals pre-transaction value)
-    // No-op writes should be recorded as reads, not changes.
-    // Note: Both empty arrays (zero values) compare equal via bytesToHex
-    let isNoOp = false
-    if (strippedOriginal !== undefined) {
-      // We have original value - compare properly
-      isNoOp = bytesToHex(strippedValue) === bytesToHex(strippedOriginal)
-    } else if (isZeroWrite) {
-      // No original value provided and writing zero - likely a no-op for system contracts
-      // reading empty slots. Treat as read for safety.
-      isNoOp = true
+    const storageChanges = this.accesses[address]?.storageChanges
+    const slotChanges = storageChanges?.[strippedKey]
+    let original = originalValue
+    if (original === undefined && slotChanges !== undefined) {
+      // The latest earlier index supplies this transaction's starting value.
+      let latest = -1
+      for (const [index, postValue] of slotChanges) {
+        if (index < blockAccessIndex && index >= latest) {
+          latest = index
+          original = postValue
+        }
+      }
     }
+    const isNoOp =
+      original === undefined
+        ? strippedValue.length === 0
+        : bytesToHex(strippedValue) === bytesToHex(stripLeadingZeros(original))
 
     // Only no-op writes (writing same value as original) are treated as reads
     // EIP-7928: Zeroing a slot (pre-value exists, post-value is zero) IS a write
     if (isNoOp) {
-      // EIP-7928: If a slot is written back to its original value (net-zero change),
-      // it should appear in storageReads, not storageChanges.
-      // This handles nested calls where intermediate frames write different values
-      // but the final value equals the original.
-      if (this.accesses[address] !== undefined) {
-        // Remove any existing storageChanges for this slot since final == original
-        delete this.accesses[address].storageChanges[strippedKey]
+      // Returning to the pre-transaction value cancels only this index's writes.
+      if (slotChanges !== undefined) {
+        const otherWrites = slotChanges.filter(([index]) => index !== blockAccessIndex)
+        if (otherWrites.length > 0) {
+          storageChanges[strippedKey] = otherWrites
+          return
+        }
+        delete storageChanges[strippedKey]
       }
       this.addStorageRead(address, storageKey)
       return
@@ -358,7 +361,10 @@ export class BlockLevelAccessList {
       this.accesses[address].storageChanges[strippedKey] = []
     }
     // For zero values, strippedValue is empty - this is correct for RLP encoding
-    this.accesses[address].storageChanges[strippedKey].push([blockAccessIndex, strippedValue])
+    const changes = this.accesses[address].storageChanges[strippedKey]
+    const current = changes.find(([index]) => index === blockAccessIndex)
+    if (current === undefined) changes.push([blockAccessIndex, strippedValue])
+    else current[1] = strippedValue
     // Per EIP-7928: A successful storage write subsumes any prior read of the same slot.
     // Remove the slot from storageReads since it's now in storageChanges.
     this.accesses[address].storageReads.delete(strippedKey)

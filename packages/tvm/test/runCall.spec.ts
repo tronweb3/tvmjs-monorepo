@@ -30,6 +30,19 @@ function tronCreate2Address(
 }
 
 describe('RunCall tests', () => {
+  it.each(['61100052', '61100053', '6020611000a1', '6020611000a2', '6020611000a3', '6020611000a4'])(
+    'checks all stack operands before memory accounting for %s',
+    async (bytecode) => {
+      for (const gasLimit of [100n, 100_000n]) {
+        const tvm = await createTVM({ common: new Common({ chain: TronMainnet }) })
+        const result = await tvm.runCode({ code: hexToBytes(`0x${bytecode}`), gasLimit })
+        assert.strictEqual(result.exceptionError?.error, TVMError.errorMessages.STACK_UNDERFLOW)
+        assert.strictEqual(result.runState?.memoryWordCount, 0n)
+        assert.strictEqual(result.runState?.highestMemCost, 0n)
+      }
+    },
+  )
+
   it('creates a TRON deployment when the caller nonce is zero', async () => {
     const common = new Common({ chain: TronMainnet })
     const tvm = await createTVM({ common })

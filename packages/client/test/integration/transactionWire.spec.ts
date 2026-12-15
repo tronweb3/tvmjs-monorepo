@@ -1,12 +1,18 @@
-import { bytesToHex, concatBytes, hexToBytes } from '@tvmjs/util'
+import { bytesToHex, bytesToUtf8, concatBytes, hexToBytes } from '@tvmjs/util'
 import { TronWeb, utils } from 'tronweb'
 import { assert, describe, expect, it } from 'vitest'
 
 import { nodeCore } from '../../src/core/nodeAccess.ts'
+import { WITNESS_ADDRESS, WITNESS_PRIVATE_KEY } from '../../src/core/witness.ts'
+import { parseTronAddress } from '../../src/dialect/tron/address.ts'
+import { DEFAULT_ACTIVE_OPERATIONS } from '../../src/dialect/tron/permission.ts'
 import { transactionToPb } from '../../src/dialect/tron/wallet/encode.ts'
+import { protobufFields } from '../../src/dialect/tron/wallet/protobufWire.ts'
 import { TronNode } from '../../src/node.ts'
 import { TronProvider } from '../../src/provider.ts'
 import { startHttpServer } from '../../src/transport/httpServer.ts'
+import { field } from '../contractPacket.ts'
+import { probeState } from '../stateProbe.ts'
 
 import type { SignedTronTx } from '../../src/dialect/tron/wallet/types.ts'
 
@@ -54,9 +60,12 @@ function signedPacket(
   wireHex: string
 } {
   const packet = utils.transaction.txJsonToPb(tx as never) as unknown as TransactionPb
-  const raw = packet.getRawData()
-  amend(raw)
-  const rawBytes = raw.serializeBinary()
+  amend(packet.getRawData())
+  return signProtobuf(privateKey, packet)
+}
+
+function signProtobuf(privateKey: string, packet: TransactionPb) {
+  const rawBytes = packet.getRawData().serializeBinary()
   const id = utils.ethersUtils.sha256(rawBytes).slice(2)
   const signature = utils.crypto.signTransaction(privateKey, { txID: id }).signature?.[0]
   if (signature === undefined) throw new Error('test signer did not return a signature')
@@ -69,6 +78,170 @@ function signedPacket(
 }
 
 describe('canonical transaction wire data', () => {
+  it.each([false, true])(
+    'verifies signatures over merged raw_data with nested Any fragments (unknown=%s)',
+    async (unknown) => {
+      const node = await TronNode.create()
+      const provider = new TronProvider(node)
+      const [key, peer] = (await node.admin.accounts()).privateKeys
+      const draft = await provider.request({
+        method: 'wallet/createtransaction',
+        params: {
+          owner_address: TronWeb.address.fromPrivateKey(key) as string,
+          to_address: TronWeb.address.fromPrivateKey(peer) as string,
+          amount: 1,
+        },
+      })
+      if ('Error' in draft) throw new Error(draft.Error)
+      const wireRaw = transactionToPb(draft as unknown as SignedTronTx)
+        .getRawData()
+        .serializeBinary()
+      const wide = hexToBytes('0x188180808080808010')
+      const extra = unknown ? hexToBytes('0xc00201') : new Uint8Array()
+      const canonical: Uint8Array[] = []
+      const firstFragment: Uint8Array[] = []
+      const secondFragment: Uint8Array[] = []
+      protobufFields(wireRaw, (id, _wire, value, bytes) => {
+        canonical.push(bytes)
+        if (id === 1) canonical.push(wide)
+        if (id === 1 || id === 3) firstFragment.push(bytes, ...(id === 1 ? [wide] : []))
+        else if (id !== 11) secondFragment.push(bytes)
+        else {
+          const contractFields: Uint8Array[] = []
+          protobufFields(value as Uint8Array, (child, _wire, childValue, childBytes) => {
+            if (child !== 2) contractFields.push(childBytes)
+            else {
+              const anyType: Uint8Array[] = [],
+                anyValue: Uint8Array[] = []
+              protobufFields(childValue as Uint8Array, (anyField, _anyWire, _anyValue, anyBytes) =>
+                (anyField === 1 ? anyType : anyValue).push(anyBytes),
+              )
+              contractFields.push(
+                field(2, concatBytes(...anyType)),
+                field(2, concatBytes(...anyValue)),
+              )
+            }
+          })
+          secondFragment.push(field(11, concatBytes(...contractFields)))
+        }
+      })
+      const raw = concatBytes(...canonical, extra)
+      const id = utils.ethersUtils.sha256(raw).slice(2)
+      const signature = utils.crypto.signTransaction(key, { txID: id }).signature![0]
+      const packet = concatBytes(
+        field(1, concatBytes(...firstFragment)),
+        field(1, concatBytes(...secondFragment, extra)),
+        field(2, hexToBytes(`0x${signature}`)),
+      )
+      const reply = await provider.request({
+        method: 'wallet/broadcasthex',
+        params: { transaction: bytesToHex(packet) },
+      })
+      assert.strictEqual(reply.code, 'SUCCESS', reply.message)
+      assert.strictEqual(reply.txid, id)
+      assert.match(reply.transaction!, /"ref_block_num":9007199254740993/)
+      const stored = nodeCore(node).txs.get(id)!
+      assert.strictEqual(
+        (stored.transaction as SignedTronTx).raw_data_hex,
+        bytesToHex(raw).slice(2),
+      )
+    },
+  )
+
+  it('normalizes a single noncanonical raw_data fragment before hashing and storing it', async () => {
+    const node = await TronNode.create()
+    const provider = new TronProvider(node)
+    const [key, peer] = (await node.admin.accounts()).privateKeys
+    const draft = await provider.request({
+      method: 'wallet/createtransaction',
+      params: {
+        owner_address: TronWeb.address.fromPrivateKey(key) as string,
+        to_address: TronWeb.address.fromPrivateKey(peer) as string,
+        amount: 1,
+      },
+    })
+    if ('Error' in draft) throw new Error(draft.Error)
+
+    const raw = transactionToPb(draft as unknown as SignedTronTx)
+      .getRawData()
+      .serializeBinary()
+    const rawFields: Uint8Array[] = []
+    let timestamp: Uint8Array | undefined
+    protobufFields(raw, (id, _wire, _value, bytes) => {
+      rawFields.push(bytes)
+      if (id === 14) timestamp = bytes
+    })
+    if (timestamp === undefined) throw new Error('expected a timestamp field')
+    const noncanonicalRaw = concatBytes(
+      ...rawFields.reverse(),
+      hexToBytes('0x900100'), // explicit zero fee_limit default
+      timestamp, // duplicate scalar with the same final value
+    )
+    const id = utils.ethersUtils.sha256(raw).slice(2)
+    const signature = utils.crypto.signTransaction(key, { txID: id }).signature?.[0]
+    if (signature === undefined) throw new Error('test signer did not return a signature')
+    const packet = concatBytes(field(1, noncanonicalRaw), field(2, hexToBytes(`0x${signature}`)))
+
+    const reply = await provider.request({
+      method: 'wallet/broadcasthex',
+      params: { transaction: bytesToHex(packet) },
+    })
+    assert.strictEqual(reply.code, 'SUCCESS', reply.message)
+    assert.strictEqual(reply.txid, id)
+    assert.strictEqual(
+      (nodeCore(node).txs.get(id)!.transaction as SignedTronTx).raw_data_hex,
+      bytesToHex(raw).slice(2),
+    )
+  })
+
+  it('rejects binary transfer amounts outside the exact range of the decoder', async () => {
+    const node = await TronNode.create()
+    const provider = new TronProvider(node)
+    const [key, peer] = (await node.admin.accounts()).privateKeys
+    const tx = await provider.request({
+      method: 'wallet/createtransaction',
+      params: {
+        owner_address: TronWeb.address.fromPrivateKey(key) as string,
+        to_address: TronWeb.address.fromPrivateKey(peer) as string,
+        amount: 1,
+      },
+    })
+    if ('Error' in tx) throw new Error(tx.Error)
+    tx.raw_data.contract[0].parameter.value.amount = Number.MAX_SAFE_INTEGER + 1
+    const packet = signedPacket(key, tx as unknown as SignedTronTx, () => {})
+    const reply = await provider.request({
+      method: 'wallet/broadcasthex',
+      params: { transaction: packet.wireHex },
+    })
+    assert.strictEqual(reply.code, 'CONTRACT_VALIDATE_ERROR')
+    assert.include(reply.message!, 'exact integer range')
+    assert.strictEqual(reply.txid, packet.id)
+  })
+
+  it('rejects missing protobuf messages as transaction validation errors and preserves the wire echo', async () => {
+    const provider = new TronProvider(await TronNode.create())
+    const typeUrl = new TextEncoder().encode('type.googleapis.com/protocol.CreateSmartContract')
+    const parameter = field(1, typeUrl)
+    const raw = field(11, concatBytes(Uint8Array.of(8, 30), field(2, parameter)))
+    for (const [packet, rawBytes, message] of [
+      [field(2, Uint8Array.of(1)), new Uint8Array(), 'No contract!'],
+      [field(1, raw), raw, 'CreateSmartContract is missing new_contract'],
+    ] as const) {
+      const reply = await provider.request({
+        method: 'wallet/broadcasthex',
+        params: { transaction: bytesToHex(packet) },
+      })
+      assert.deepInclude(reply, {
+        result: false,
+        code: 'CONTRACT_VALIDATE_ERROR',
+        message: 'Contract validate error : ' + message,
+        txid: utils.ethersUtils.sha256(rawBytes).slice(2),
+      })
+      const echo = JSON.parse(reply.transaction!)
+      if (rawBytes.length === 0) assert.deepEqual(echo, { signature: ['01'] })
+      else assert.strictEqual(echo.raw_data.contract[0].type, 'CreateSmartContract')
+    }
+  })
   for (const http of [false, true]) {
     it.each([false, true])(
       `normalizes envelope fields through ${http ? 'HTTP' : 'provider'} inspection and broadcast (visible: %s)`,
@@ -192,7 +365,7 @@ describe('canonical transaction wire data', () => {
     )
   }
 
-  it('rejects a wide envelope from broadcasthex before accepting its rounded representation', async () => {
+  it('keeps the exact signed int64 timestamp through broadcasthex and mining', async () => {
     const node = await TronNode.create()
     const provider = new TronProvider(node)
     const [key, peer] = (await node.admin.accounts()).privateKeys
@@ -205,15 +378,25 @@ describe('canonical transaction wire data', () => {
       },
     })
     if ('Error' in tx) throw new Error(tx.Error)
-    const packet = signedPacket(key, tx as unknown as SignedTronTx, (raw) =>
-      raw.setTimestamp('9007199254740993'),
-    )
-    const result = (await provider.request({
+    const raw = transactionToPb(tx as unknown as SignedTronTx).getRawData()
+    raw.setTimestamp(0)
+    // A generated JS setter rounds 2^53 + 1. Append timestamp as an exact protobuf varint.
+    const rawBytes = concatBytes(raw.serializeBinary(), hexToBytes('0x708180808080808010'))
+    const id = utils.ethersUtils.sha256(rawBytes).slice(2)
+    const signature = utils.crypto.signTransaction(key, { txID: id }).signature![0]
+    const wire = concatBytes(field(1, rawBytes), field(2, hexToBytes(`0x${signature}`)))
+    const result = await provider.request({
       method: 'wallet/broadcasthex',
-      params: { transaction: packet.wireHex },
-    })) as { result: boolean; code: string }
-    assert.strictEqual(result.result, false)
-    assert.strictEqual(result.code, 'CONTRACT_VALIDATE_ERROR')
+      params: { transaction: bytesToHex(wire) },
+    })
+    assert.isTrue(result.result, result.message)
+    assert.strictEqual(result.txid, id)
+    assert.include(result.transaction!, '"timestamp":9007199254740993')
+    const stored = await provider.request({
+      method: 'wallet/gettransactionbyid',
+      params: { value: id },
+    })
+    assert.strictEqual(stored.raw_data_hex, bytesToHex(rawBytes).slice(2))
   })
 
   for (const method of ['wallet/getsignweight', 'wallet/getapprovedlist'] as const) {
@@ -410,6 +593,83 @@ describe('canonical transaction wire data', () => {
     })) as { raw_data_hex?: string }
     assert.strictEqual(stored.raw_data_hex, packet.rawHex)
   })
+
+  it.each([
+    { hashField: 'code_hash', emptyInitcode: false },
+    { hashField: 'code_hash', emptyInitcode: true },
+    { hashField: 'trx_hash', emptyInitcode: true },
+  ])(
+    'rejects a hex deploy with $hashField (empty initcode: $emptyInitcode) and replays the failure',
+    async ({ hashField, emptyInitcode }) => {
+      const node = await TronNode.create()
+      const provider = new TronProvider(node)
+      const { privateKeys } = await node.admin.accounts()
+      const owner = TronWeb.address.fromPrivateKey(privateKeys[0]) as string
+      const unsigned = (await provider.request({
+        method: 'wallet/deploycontract',
+        params: {
+          owner_address: TronWeb.address.toHex(owner),
+          bytecode: '600160006000f3',
+          abi: [],
+          consume_user_resource_percent: 100,
+          origin_energy_limit: 1,
+          fee_limit: 100_000_000,
+        },
+      })) as unknown as SignedTronTx
+      const packet = signedPacket(privateKeys[0], unsigned, (raw) => {
+        const parameter = raw.getContractList()[0].getParameter()
+        const decoder = (
+          globalThis as unknown as {
+            TronWebProto: {
+              CreateSmartContract: {
+                deserializeBinary(bytes: Uint8Array): {
+                  getNewContract(): {
+                    setCodeHash(value: Uint8Array): void
+                    setTrxHash(value: Uint8Array): void
+                    setBytecode(value: Uint8Array): void
+                  }
+                  serializeBinary(): Uint8Array
+                }
+              }
+            }
+          }
+        ).TronWebProto.CreateSmartContract
+        const create = decoder.deserializeBinary(parameter.getValue_asU8())
+        const contract = create.getNewContract()
+        if (hashField === 'code_hash') contract.setCodeHash(new Uint8Array(32).fill(0xaa))
+        else contract.setTrxHash(new Uint8Array(32).fill(0xaa))
+        if (emptyInitcode) contract.setBytecode(new Uint8Array())
+        parameter.setValue(create.serializeBinary())
+      })
+
+      const sent = (await provider.request({
+        method: 'wallet/broadcasthex',
+        params: { transaction: packet.wireHex },
+      })) as { result?: boolean; txid?: string; transaction: string }
+      assert.isTrue(sent.result, JSON.stringify(sent))
+      const info = (await provider.request({
+        method: 'wallet/gettransactioninfobyid',
+        params: { value: packet.id },
+      })) as {
+        receipt: { result?: string; energy_usage_total?: bigint }
+        resMessage?: string
+        contract_address: string
+      }
+      assert.strictEqual(info.receipt.result, 'OUT_OF_TIME')
+      assert.strictEqual(
+        bytesToUtf8(hexToBytes(`0x${info.resMessage ?? ''}`)),
+        'CPU timeout for contract hash fields',
+      )
+      assert.strictEqual(BigInt(info.receipt.energy_usage_total!), 1_000_000n)
+      assert.isUndefined(await nodeCore(node).getAccount(parseTronAddress(info.contract_address)))
+      const rootBeforeTrace = await nodeCore(node).stateManager.getStateRoot()
+      // Replay agrees with the recorded outcome and leaves live state untouched.
+      const trace = await node.debug.traceTransaction(packet.id, { disableMemory: true })
+      assert.isTrue(trace.failed)
+      assert.strictEqual(BigInt(trace.gas), BigInt(info.receipt.energy_usage_total!))
+      assert.deepEqual(await nodeCore(node).stateManager.getStateRoot(), rootBeforeTrace)
+    },
+  )
 
   it('keeps all contracts from a hex packet through structural validation', async () => {
     const node = await TronNode.create()
@@ -962,6 +1222,8 @@ describe('canonical transaction wire data', () => {
           parameter.getValue_asU8(),
           // total_supply=200, then a FrozenSupply whose own singular fields repeat.
           hexToBytes('0x20c8012a080805080710011002'),
+          field(41, new TextEncoder().encode('previous')),
+          field(41, new TextEncoder().encode('\ufeff资产😀')),
         ),
       )
     })
@@ -976,6 +1238,9 @@ describe('canonical transaction wire data', () => {
       params: { value: sent.txid },
     })) as unknown as SignedTronTx
     const value = stored.raw_data.contract[0].parameter.value as Record<string, unknown>
+    assert.strictEqual(stored.txID, packet.id)
+    assert.strictEqual(stored.raw_data_hex, packet.rawHex)
+    assert.strictEqual(value.id, '\ufeff资产😀')
     assert.strictEqual(value.total_supply, 200)
     assert.deepEqual(value.frozen_supply, [
       { frozen_amount: 5, frozen_days: 1 },
@@ -983,7 +1248,57 @@ describe('canonical transaction wire data', () => {
     ])
   })
 
-  it('broadcasts a binary UnfreezeAssetContract through the local decoder', async () => {
+  it('validates binary permission types and parent IDs for each permission', async () => {
+    const node = await TronNode.create()
+    const provider = new TronProvider(node)
+    const keys = [{ address: WITNESS_ADDRESS, weight: 1 }]
+    const owner = { permission_name: 'owner', threshold: 1, keys }
+    const witness = { ...owner, type: 1 as const, permission_name: 'witness' }
+    const active = {
+      ...owner,
+      type: 2 as const,
+      permission_name: 'active',
+      operations: DEFAULT_ACTIVE_OPERATIONS,
+    }
+    const params = { owner_address: WITNESS_ADDRESS, owner, witness, actives: [active] }
+    const draft = await provider.request({ method: 'wallet/accountpermissionupdate', params })
+    if ('Error' in draft) throw new Error(draft.Error)
+    const before = await probeState(node)
+    const parentError = "permission's parent should be owner"
+    // TronWeb's binary encoder takes parentId, while the wallet exposes parent_id.
+    for (const [change, expected] of [
+      [{ owner: { ...owner, type: 3 } }, 'owner permission type is error'],
+      [{ owner: { ...owner, parentId: 1 } }, parentError],
+      [{ witness: { ...witness, type: 3 } }, 'witness permission type is error'],
+      [{ witness: { ...witness, parentId: -1 } }, parentError],
+      [{ actives: [active, { ...active, parentId: 2 }] }, parentError],
+      [{ actives: [{ ...active, type: 3 }] }, 'active permission type is error'],
+    ] as const) {
+      const tx = structuredClone(draft) as unknown as SignedTronTx
+      tx.raw_data.contract[0].parameter.value = { ...params, ...change }
+      const packet = signedPacket(WITNESS_PRIVATE_KEY, tx, () => {})
+      const reply = await provider.request({
+        method: 'wallet/broadcasthex',
+        params: { transaction: packet.wireHex },
+      })
+      assert.isFalse(reply.result)
+      assert.strictEqual(reply.code, 'CONTRACT_VALIDATE_ERROR')
+      assert.strictEqual(reply.message, `Contract validate error : ${expected}`)
+      assert.strictEqual(reply.txid, packet.id)
+      assert.deepEqual(await probeState(node), before)
+    }
+
+    // The omitted owner type is the protobuf default and must remain valid.
+    const valid = signedPacket(WITNESS_PRIVATE_KEY, draft as unknown as SignedTronTx, () => {})
+    const reply = await provider.request({
+      method: 'wallet/broadcasthex',
+      params: { transaction: valid.wireHex },
+    })
+    assert.isTrue(reply.result, reply.message)
+    assert.strictEqual(reply.txid, valid.id)
+  })
+
+  it('preserves the signed permission ID on binary UnfreezeAssetContract', async () => {
     const node = await TronNode.create()
     const provider = new TronProvider(node)
     const { privateKeys } = await node.admin.accounts()
@@ -1016,6 +1331,22 @@ describe('canonical transaction wire data', () => {
       method: 'wallet/unfreezeasset',
       params: { owner_address: owner, visible: true },
     })) as unknown as SignedTronTx
+    const before = await probeState(node)
+    for (const permissionId of [-1, -2_147_483_648]) {
+      const tx = transactionToPb(unfreeze) as unknown as TransactionPb
+      tx.getRawData().getContractList()[0].setPermissionId(permissionId)
+      const invalid = signProtobuf(privateKeys[0], tx)
+      const reply = await provider.request({
+        method: 'wallet/broadcasthex',
+        params: { transaction: invalid.wireHex },
+      })
+      assert.isFalse(reply.result)
+      assert.strictEqual(reply.code, 'SIGERROR')
+      assert.strictEqual(reply.message, "Validate signature error: permission isn't exit")
+      assert.strictEqual(reply.txid, invalid.id)
+      assert.notProperty(JSON.parse(reply.transaction).raw_data.contract[0], 'Permission_id')
+      assert.deepEqual(await probeState(node), before)
+    }
     const signed = utils.crypto.signTransaction(privateKeys[0], unfreeze) as unknown as SignedTronTx
     const packet = transactionToPb(signed) as unknown as TransactionPb
     for (const signature of signed.signature ?? []) {

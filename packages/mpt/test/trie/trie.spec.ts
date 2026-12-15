@@ -6,6 +6,7 @@ import {
   KECCAK256_RLP,
   MapDB,
   type PrefixedHexString,
+  ValueEncoding,
   bigIntToBytes,
   bytesToBigInt,
   bytesToHex,
@@ -16,7 +17,7 @@ import {
   unprefixedHexToBytes,
   utf8ToBytes,
 } from '@tvmjs/util'
-import { assert, describe, it } from 'vitest'
+import { assert, describe, expect, it } from 'vitest'
 
 import { ROOT_DB_KEY as BASE_DB_KEY, MerklePatriciaTrie, createMPT } from '../../src/index.ts'
 
@@ -50,6 +51,52 @@ for (const { constructor, defaults, title } of [
   }
 
   describe(`${title} (Persistence)`, () => {
+    it.each([ValueEncoding.String, ValueEncoding.Bytes])(
+      'preserves the recovery marker when an explicit root is invalid (%s)',
+      async (valueEncoding) => {
+        const db = new MapDB<string, string | Uint8Array>()
+        const options = {
+          ...defaults,
+          db,
+          valueEncoding,
+          useRootPersistence: true,
+          keyPrefix: Uint8Array.of(0xab),
+        }
+        const trie = await createMPT(options)
+        const key = utf8ToBytes('valid key')
+        const value = utf8ToBytes('valid value')
+        await trie.put(key, value)
+        const root = trie.root().slice()
+
+        for (const length of [0, 31, 33]) {
+          await expect(createMPT({ ...options, root: new Uint8Array(length) })).rejects.toThrow()
+          await expect(trie.persistRoot(new Uint8Array(length))).rejects.toThrow(
+            'Invalid root length',
+          )
+          const reopened = await createMPT(options)
+          assert.deepEqual(reopened.root(), root)
+          assert.deepEqual(await reopened.get(key, true), value)
+        }
+      },
+    )
+
+    it('persists a candidate root without switching the live trie', async () => {
+      const db = new MapDB<string, string | Uint8Array>()
+      const options = { ...defaults, db, useRootPersistence: true }
+      const trie = await createMPT(options)
+      const key = utf8ToBytes('key')
+      await trie.put(key, utf8ToBytes('first'))
+      const first = trie.root()
+      await trie.put(key, utf8ToBytes('second'))
+      const second = trie.root()
+
+      await trie.persistRoot(first)
+      assert.deepEqual(trie.root(), second)
+      assert.deepEqual((await createMPT(options)).root(), first)
+      await trie.persistRoot()
+      assert.deepEqual((await createMPT(options)).root(), second)
+    })
+
     it('creates an instance via createMPT and defaults to `false` with a database', async () => {
       assert.isFalse(
         (await createMPT({ ...defaults, db: new MapDB() }))['_opts'].useRootPersistence,
@@ -145,6 +192,30 @@ for (const { constructor, defaults, title } of [
       })
       assert.strictEqual(await empty['_db'].get(ROOT_DB_KEY), undefined)
     })
+
+    it.each([ValueEncoding.String, ValueEncoding.Bytes])(
+      'restores the latest root when reusing options with %s encoding',
+      async (valueEncoding) => {
+        const db = new MapDB<string, string | Uint8Array>()
+        const options = { ...defaults, db, useRootPersistence: true, valueEncoding }
+        const independentOptions = { ...options }
+        const key = utf8ToBytes('key')
+        const updated = utf8ToBytes('updated')
+
+        const initial = await createMPT(independentOptions)
+        await initial.put(key, utf8ToBytes('initial'))
+        const writer = await createMPT(options)
+        await writer.put(key, updated)
+
+        const reopened = await createMPT(options)
+        assert.deepEqual(reopened.root(), writer.root())
+        assert.deepEqual(await reopened.get(key), updated)
+        const independent = await createMPT(independentOptions)
+        assert.deepEqual(independent.root(), writer.root())
+        assert.deepEqual(await independent.get(key), updated)
+        assert.notProperty(options, 'root')
+      },
+    )
 
     it('put fails if the key is the ROOT_DB_KEY', async () => {
       const trie = new constructor({ ...defaults, db: new MapDB(), useRootPersistence: true })
@@ -315,6 +386,12 @@ describe('getValueMap', async () => {
       nextKey: string | null
     }[] = [
       {
+        startKey: BIGINT_2,
+        limit: 0,
+        reportedValues: 0,
+        nextKey: '0x02',
+      },
+      {
         startKey: BIGINT_0,
         limit: 3,
         reportedValues: 3,
@@ -345,6 +422,26 @@ describe('getValueMap', async () => {
       assert.strictEqual(Object.entries(result.values).length, test.reportedValues)
       assert.strictEqual(result.nextKey, test.nextKey)
     }
+  })
+
+  it('resumes each page at the first unreturned key', async () => {
+    const pagedTrie = await createMPT({})
+    for (const key of [1, 2, 3, 4, 5]) {
+      await pagedTrie.put(Uint8Array.of(key), new Uint8Array(32).fill(key))
+    }
+
+    const first = await pagedTrie.getValueMap(0n, 2)
+    assert.strictEqual(first.nextKey, '0x03')
+    const second = await pagedTrie.getValueMap(BigInt(first.nextKey!), 2)
+    assert.strictEqual(second.nextKey, '0x05')
+    const last = await pagedTrie.getValueMap(BigInt(second.nextKey!), 2)
+    assert.isNull(last.nextKey)
+
+    const all = await pagedTrie.getValueMap()
+    assert.deepEqual(
+      [first, second, last].flatMap((page) => Object.entries(page.values)),
+      Object.entries(all.values),
+    )
   })
 
   it('random key/value test', async () => {

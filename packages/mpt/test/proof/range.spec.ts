@@ -7,9 +7,14 @@ import {
   randomBytes,
   setLengthLeft,
 } from '@tvmjs/util'
-import { assert, describe, it } from 'vitest'
+import { assert, describe, expect, it } from 'vitest'
 
-import { MerklePatriciaTrie, createMerkleProof, verifyMerkleRangeProof } from '../../src/index.ts'
+import {
+  BranchMPTNode,
+  MerklePatriciaTrie,
+  createMerkleProof,
+  verifyMerkleRangeProof,
+} from '../../src/index.ts'
 
 import type { DB } from '@tvmjs/util'
 
@@ -98,6 +103,40 @@ async function verify(
     [...(await createMerkleProof(trie, startKey)), ...(await createMerkleProof(trie, endKey))],
   )
 }
+
+describe.each([
+  { name: 'single leaf root', prefix: '', suffixes: ['15'], valueSize: 2 },
+  { name: 'branch with embedded leaves', prefix: '', suffixes: ['00', '15'], valueSize: 2 },
+  { name: 'branch with hashed leaves', prefix: '', suffixes: ['00', '15'], valueSize: 40 },
+  { name: 'shared extension', prefix: '1234', suffixes: ['00', '15'], valueSize: 40 },
+  { name: '32-byte keys', prefix: 'ab'.repeat(31), suffixes: ['00', '15'], valueSize: 40 },
+])('zero element range proofs: $name', ({ prefix, suffixes, valueSize }) => {
+  async function verifyEmptyRange(suffix: string) {
+    const trie = new MerklePatriciaTrie()
+    for (const [index, key] of suffixes.entries()) {
+      await trie.put(hexToBytes(`0x${prefix}${key}`), new Uint8Array(valueSize).fill(index + 1))
+    }
+    const firstKey = hexToBytes(`0x${prefix}${suffix}`)
+    const proof = await createMerkleProof(trie, firstKey)
+    return verifyMerkleRangeProof(trie.root(), firstKey, null, [], [], proof)
+  }
+
+  it('rejects an empty range when a greater leaf exists', async () => {
+    await expect(verifyEmptyRange('12')).rejects.toThrow(
+      'invalid zero element proof: value mismatch',
+    )
+  })
+
+  it('rejects an empty range when its boundary is an existing leaf', async () => {
+    await expect(verifyEmptyRange('15')).rejects.toThrow(
+      'invalid zero element proof: value mismatch',
+    )
+  })
+
+  it('accepts an empty range beyond the greatest leaf', async () => {
+    assert.strictEqual(await verifyEmptyRange('18'), false)
+  })
+})
 
 describe('simple merkle range proofs generation and verification', () => {
   it('create a range proof and verify it', async () => {
@@ -483,5 +522,138 @@ describe('simple merkle range proofs generation and verification', () => {
     }
 
     assert.strictEqual(await verify(trie, entries, 0, entries.length - 1), false)
+  })
+
+  it.each([
+    { name: 'hashed sibling subtrees', valueSize: 40 },
+    { name: 'inline sibling subtrees', valueSize: 2 },
+  ])(
+    'clears intermediate subtrees when left and right branches share an identical subtree hash ($name)',
+    async ({ valueSize }) => {
+      const trie = new MerklePatriciaTrie()
+      const vA = new Uint8Array(valueSize).fill(0xaa)
+      const vB = new Uint8Array(valueSize).fill(0xbb)
+      const vMid1 = new Uint8Array(valueSize).fill(0x11)
+      const vMid2 = new Uint8Array(valueSize).fill(0x22)
+
+      const k01 = hexToBytes('0x0010')
+      const k02 = hexToBytes('0x0020')
+      const kMid1 = hexToBytes('0x1010')
+      const kMid2 = hexToBytes('0x1020')
+      const k21 = hexToBytes('0x2010')
+      const k22 = hexToBytes('0x2020')
+
+      await trie.put(k01, vA)
+      await trie.put(k02, vB)
+      await trie.put(kMid1, vMid1)
+      await trie.put(kMid2, vMid2)
+      await trie.put(k21, vA)
+      await trie.put(k22, vB)
+
+      // Confirm root branches 0 and 2 actually share the exact same encoded child reference.
+      const rootNode = await trie.lookupNode(trie.root())
+      assert.instanceOf(rootNode, BranchMPTNode)
+      assert.deepEqual(rootNode.getBranch(0), rootNode.getBranch(2))
+
+      // Full range across branches 0..2: omitting intermediate branch 1 must fail.
+      const fullProof = [
+        ...(await createMerkleProof(trie, k01)),
+        ...(await createMerkleProof(trie, k22)),
+      ]
+      await expect(
+        verifyMerkleRangeProof(
+          trie.root(),
+          k01,
+          k22,
+          [k01, k02, k21, k22],
+          [vA, vB, vA, vB],
+          fullProof,
+        ),
+      ).rejects.toThrow('invalid two edge elements proof: root mismatch')
+
+      // Providing all intermediate entries succeeds.
+      assert.strictEqual(
+        await verifyMerkleRangeProof(
+          trie.root(),
+          k01,
+          k22,
+          [k01, k02, kMid1, kMid2, k21, k22],
+          [vA, vB, vMid1, vMid2, vA, vB],
+          fullProof,
+        ),
+        false,
+      )
+
+      // Partial range [k02, k21] keeps k01 on the left and k22 on the right.
+      const partialProof = [
+        ...(await createMerkleProof(trie, k02)),
+        ...(await createMerkleProof(trie, k21)),
+      ]
+      await expect(
+        verifyMerkleRangeProof(trie.root(), k02, k21, [k02, k21], [vB, vA], partialProof),
+      ).rejects.toThrow('invalid two edge elements proof: root mismatch')
+
+      assert.strictEqual(
+        await verifyMerkleRangeProof(
+          trie.root(),
+          k02,
+          k21,
+          [k02, kMid1, kMid2, k21],
+          [vB, vMid1, vMid2, vA],
+          partialProof,
+        ),
+        true,
+      )
+    },
+  )
+
+  it('rejects empty key lists and out-of-bounds key injection in two-edge range proofs', async () => {
+    const trie = new MerklePatriciaTrie()
+    const k1 = hexToBytes('0x10')
+    const k2 = hexToBytes('0x20')
+    const k3 = hexToBytes('0x30')
+    const k4 = hexToBytes('0x40')
+    const v1 = new Uint8Array(40).fill(1)
+    const v2 = new Uint8Array(40).fill(2)
+    const v3 = new Uint8Array(40).fill(3)
+    const v4 = new Uint8Array(40).fill(4)
+
+    await trie.put(k1, v1)
+    await trie.put(k2, v2)
+    await trie.put(k3, v3)
+    await trie.put(k4, v4)
+
+    // Bloated proof contains all leaf paths so out-of-bounds puts would otherwise recreate the root.
+    const bloatedProof = [
+      ...(await createMerkleProof(trie, k1)),
+      ...(await createMerkleProof(trie, k2)),
+      ...(await createMerkleProof(trie, k3)),
+      ...(await createMerkleProof(trie, k4)),
+    ]
+
+    // Empty key list with two edge boundaries must reject (both occupied and empty sub-ranges).
+    await expect(verifyMerkleRangeProof(trie.root(), k1, k2, [], [], bloatedProof)).rejects.toThrow(
+      'invalid two edge elements proof: keys must not be empty',
+    )
+    await expect(
+      verifyMerkleRangeProof(
+        trie.root(),
+        hexToBytes('0x15'),
+        hexToBytes('0x16'),
+        [],
+        [],
+        bloatedProof,
+      ),
+    ).rejects.toThrow('invalid two edge elements proof: keys must not be empty')
+
+    // Injecting keys[0] < firstKey (skipping k2) must reject instead of matching rootHash.
+    await expect(
+      verifyMerkleRangeProof(trie.root(), k3, k4, [k1, k3, k4], [v1, v3, v4], bloatedProof),
+    ).rejects.toThrow('invalid two edge elements proof: first key is less than firstKey')
+
+    // Injecting keys[last] > lastKey (skipping k3 and forging hasRightElement = false) must reject.
+    await expect(
+      verifyMerkleRangeProof(trie.root(), k1, k2, [k1, k2, k4], [v1, v2, v4], bloatedProof),
+    ).rejects.toThrow('invalid two edge elements proof: last key is greater than lastKey')
   })
 })

@@ -6,9 +6,9 @@ import { Message, createTVM } from '../src/index.ts'
 import { precompile0a } from '../src/precompiles/0a-validate-multi-sign.ts'
 import { defaultBlock } from '../src/tvm.ts'
 
-describe.each([TronMainnet, TronNile, TronShasta])('Blob removal on $name', (chain) => {
+describe.each([TronMainnet, TronNile, TronShasta])('Ethereum Blob removal on $name', (chain) => {
   it('rejects Blob fields in caller-supplied block contexts', async () => {
-    const tvm = await createTVM({ common: new Common({ chain }) })
+    const tvm = await createTVM({ common: new Common({ chain, activatedProposals: [89] }) })
     for (const field of ['blobGasUsed', 'excessBlobGas', 'getBlobGasPrice']) {
       const block = defaultBlock()
       Object.assign(block.header, { [field]: undefined })
@@ -41,7 +41,7 @@ describe.each([TronMainnet, TronNile, TronShasta])('Blob removal on $name', (cha
   })
 
   it('rejects removed message and execution fields before touching state or acquiring an execution lock', async () => {
-    const tvm = await createTVM({ common: new Common({ chain }) })
+    const tvm = await createTVM({ common: new Common({ chain, activatedProposals: [89] }) })
     const to = createAddressFromString(`0x${'11'.repeat(20)}`)
     for (const value of [undefined, null, [], ['0x00']]) {
       expect(() => new Message({ gasLimit: 1000n, blobVersionedHashes: value } as any)).toThrow(

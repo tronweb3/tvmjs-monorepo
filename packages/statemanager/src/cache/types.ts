@@ -11,10 +11,9 @@ export interface CacheOpts {
    *
    * Default: 100000 (account cache) / 20000 (storage cache) / 20000 (code cache)
    *
-   * Note: the cache/trie interplay mechanism is designed in a way that
-   * the theoretical number of max modified accounts between two flush operations
-   * should be smaller than the cache size, otherwise the cache will "forget" the
-   * old modifications resulting in an incomplete set of trie-flushed accounts.
+   * Pending writes evicted from the LRU are retained separately until flush or
+   * rollback. Keep flush intervals bounded: pending writes and checkpoint
+   * history can consume memory beyond the configured cache size.
    */
   size: number
   /**

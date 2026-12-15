@@ -12,6 +12,7 @@ import {
   MAX_INTEGER,
   bytesToUnprefixedHex,
   createBlockLevelAccessList,
+  createDefaultTronPermissions,
   createZeroAddress,
   equalsBytes,
   generateTronAddress2,
@@ -27,7 +28,7 @@ import { EventEmitter } from 'eventemitter3'
 import { createEIP7708TransferLog } from './eip7708.ts'
 import { FORMAT } from './eof/constants.ts'
 import { isEOF } from './eof/util.ts'
-import { TVMError } from './errors.ts'
+import { TVMError, TronOutOfTimeError } from './errors.ts'
 import { Interpreter } from './interpreter.ts'
 import { Journal } from './journal.ts'
 import { TVMPerformanceLogger } from './logger.ts'
@@ -65,6 +66,16 @@ import type { CustomPrecompile, PrecompileFunc } from './precompiles/index.ts'
 const debug = debugDefault('tvm:tvm')
 const debugGas = debugDefault('tvm:gas')
 const debugPrecompiles = debugDefault('tvm:precompiles')
+
+/** VMActuator retains constructor output when its code-saving hash check fails. */
+class ContractHashOutOfTimeError extends TronOutOfTimeError {
+  readonly returnValue: Uint8Array
+
+  constructor(returnValue: Uint8Array) {
+    super('CPU timeout for contract hash fields')
+    this.returnValue = returnValue
+  }
+}
 
 type EventRegistration = {
   fn: (...args: any[]) => void
@@ -170,9 +181,13 @@ export class TVM implements TVMInterface {
   protected _block?: Block
   /** Number of active public execution entry points on this shared TVM instance. */
   protected _activeExecutions = 0
+  /** {@link TVMRunCallOpts.contractHashFields} of the active public call */
+  protected _contractHashFields = false
 
   public readonly common: Common
   public readonly events: EventEmitter<TVMEvent>
+  /** When false, `step` events skip copy-on-write memory snapshotting and return empty memory. */
+  public captureStepMemory = true
 
   public stateManager: StateManagerInterface
   public blockchain: TVMMockBlockchainInterface
@@ -239,6 +254,11 @@ export class TVM implements TVMInterface {
   constructor(opts: TVMOpts) {
     rejectRemovedSizeOptions(opts)
     this.common = opts.common!
+    if (this.common.isActivatedProposal(99) && !this.common.isForkVersionPassed('4.8.2.3')) {
+      throw EthereumJSErrorWithoutCode(
+        'Proposal 99 requires java-tron forkVersion 4.8.2.3 or later',
+      )
+    }
     this.blockchain = opts.blockchain!
     this.stateManager = opts.stateManager!
 
@@ -396,6 +416,7 @@ export class TVM implements TVMInterface {
         await this._reduceSenderBalance(account, message)
         await this._reduceSenderTokenBalance(account, message)
       } catch (e) {
+        if (!(e instanceof TVMError)) throw e
         errorMessage = e
       }
     }
@@ -423,6 +444,9 @@ export class TVM implements TVMInterface {
         }
       }
       toAccount = new Account()
+      if (message.value !== BIGINT_0 || message.tokenValue !== BIGINT_0) {
+        toAccount.activePermissions = createDefaultTronPermissions(message.to.bytes)
+      }
     }
     // Supplied bytecode needs an account for its execution context. Empty calls
     // and precompiles without a transfer must not create a missing recipient.
@@ -436,7 +460,8 @@ export class TVM implements TVMInterface {
       try {
         await this._addToBalance(toAccount, message)
         await this._addToTokenBalance(toAccount, message)
-      } catch (e: any) {
+      } catch (e) {
+        if (!(e instanceof TVMError)) throw e
         errorMessage = e
       }
     }
@@ -501,7 +526,7 @@ export class TVM implements TVMInterface {
       }
     }
 
-    let result: ExecResult
+    let result: ExecResult | undefined
     if (message.isCompiled) {
       let timer: Timer
       let callTimer: Timer | undefined
@@ -516,18 +541,21 @@ export class TVM implements TVMInterface {
         }
         timer = this.performanceLogger.startTimer(target)
       }
-      result = await this.runPrecompile(message.code as PrecompileFunc, message.data, gasLimit)
+      try {
+        result = await this.runPrecompile(message.code as PrecompileFunc, message.data, gasLimit)
+      } finally {
+        if (this._optsCached.profiler?.enabled === true) {
+          if (result === undefined) this.performanceLogger.cancelTimer()
+          else
+            this.performanceLogger.stopTimer(timer!, Number(result.executionGasUsed), 'precompiles')
+          if (callTimer !== undefined) this.performanceLogger.unpauseTimer(callTimer)
+        }
+      }
 
       if (eip7708Log !== undefined) {
         result.logs = result.logs !== undefined ? [eip7708Log, ...result.logs] : [eip7708Log]
       }
 
-      if (this._optsCached.profiler?.enabled === true) {
-        this.performanceLogger.stopTimer(timer!, Number(result.executionGasUsed), 'precompiles')
-        if (callTimer !== undefined) {
-          this.performanceLogger.unpauseTimer(callTimer)
-        }
-      }
       result.gasRefund = message.gasRefund
     } else {
       if (this.DEBUG) {
@@ -541,10 +569,6 @@ export class TVM implements TVMInterface {
         } as Message,
         { initialLogs: eip7708Log ? [eip7708Log] : undefined },
       )
-    }
-
-    if (message.depth === 0) {
-      this.postMessageCleanup()
     }
 
     result.executionGasUsed += message.gasLimit - gasLimit
@@ -575,9 +599,19 @@ export class TVM implements TVMInterface {
     if (!account) {
       account = new Account()
     }
-    // Reduce tx value from sender
-    await this._reduceSenderBalance(account, message)
-    await this._reduceSenderTokenBalance(account, message)
+    try {
+      await this._reduceSenderBalance(account, message)
+      await this._reduceSenderTokenBalance(account, message)
+    } catch (error) {
+      if (!(error instanceof TVMError)) throw error
+      return {
+        execResult: {
+          executionGasUsed: message.gasLimit - gasLimit,
+          exceptionError: error,
+          returnValue: new Uint8Array(),
+        },
+      }
+    }
 
     // TODO at some point, figure out why we swapped out data to code in the first place
     message.code = message.data
@@ -680,24 +714,8 @@ export class TVM implements TVMInterface {
       await this._addToBalance(toAccount, message as MessageWithTo)
       await this._addToTokenBalance(toAccount, message as MessageWithTo)
     } catch (e: any) {
+      if (!(e instanceof TVMError)) throw e
       errorMessage = e
-    }
-
-    let exit = false
-    if (
-      message.code === undefined ||
-      (typeof message.code !== 'function' && message.code.length === 0)
-    ) {
-      exit = true
-      if (this.DEBUG) {
-        debug(`Exit early on no code (CREATE)`)
-      }
-    }
-    if (errorMessage !== undefined) {
-      exit = true
-      if (this.DEBUG) {
-        debug(`Exit early on value transfer overflowed (CREATE)`)
-      }
     }
 
     // EIP-7708: Create ETH transfer log for contract creation with value
@@ -717,7 +735,10 @@ export class TVM implements TVMInterface {
       }
     }
 
-    if (exit) {
+    if (errorMessage !== undefined) {
+      if (this.DEBUG) {
+        debug(`Exit early on value transfer overflowed (CREATE)`)
+      }
       if (this.common.isActivatedEIP(6800) || this.common.isActivatedEIP(7864)) {
         const createCompleteAccessGas = message.accessWitness!.writeAccountHeader(message.to)
         gasLimit -= createCompleteAccessGas
@@ -751,15 +772,29 @@ export class TVM implements TVMInterface {
       }
     }
 
-    if (this.DEBUG) {
-      debug(`Start bytecode processing...`)
-    }
+    let result: ExecResult
+    if (
+      message.code === undefined ||
+      (typeof message.code !== 'function' && message.code.length === 0)
+    ) {
+      // Empty initcode still reaches java-tron's code-saving checks below.
+      result = {
+        executionGasUsed: message.gasLimit - gasLimit,
+        gasRefund: message.gasRefund,
+        returnValue: new Uint8Array(0),
+        logs: eip7708CreateLog ? [eip7708CreateLog] : undefined,
+      }
+    } else {
+      if (this.DEBUG) {
+        debug(`Start bytecode processing...`)
+      }
 
-    // run the message with the updated gas limit and add accessed gas used to the result
-    let result = await this.runInterpreter({ ...message, gasLimit, isCreate: true } as Message, {
-      initialLogs: eip7708CreateLog ? [eip7708CreateLog] : undefined,
-    })
-    result.executionGasUsed += message.gasLimit - gasLimit
+      // run the message with the updated gas limit and add accessed gas used to the result
+      result = await this.runInterpreter({ ...message, gasLimit, isCreate: true } as Message, {
+        initialLogs: eip7708CreateLog ? [eip7708CreateLog] : undefined,
+      })
+      result.executionGasUsed += message.gasLimit - gasLimit
+    }
 
     // fee for size of the return value
     let totalGas = result.executionGasUsed
@@ -772,34 +807,38 @@ export class TVM implements TVMInterface {
     }
 
     // TRON charges code deposit Energy without an EIP-170 runtime size limit.
-    if (totalGas <= message.gasLimit) {
-      if (this.common.isActivatedEIP(3541) && result.returnValue[0] === FORMAT) {
-        if (!this.common.isActivatedEIP(3540)) {
-          result = { ...result, ...INVALID_BYTECODE_RESULT(message.gasLimit) }
-        } else if (
-          // TODO check if this is correct
-          // Also likely cleanup this eofCallData stuff
-          /*(message.depth > 0 && message.eofCallData === undefined) ||
-          (message.depth === 0 && !isEOF(message.code))*/
-          !isEOF(message.code)
-        ) {
-          // TODO the message.eof was flagged for this to work for this first
-          // Running into Legacy mode: unable to deploy EOF contract
-          result = { ...result, ...INVALID_BYTECODE_RESULT(message.gasLimit) }
-        } else {
-          // 3541 is active and current runtime mode is EOF
-          result.executionGasUsed = totalGas
-        }
-      } else {
-        result.executionGasUsed = totalGas
-      }
+    if (
+      !result.exceptionError &&
+      this.common.isActivatedEIP(3541) &&
+      result.returnValue[0] === FORMAT &&
+      (!this.common.isActivatedEIP(3540) || !isEOF(message.code))
+    ) {
+      // Java records invalid code before checking the deposit and keeps HReturn.
+      result.executionGasUsed = message.gasLimit
+      result.exceptionError = new TVMError(TVMError.errorMessages.INVALID_BYTECODE_RESULT)
+    } else if (totalGas <= message.gasLimit) {
+      result.executionGasUsed = totalGas
     } else {
       // TRON reverts failed code deposits; Frontier's partial creation is unsupported.
       if (this.DEBUG) {
         debug(`Contract creation: out of gas`)
       }
       message.accessWitness?.revert()
-      result = { ...result, ...OOGResult(message.gasLimit) }
+      // Java keeps HReturn even when it cannot pay to save the runtime code.
+      result = { ...result, ...OOGResult(message.gasLimit), returnValue: result.returnValue }
+    }
+
+    // java-tron checks the deployment's hash fields where it saves the code:
+    // after any outcome except REVERT, provided the code deposit is affordable.
+    // A failed constructor leaves no code and no Energy, so it reaches the check.
+    if (
+      message.depth === 0 &&
+      this._contractHashFields &&
+      totalGas <= message.gasLimit &&
+      result.exceptionError?.error !== TVMError.errorMessages.REVERT &&
+      this.common.isForkVersionPassed('4.8.2.2')
+    ) {
+      throw new ContractHashOutOfTimeError(result.returnValue)
     }
 
     // get the fresh gas limit for the rest of the ops
@@ -868,10 +907,6 @@ export class TVM implements TVMInterface {
       if (this.DEBUG) {
         debug(`Code saved on new contract creation`)
       }
-    }
-
-    if (message.depth === 0) {
-      this.postMessageCleanup()
     }
 
     return {
@@ -999,6 +1034,7 @@ export class TVM implements TVMInterface {
     const messageDepth = opts.message?.depth ?? opts.depth ?? 0
     this._acquireExecutionLock()
     this.journal.clearStorageWrites()
+    this._contractHashFields = opts.contractHashFields === true
     try {
       return await this._runCall(opts, true, messageDepth)
     } catch (error) {
@@ -1007,8 +1043,14 @@ export class TVM implements TVMInterface {
       }
       throw error
     } finally {
-      this.journal.clearStorageWrites()
-      this._activeExecutions--
+      this._contractHashFields = false
+      try {
+        this.journal.clearStorageWrites()
+        // Clear only after checkpoint cleanup, including OUT_OF_TIME and early returns.
+        this.postMessageCleanup()
+      } finally {
+        this._activeExecutions--
+      }
     }
   }
 
@@ -1142,8 +1184,12 @@ export class TVM implements TVMInterface {
 
     const commit = async (state: CheckpointState) => {
       if (state.journal) {
-        await this.journal.commit()
-        state.journal = false
+        const depth = this.journal.checkpointDepth
+        try {
+          await this.journal.commit()
+        } finally {
+          if (this.journal.checkpointDepth < depth) state.journal = false
+        }
       }
       if (state.transientStorage) {
         this.transientStorage.commit()
@@ -1159,11 +1205,13 @@ export class TVM implements TVMInterface {
       let revertError: unknown
 
       if (state.journal) {
+        const depth = this.journal.checkpointDepth
         try {
           await this.journal.revert()
-          state.journal = false
         } catch (error) {
           revertError = error
+        } finally {
+          if (this.journal.checkpointDepth < depth) state.journal = false
         }
       }
       if (state.transientStorage) {
@@ -1287,16 +1335,29 @@ export class TVM implements TVMInterface {
         )
       }
 
-      if (message.to) {
-        if (this.DEBUG) {
-          debug(`Message CALL execution (to: ${message.to})`)
+      const isCreate = message.to === undefined
+      const includedTransaction = isStandaloneCall && isTopLevelCall && opts.isTransaction === true
+      let outOfTime: TronOutOfTimeError | undefined
+      try {
+        if (this.DEBUG)
+          debug(
+            isCreate ? 'Message CREATE execution' : `Message CALL execution (to: ${message.to})`,
+          )
+        result = isCreate
+          ? await this._executeCreate(message)
+          : await this._executeCall(message as MessageWithTo)
+      } catch (error) {
+        if (!(error instanceof TronOutOfTimeError)) throw error
+        outOfTime = error
+        result = {
+          ...(includedTransaction && isCreate ? { createdAddress: message.to } : {}),
+          execResult: {
+            returnValue:
+              error instanceof ContractHashOutOfTimeError ? error.returnValue : new Uint8Array(),
+            executionGasUsed: message.gasLimit,
+            exceptionError: new TVMError(TVMError.errorMessages.OUT_OF_TIME, error.message),
+          },
         }
-        result = await this._executeCall(message as MessageWithTo)
-      } else {
-        if (this.DEBUG) {
-          debug(`Message CREATE execution (to: undefined)`)
-        }
-        result = await this._executeCreate(message)
       }
 
       if (this.DEBUG) {
@@ -1328,9 +1389,12 @@ export class TVM implements TVMInterface {
       // Event hooks remain inside the outer checkpoint. If one throws, every state mutation made by
       // this public call, including initialization and a successfully committed execution, reverts.
       await this._emit('afterMessage', result)
-      await commit(outerCheckpoint)
-      if (this.DEBUG) {
-        debug(`outer message checkpoint committed`)
+      if (outOfTime !== undefined && !includedTransaction) {
+        await revert(outerCheckpoint, false)
+        // A nested CALL cannot catch a transaction-wide rejection.
+        if (!isStandaloneCall) throw outOfTime
+      } else {
+        await commit(outerCheckpoint)
       }
     } catch (error) {
       let revertError = await revertForCleanup(executionCheckpoint, true)
@@ -1405,8 +1469,12 @@ export class TVM implements TVMInterface {
 
       return await this.runInterpreter(message, { pc: opts.pc })
     } finally {
-      this.journal.clearStorageWrites()
-      this._activeExecutions--
+      try {
+        this.journal.clearStorageWrites()
+        this.postMessageCleanup()
+      } finally {
+        this._activeExecutions--
+      }
     }
   }
 

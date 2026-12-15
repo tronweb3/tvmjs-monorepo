@@ -1,0 +1,2988 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "timestampMs": 1800000000000,
+    "energyFee": 100,
+    "transactionFee": 1000,
+    "totalNetLimit": 100000,
+    "totalEnergyLimit": 100000,
+    "totalNetWeight": "100",
+    "totalEnergyWeight": "100",
+    "allowMultiSign": 1,
+    "allowBlackHoleOptimization": 1,
+    "unfreezeDelayDays": 14,
+    "allowCancelAllUnfreezeV2": 1,
+    "transactionFeePoolPeriod": 1,
+    "witnessBrokerage": 20,
+    "forkVersion": "4.8.2.3",
+    "scope": "Real signed transactions through Manager.processTransaction with seeded accounts, permissions, stake, contracts and synthetic TAPOS. Manager.payReward invoked for the fee-pool payout with zero base rewards; no consensus/governance/voter claims or physical roots."
+  },
+  "context": {
+    "caller": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+    "receiver": "416813eb9362372eef6200f3b1dbc3f819671cba69",
+    "contract": "410000000000000000000000000000000000000200",
+    "witness": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+    "signers": [
+      "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+      "416813eb9362372eef6200f3b1dbc3f819671cba69",
+      "411eff47bc3a10a45d4b230b5d10e37751fe6aa718"
+    ]
+  },
+  "provenance": {
+    "reference": {
+      "repository": "https://github.com/tronprotocol/java-tron",
+      "tag": "GreatVoyage-v4.8.2.3",
+      "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+    },
+    "platform": "linux/arm64",
+    "image": "eclipse-temurin@sha256:76751c16a2a07ec0960e659a2603491f8c79d95592173f6c0df8bf8ebab257cc",
+    "javaVersion": "17.0.21+9",
+    "gradleVersion": "7.6.4",
+    "sourceArchiveSha256": "e54f66da7331c0af521941a7627f9898d1111cb66f534df09355d973f48078c1",
+    "sourceFileCount": 1566,
+    "sourceDigestAlgorithm": "sha256 of sorted archive-relative UTF-8 paths, NUL, raw sha256(file), over java/gradle/properties/proto files",
+    "sourceSha256": "d92a1ae2bf9aff978ab6cb90e564ad130bed836d96b5a041d4474261e886d61c",
+    "collectorSha256": "c88ca9cec3c0e400afd907e7b9f2b3f81800d6391c1b938e0790b8a9ad1820c6",
+    "runnerSha256": "88267b264df2203ab2dc35dd5215d01616fe1e9fac7101dbaa3c076065dfd41f",
+    "inputGeneratorSha256": "dd0f1f95d904897838c74d70124b3063f3e38a9965acb236a9ae4482c031ed25",
+    "gradleInitSha256": "a3330f6c7a75ebe6fc882ca0e444b9760e3c6d07ddf86f711b03c16a0af5b984",
+    "gradleDistributionSha256": "bed1da33cca0f557ab13691c77f38bb67388119e4794d113e051039b80af9bb1",
+    "gradleVerificationSha256": "65ebe544c1c8140b756b5ebc9f19032a08d1e72db34d52ae36a465e5e2ffb965",
+    "inputSha256": "31fc93d5d407937dac9a4cbedf0f0cf620a02641bf61995810124d8f3e1b2b61",
+    "capturedOutputSha256": "f12c23c097f1aee7973a5d3079d36bcdaa80c7677404fa9ff89444cbcec4db9d",
+    "reports": {
+      "TEST-org.tron.core.db.TvmjsFeeCaptureTest.xml": "89acfeb81e0801c4972c4a95662465205c72bfa60076d204b7bf43448163feec"
+    },
+    "scope": "Real signed transactions through Manager.processTransaction with seeded accounts, permissions, stake, contracts and synthetic TAPOS. Manager.payReward invoked for the fee-pool payout with zero base rewards; no consensus/governance/voter claims or physical roots."
+  },
+  "cases": [
+    {
+      "name": "single active signature P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "adac2cffe2725185b23ad8c73b0b9d23db1351d7009971ce8e40b6d7263a8bad",
+          "fee": "0",
+          "packingFee": "0",
+          "netUsage": "267",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "99999999",
+            "netUsage": "0",
+            "freeNetUsage": "267",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "99999999",
+        "netUsage": "0",
+        "freeNetUsage": "267",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "two active signatures P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "aa0c4e6ba7c0c8418a1f5bafb531859f83902759bebfaafaab753622bf9511b7",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "334",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "334",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "three signatures charge once P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "9974347fa9f800a64b97dcc2d7a185b4f8a0bf1a16af11bb23de771a46b8fbe1",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "401",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "401",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "401",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "two owner signatures P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "10e5236712ad4b115358971f7e8f1f1eeaca1d65975406525f0e831e269dd11a",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "332",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "332",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "332",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "zero multisign fee P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "208e005d3b2baecc4524a7e5f2fffc76eb5002d20f8aafefdacec5e212e9143e",
+          "fee": "0",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "99999999",
+            "netUsage": "0",
+            "freeNetUsage": "334",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "99999999",
+        "netUsage": "0",
+        "freeNetUsage": "334",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "multisign and memo burn P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "4ebb3c6a36a582d7ce92f50542ee81bd7e12ba39b6e2b0efbfcc8fac8c73270c",
+          "fee": "2000000",
+          "packingFee": "0",
+          "netUsage": "337",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97999999",
+            "netUsage": "0",
+            "freeNetUsage": "337",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "2000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97999999",
+        "netUsage": "0",
+        "freeNetUsage": "337",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "2000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "bandwidth and multisign P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "5ae3d319c24c138590760d51a2123be828a1a8adaf9ee38935b8fcc0b342027a",
+          "fee": "1334000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98665999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1334000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98665999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1334000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "bandwidth multisign memo P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "5dba0c3b50d90c2328ab9ccad2b476d26d9d36e190b739b99a8e215132f2ea51",
+          "fee": "2337000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "337000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97662999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "2337000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97662999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "2337000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "staked bandwidth and multisign P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "86174b2f9dd5073a7bf2fc075d5ad0f5bd650a43cf8a511269d64274e3971567",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "334",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "334",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "multisign insufficient balance P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account TDvSsdrNM5eeXNL3czpa6AxLDHZA9nwe9K insufficient balance[1000000] to multiSign",
+          "state": {
+            "balance": "999999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "999999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "memo insufficient after multisign P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account TDvSsdrNM5eeXNL3czpa6AxLDHZA9nwe9K insufficient balance[1000000] to memo fee",
+          "state": {
+            "balance": "1999999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "1999999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "actuator fails after all fees P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "Validate TransferContract error, balance is not sufficient.",
+          "state": {
+            "balance": "100000000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "100000000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "new account fees excluded from pool P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "2ee0fbd01dff55f1bb179eefb029d0dd495ed88524cd9c87ad73f3ca7575e2c1",
+          "fee": "3100000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "100000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "96899999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "3100000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "96899999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "3100000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "vm success energy and bandwidth P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "b30f8b7b7373451aed75f64b1d115990c53e4107714a34ca77db2bcd237a7836",
+          "fee": "4345600",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "345000",
+          "energy": "20006",
+          "energyFee": "2000600",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "95654400",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "4345600",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "95654400",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "4345600",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "vm revert still pools energy P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "e732751a1f044f75f64b90a51dc5d838da964c53c2127785021fc70acec5fde4",
+          "fee": "1342600",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "342000",
+          "energy": "6",
+          "energyFee": "600",
+          "result": "REVERT",
+          "message": "REVERT opcode executed",
+          "state": {
+            "balance": "98657400",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "1342600",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98657400",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "1342600",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "vm out of energy still pools fees P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "f912f3e8bc3fac2561785906c27d713d6e41a21874ca1df03993bf6f0a68107d",
+          "fee": "1350000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "340000",
+          "energy": "100",
+          "energyFee": "10000",
+          "result": "OUT_OF_ENERGY",
+          "message": "Not enough energy for 'SSTORE' operation executing: curInvokeEnergyLimit[100], curOpEnergy[20000], usedEnergy[6]",
+          "state": {
+            "balance": "98650000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "1350000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98650000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "1350000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "protocol timeout energy excluded P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "e8081b7469f496ad46721e924b803a53221975a226496573fe5ed9be6b6a6fec",
+          "fee": "11357000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "357000",
+          "energy": "100000",
+          "energyFee": "10000000",
+          "result": "OUT_OF_TIME",
+          "message": "CPU timeout for contract hash fields",
+          "state": {
+            "balance": "88643000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "11357000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "88643000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "11357000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "two transactions pool before reward P97=0 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "8a45f955f1ad5d08673c52153edb2b4865dfe2a6d47b323d7059d7963ac1dd01",
+          "fee": "1334000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98665999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1334000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        },
+        {
+          "accepted": true,
+          "txID": "12eb6ca5ecd1cc1a8a67abebf8419a8509d65c133d0fec41bed1d81fbca8c7e3",
+          "fee": "1334000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97331998",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "2",
+            "burned": "2668000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97331998",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "2",
+        "burned": "2668000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "single active signature P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "f0cd8e5f3091b79e14e44838d92b5b0b3b965edc444dda93da31011b3cbe0eda",
+          "fee": "0",
+          "packingFee": "0",
+          "netUsage": "267",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "99999999",
+            "netUsage": "0",
+            "freeNetUsage": "267",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "99999999",
+        "netUsage": "0",
+        "freeNetUsage": "267",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "two active signatures P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "3ec82eaafb78270279ab2d96b219fe96de33c6be25f9eabe31f7fd3000c59090",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "334",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "334",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "three signatures charge once P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "d7ae96f1fd790b7ad82ef5b4607333432c76a3ceb09b9b5c9235f46c46c4567c",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "401",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "401",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "401",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "two owner signatures P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "3495c3bce6be7b176c9f4741ce9db6bc96c3adf7b84cbccefb4f3222aae8d762",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "332",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "332",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "332",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "zero multisign fee P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "2c03ac884c69a6d60bf46c96b45d638b22f4f78dce5d871e01691db618b57801",
+          "fee": "0",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "99999999",
+            "netUsage": "0",
+            "freeNetUsage": "334",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "99999999",
+        "netUsage": "0",
+        "freeNetUsage": "334",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "multisign and memo burn P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "9129fa22dd43b15b0bb544eb5461feda41f9b370b418ae7a50873cb1d3808c7f",
+          "fee": "2000000",
+          "packingFee": "0",
+          "netUsage": "337",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97999999",
+            "netUsage": "0",
+            "freeNetUsage": "337",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "2000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97999999",
+        "netUsage": "0",
+        "freeNetUsage": "337",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "2000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "bandwidth and multisign P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "3fe2e6a3314a3529db4c3a160fc055d2b41d7a82849c02c86c8ae4c1d33d48a6",
+          "fee": "1334000",
+          "packingFee": "334000",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98665999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "334000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98665999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "66800",
+        "voterReward": "267200"
+      }
+    },
+    {
+      "name": "bandwidth multisign memo P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "55c9df710f75ec5b7b91e5c5ff339a9973a9d4954ce1ce364fa0671df8efe66b",
+          "fee": "2337000",
+          "packingFee": "337000",
+          "netUsage": "0",
+          "netFee": "337000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97662999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "2000000",
+            "feePool": "337000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97662999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "2000000",
+        "feePool": "0",
+        "witnessAllowance": "67400",
+        "voterReward": "269600"
+      }
+    },
+    {
+      "name": "staked bandwidth and multisign P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "68606524d9df378672eb0674c4218abbcc79711cf6b2a27f926c84281b0d575c",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "334",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "334",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "multisign insufficient balance P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account TDvSsdrNM5eeXNL3czpa6AxLDHZA9nwe9K insufficient balance[1000000] to multiSign",
+          "state": {
+            "balance": "999999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "999999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "memo insufficient after multisign P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account TDvSsdrNM5eeXNL3czpa6AxLDHZA9nwe9K insufficient balance[1000000] to memo fee",
+          "state": {
+            "balance": "1999999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "1999999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "actuator fails after all fees P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "Validate TransferContract error, balance is not sufficient.",
+          "state": {
+            "balance": "100000000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "100000000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "new account fees excluded from pool P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "b26d7fef3ca39807dc8a5eef6a93e7433595c8beee8ec5a2cee97cd825f9c092",
+          "fee": "3100000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "100000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "96899999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "3100000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "96899999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "3100000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "vm success energy and bandwidth P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "8630965ef9fe4d77b14bf5e7b122dc6b0e91b4a294280970706cafcfe70ac768",
+          "fee": "4345600",
+          "packingFee": "2345600",
+          "netUsage": "0",
+          "netFee": "345000",
+          "energy": "20006",
+          "energyFee": "2000600",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "95654400",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "2000000",
+            "feePool": "2345600",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "95654400",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "2000000",
+        "feePool": "0",
+        "witnessAllowance": "469120",
+        "voterReward": "1876480"
+      }
+    },
+    {
+      "name": "vm revert still pools energy P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "ba247900aa375d4320ab72fb24fd2416f2755f8216a1cbb76067aa01a23c87bc",
+          "fee": "1342600",
+          "packingFee": "342600",
+          "netUsage": "0",
+          "netFee": "342000",
+          "energy": "6",
+          "energyFee": "600",
+          "result": "REVERT",
+          "message": "REVERT opcode executed",
+          "state": {
+            "balance": "98657400",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "1000000",
+            "feePool": "342600",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98657400",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "68520",
+        "voterReward": "274080"
+      }
+    },
+    {
+      "name": "vm out of energy still pools fees P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "2ec77255109a53b77381c2b8cd503ef992bfe21f8b3355d07fc6b5e7849d0270",
+          "fee": "1350000",
+          "packingFee": "350000",
+          "netUsage": "0",
+          "netFee": "340000",
+          "energy": "100",
+          "energyFee": "10000",
+          "result": "OUT_OF_ENERGY",
+          "message": "Not enough energy for 'SSTORE' operation executing: curInvokeEnergyLimit[100], curOpEnergy[20000], usedEnergy[6]",
+          "state": {
+            "balance": "98650000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "1000000",
+            "feePool": "350000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98650000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "70000",
+        "voterReward": "280000"
+      }
+    },
+    {
+      "name": "protocol timeout energy excluded P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "c75e99a5e0f77a53e6d1ce5685817bc8a914047cdb53821aead65baa497c17c2",
+          "fee": "11357000",
+          "packingFee": "357000",
+          "netUsage": "0",
+          "netFee": "357000",
+          "energy": "100000",
+          "energyFee": "10000000",
+          "result": "OUT_OF_TIME",
+          "message": "CPU timeout for contract hash fields",
+          "state": {
+            "balance": "88643000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "11000000",
+            "feePool": "357000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "88643000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "11000000",
+        "feePool": "0",
+        "witnessAllowance": "71400",
+        "voterReward": "285600"
+      }
+    },
+    {
+      "name": "two transactions pool before reward P97=0 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "88a3f8fd1cf55461b148ac36a6f5b34f20b6f1e1195d5811a2e3e44151fc77e4",
+          "fee": "1334000",
+          "packingFee": "334000",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98665999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "334000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        },
+        {
+          "accepted": true,
+          "txID": "7a59c0451318019ad426d191654a54fa29f334118182d388d7862b3b9a074ad7",
+          "fee": "1334000",
+          "packingFee": "334000",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97331998",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "2",
+            "burned": "2000000",
+            "feePool": "668000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97331998",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "2",
+        "burned": "2000000",
+        "feePool": "0",
+        "witnessAllowance": "133600",
+        "voterReward": "534400"
+      }
+    },
+    {
+      "name": "single active signature P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "ceb8543c3b3ddf7960eb0cb27049eace60109552fb7ed9c946003bbe1f65b4c9",
+          "fee": "0",
+          "packingFee": "0",
+          "netUsage": "267",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "99999999",
+            "netUsage": "0",
+            "freeNetUsage": "267",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "99999999",
+        "netUsage": "0",
+        "freeNetUsage": "267",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "two active signatures P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "42da2f2a3c7e1d1e3b9bdbec4eae081df035111a68f724ef8a37e3973f193424",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "334",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "334",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "three signatures charge once P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "7f21461615169905cb8d78a94d2d10472771a0f4e4cba033000f6460ead6d8aa",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "401",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "401",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "401",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "two owner signatures P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "74d4b7aa16be9b35c1f4a86e39c1ee2253ebc68b1725255c0a121e74a11e582c",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "332",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "332",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "332",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "zero multisign fee P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "09f21bf5861be0d2142a9480624e97472ccaf35d97b6a8098049d48ae7277432",
+          "fee": "0",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "99999999",
+            "netUsage": "0",
+            "freeNetUsage": "334",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "99999999",
+        "netUsage": "0",
+        "freeNetUsage": "334",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "multisign and memo burn P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "4b95766785e921cd49220f208ecffb66479cf29716e4f4117f775cf33e2dffb6",
+          "fee": "2000000",
+          "packingFee": "0",
+          "netUsage": "337",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97999999",
+            "netUsage": "0",
+            "freeNetUsage": "337",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "2000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97999999",
+        "netUsage": "0",
+        "freeNetUsage": "337",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "2000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "bandwidth and multisign P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "c4d1134092b526c4b51c63470a1d26274ab8c47d9894244d0a39758d8acfa3f8",
+          "fee": "1334000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98665999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1334000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98665999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1334000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "bandwidth multisign memo P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "146093ea42d84595525509b5d1039642c8d67773031960e99a5eef3df5c3607b",
+          "fee": "2337000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "337000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97662999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "2337000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97662999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "2337000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "staked bandwidth and multisign P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "b0219f4888a6400aebd06b4f4402b5307b8852d7b3e965916941335368e064d0",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "334",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "334",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "multisign insufficient balance P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account TDvSsdrNM5eeXNL3czpa6AxLDHZA9nwe9K insufficient balance[1000000] to multiSign",
+          "state": {
+            "balance": "999999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "999999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "memo insufficient after multisign P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account TDvSsdrNM5eeXNL3czpa6AxLDHZA9nwe9K insufficient balance[1000000] to memo fee",
+          "state": {
+            "balance": "1999999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "1999999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "actuator fails after all fees P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "Validate TransferContract error, balance is not sufficient.",
+          "state": {
+            "balance": "100000000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "100000000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "new account fees excluded from pool P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "1d40e083ae0514f1e5d8a8e93dd82193e6abe05022c96ed40a5d63ba40d42d22",
+          "fee": "3100000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "100000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "96899999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "3100000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "96899999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "3100000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "vm success energy and bandwidth P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "7b4e9eba7d53745549c488ce89bd44f05022758308e3deb43360a793373d968d",
+          "fee": "4345600",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "345000",
+          "energy": "20006",
+          "energyFee": "2000600",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "95654400",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "4345600",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "95654400",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "4345600",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "vm revert still pools energy P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "22112d998dd77f2b33eff738f92121276843fe4f7df6ac2992c32257a2b45715",
+          "fee": "1342600",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "342000",
+          "energy": "6",
+          "energyFee": "600",
+          "result": "REVERT",
+          "message": "REVERT opcode executed",
+          "state": {
+            "balance": "98657400",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "1342600",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98657400",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "1342600",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "vm out of energy still pools fees P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "297486259e4ea8f4b733fa24561351972a98ebecb407d88eebae72c5a23ab1bc",
+          "fee": "1350000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "340000",
+          "energy": "100",
+          "energyFee": "10000",
+          "result": "OUT_OF_ENERGY",
+          "message": "Not enough energy for 'SSTORE' operation executing: curInvokeEnergyLimit[100], curOpEnergy[20000], usedEnergy[6]",
+          "state": {
+            "balance": "98650000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "1350000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98650000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "1350000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "protocol timeout energy excluded P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "76ddc4fe7536a6853e56344cb07b7f84a767a719fe1dc276e425b9dc96e92902",
+          "fee": "11357000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "357000",
+          "energy": "100000",
+          "energyFee": "10000000",
+          "result": "OUT_OF_TIME",
+          "message": "CPU timeout for contract hash fields",
+          "state": {
+            "balance": "88643000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "11357000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "88643000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "11357000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "two transactions pool before reward P97=1 pool=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "c69ea895d8541adce522146af0d17d233e533a6a57a4d8878b8d08ad22dde518",
+          "fee": "1334000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98665999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1334000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        },
+        {
+          "accepted": true,
+          "txID": "0e0391d289b95385a99dfe0abc2faba9d136fe6405b92fb01f037df2da1560ea",
+          "fee": "1334000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97331998",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "2",
+            "burned": "2668000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97331998",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "2",
+        "burned": "2668000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "single active signature P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "7383c9754468c4ecfb944312c4dd0dd3a0c27382c69c68909c44eabd685f0fcd",
+          "fee": "0",
+          "packingFee": "0",
+          "netUsage": "267",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "99999999",
+            "netUsage": "0",
+            "freeNetUsage": "267",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "99999999",
+        "netUsage": "0",
+        "freeNetUsage": "267",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "two active signatures P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "007c3eb0d7982713c1607c4c95acbd1589e256e5eed70695e05697c8e2fd83a4",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "334",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "334",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "three signatures charge once P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "f8a2bdfb74534afb71b6c93ea05fc5e335d3cb0985913f34afc021811ea15fcd",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "401",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "401",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "401",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "two owner signatures P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "53eff3e1252eed0bb2da8dcb26bdaa77577733d484b4b99e03045dd58143aa58",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "332",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "332",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "332",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "zero multisign fee P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "203e529e6d07d4c675395efe0d4b03dd888007fd9ba422f3cbf2f50580831b8d",
+          "fee": "0",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "99999999",
+            "netUsage": "0",
+            "freeNetUsage": "334",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "99999999",
+        "netUsage": "0",
+        "freeNetUsage": "334",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "multisign and memo burn P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "bf4f990485870c7996bbc8d9d09ac3941e43f7e5ade6877905353c92418daa41",
+          "fee": "2000000",
+          "packingFee": "0",
+          "netUsage": "337",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97999999",
+            "netUsage": "0",
+            "freeNetUsage": "337",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "2000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97999999",
+        "netUsage": "0",
+        "freeNetUsage": "337",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "2000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "bandwidth and multisign P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "63b8f1c4eca0f24696b9df57807e7c411540c969cfcfd2d92e8596d5d3bf3bcc",
+          "fee": "1334000",
+          "packingFee": "334000",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98665999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "334000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98665999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "66800",
+        "voterReward": "267200"
+      }
+    },
+    {
+      "name": "bandwidth multisign memo P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "b0dede07aeb6b82b0ffed754fd7f1075ecb9c216da6719da3f1e7858454a3f5b",
+          "fee": "2337000",
+          "packingFee": "337000",
+          "netUsage": "0",
+          "netFee": "337000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97662999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "2000000",
+            "feePool": "337000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97662999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "2000000",
+        "feePool": "0",
+        "witnessAllowance": "67400",
+        "voterReward": "269600"
+      }
+    },
+    {
+      "name": "staked bandwidth and multisign P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "7d6078366e1662904bcd342a8f08e503083b6bab3cb9042101a691d89368de49",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "334",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "334",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "multisign insufficient balance P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account TDvSsdrNM5eeXNL3czpa6AxLDHZA9nwe9K insufficient balance[1000000] to multiSign",
+          "state": {
+            "balance": "999999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "999999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "memo insufficient after multisign P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "AccountResourceInsufficientException",
+          "message": "account TDvSsdrNM5eeXNL3czpa6AxLDHZA9nwe9K insufficient balance[1000000] to memo fee",
+          "state": {
+            "balance": "1999999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "1999999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "actuator fails after all fees P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": false,
+          "error": "ContractValidateException",
+          "message": "Validate TransferContract error, balance is not sufficient.",
+          "state": {
+            "balance": "100000000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "0",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "100000000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "new account fees excluded from pool P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "12e9ddb3459ad38ee597f2c8015187caaa3fd52503515ffe59d6d733aedbaab4",
+          "fee": "3100000",
+          "packingFee": "0",
+          "netUsage": "0",
+          "netFee": "100000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "96899999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "3100000",
+            "feePool": "0",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "96899999",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "3100000",
+        "feePool": "0",
+        "witnessAllowance": "0",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "vm success energy and bandwidth P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "727c55ca852db625d5d3a96ce97d60e204810864cfea55fdc6b4c5b727f35da1",
+          "fee": "4345600",
+          "packingFee": "2345600",
+          "netUsage": "0",
+          "netFee": "345000",
+          "energy": "20006",
+          "energyFee": "2000600",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "95654400",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "2000000",
+            "feePool": "2345600",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "95654400",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "2000000",
+        "feePool": "0",
+        "witnessAllowance": "469120",
+        "voterReward": "1876480"
+      }
+    },
+    {
+      "name": "vm revert still pools energy P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "08e5c090cd7289c3f253eb1026a66e2584e131e5a02f70c9495b733979396ed4",
+          "fee": "1342600",
+          "packingFee": "342600",
+          "netUsage": "0",
+          "netFee": "342000",
+          "energy": "6",
+          "energyFee": "600",
+          "result": "REVERT",
+          "message": "REVERT opcode executed",
+          "state": {
+            "balance": "98657400",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "1000000",
+            "feePool": "342600",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98657400",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "68520",
+        "voterReward": "274080"
+      }
+    },
+    {
+      "name": "vm out of energy still pools fees P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "993df4618d6888b18417810581dbdc6aae4775de4e728fbc3acca99af555813e",
+          "fee": "1350000",
+          "packingFee": "350000",
+          "netUsage": "0",
+          "netFee": "340000",
+          "energy": "100",
+          "energyFee": "10000",
+          "result": "OUT_OF_ENERGY",
+          "message": "Not enough energy for 'SSTORE' operation executing: curInvokeEnergyLimit[100], curOpEnergy[20000], usedEnergy[6]",
+          "state": {
+            "balance": "98650000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "1000000",
+            "feePool": "350000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98650000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "70000",
+        "voterReward": "280000"
+      }
+    },
+    {
+      "name": "protocol timeout energy excluded P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "bdd4c5a9c46f160f703218ae1062a5f921f02e859bce745fd78ac015c0ee6d38",
+          "fee": "11357000",
+          "packingFee": "357000",
+          "netUsage": "0",
+          "netFee": "357000",
+          "energy": "100000",
+          "energyFee": "10000000",
+          "result": "OUT_OF_TIME",
+          "message": "CPU timeout for contract hash fields",
+          "state": {
+            "balance": "88643000",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "0",
+            "burned": "11000000",
+            "feePool": "357000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "88643000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "11000000",
+        "feePool": "0",
+        "witnessAllowance": "71400",
+        "voterReward": "285600"
+      }
+    },
+    {
+      "name": "two transactions pool before reward P97=1 pool=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "22a450b2e6d62f35e61a78678257c2f4847794a8467698ae88ece900004ed606",
+          "fee": "1334000",
+          "packingFee": "334000",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98665999",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "334000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        },
+        {
+          "accepted": true,
+          "txID": "a27f1cdc031c3c70256931233ec2fc5d241570a1489924b3dc217453f3d01a2b",
+          "fee": "1334000",
+          "packingFee": "334000",
+          "netUsage": "0",
+          "netFee": "334000",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "97331998",
+            "netUsage": "0",
+            "freeNetUsage": "0",
+            "energyUsage": "0",
+            "receiverBalance": "2",
+            "burned": "2000000",
+            "feePool": "668000",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "97331998",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "2",
+        "burned": "2000000",
+        "feePool": "0",
+        "witnessAllowance": "133600",
+        "voterReward": "534400"
+      }
+    },
+    {
+      "name": "existing pool payout delegation=0",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "27024c304f4da4cf6d8056aafe5fba99cd195744cc27f626313c8798d38719bc",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "334",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "1000007",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "334",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "1000007",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "empty block pool payout delegation=0",
+      "transactions": [],
+      "afterReward": {
+        "balance": "100000000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "1000007",
+        "voterReward": "0"
+      }
+    },
+    {
+      "name": "existing pool payout delegation=1",
+      "transactions": [
+        {
+          "accepted": true,
+          "txID": "f0deafdf5d3c057f4146d76c5566d55b8f481faeaa1846e8a3c3fd9e8068bf63",
+          "fee": "1000000",
+          "packingFee": "0",
+          "netUsage": "334",
+          "netFee": "0",
+          "energy": "0",
+          "energyFee": "0",
+          "result": "SUCCESS",
+          "message": "",
+          "state": {
+            "balance": "98999999",
+            "netUsage": "0",
+            "freeNetUsage": "334",
+            "energyUsage": "0",
+            "receiverBalance": "1",
+            "burned": "1000000",
+            "feePool": "1000007",
+            "witnessAllowance": "0",
+            "voterReward": "0"
+          }
+        }
+      ],
+      "afterReward": {
+        "balance": "98999999",
+        "netUsage": "0",
+        "freeNetUsage": "334",
+        "energyUsage": "0",
+        "receiverBalance": "1",
+        "burned": "1000000",
+        "feePool": "0",
+        "witnessAllowance": "200001",
+        "voterReward": "800006"
+      }
+    },
+    {
+      "name": "empty block pool payout delegation=1",
+      "transactions": [],
+      "afterReward": {
+        "balance": "100000000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyUsage": "0",
+        "receiverBalance": "0",
+        "burned": "0",
+        "feePool": "0",
+        "witnessAllowance": "200001",
+        "voterReward": "800006"
+      }
+    }
+  ]
+}

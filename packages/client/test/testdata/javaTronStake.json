@@ -1,0 +1,5205 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "timestampMs": 1800000000000,
+    "balance": "1000000000",
+    "energyFee": 100,
+    "transactionFee": 1000,
+    "freeNetLimit": 600,
+    "totalNetLimit": 100000,
+    "totalEnergyLimit": 100000,
+    "totalNetWeight": "100",
+    "totalEnergyWeight": "100",
+    "unfreezeDelayDays": 14,
+    "allowCancelAllUnfreezeV2": 1,
+    "maxDelegateLockPeriod": 864000,
+    "allowDelegateResource": 1,
+    "allowNewResourceModel": 0,
+    "allowChangeDelegation": 1,
+    "allowBlackHoleOptimization": 1,
+    "forkVersion": "4.8.2.3",
+    "allowHardenResourceCalculation": "per case",
+    "scope": "Real signed native staking transactions through Manager.processTransaction and actual actuator validation/execution. Resource-usage and legacy receiver entries explicitly seeded between transactions. Synthetic block references; no consensus/governance/reward voting/physical roots."
+  },
+  "context": {
+    "owner": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+    "receiver": "412b5ad5c4795c026514f8317c7a215e218dccd6cf"
+  },
+  "provenance": {
+    "reference": {
+      "repository": "https://github.com/tronprotocol/java-tron",
+      "tag": "GreatVoyage-v4.8.2.3",
+      "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+    },
+    "platform": "linux/arm64",
+    "image": "eclipse-temurin@sha256:76751c16a2a07ec0960e659a2603491f8c79d95592173f6c0df8bf8ebab257cc",
+    "javaVersion": "17.0.21+9",
+    "gradleVersion": "7.6.4",
+    "sourceArchiveSha256": "e54f66da7331c0af521941a7627f9898d1111cb66f534df09355d973f48078c1",
+    "sourceFileCount": 1566,
+    "sourceDigestAlgorithm": "sha256 of sorted archive-relative UTF-8 paths, NUL, raw sha256(file), over java/gradle/properties/proto files",
+    "sourceSha256": "d92a1ae2bf9aff978ab6cb90e564ad130bed836d96b5a041d4474261e886d61c",
+    "collectorSha256": "a38d3dae298a3bf29ae119bfcfca0f5e240af71ecd9369ba1c55919c007e7b80",
+    "runnerSha256": "f61367c691098c1b8bd663da3a981770e0f93087e73711e0a32443f3be5ea3cf",
+    "inputGeneratorSha256": "dd71be68df6c6736f531c1757abcbd7a32785f03adf3501ab4da1ce60683ff6b",
+    "gradleInitSha256": "7b0c39e373c28cbc9d16da3ef84ddb9a109044f32cf208b45395960d80a82447",
+    "gradleDistributionSha256": "bed1da33cca0f557ab13691c77f38bb67388119e4794d113e051039b80af9bb1",
+    "gradleVerificationSha256": "65ebe544c1c8140b756b5ebc9f19032a08d1e72db34d52ae36a465e5e2ffb965",
+    "inputSha256": "9b58452cc38fbaf9d88d5a789fceb02e9d34be88870a5c734aa4396e89abb872",
+    "capturedOutputSha256": "5412f8e426cda5d51eac64032b3b20b07cd5c472eeef8991a7857c1aa7840b37",
+    "reports": {
+      "TEST-org.tron.core.db.TvmjsStakeCaptureTest.xml": "fdc0fc6ec3c4096715aac575aad0da5382e3011bbcee60dd2f6f06ceff17899f"
+    },
+    "scope": "Real signed native staking transactions through Manager.processTransaction and actual actuator validation/execution. Resource-usage and legacy receiver entries explicitly seeded between transactions. Synthetic block references; no consensus/governance/reward voting/physical roots."
+  },
+  "cases": [
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "250",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "ba60735a8dc28974e218915fa80aa456164242243910602c529be12410a62038",
+          "state": {
+            "owner": {
+              "balance": "998999999",
+              "frozenNet": "1000001",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "250",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "101",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "250",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "dd5242284956a364ee502d0105d454709bac44224a3c18711813911e64ac63a6",
+          "state": {
+            "owner": {
+              "balance": "997999998",
+              "frozenNet": "2000002",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "250",
+              "energyUsage": "0",
+              "freeNetUsage": "250",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "102",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": false,
+          "message": "frozenBalance must be greater than or equal to 1 TRX",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997999998",
+              "frozenNet": "2000002",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "250",
+              "energyUsage": "0",
+              "freeNetUsage": "250",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "102",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "fractional freeze weights BANDWIDTH P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "29e0e7c0b2333a996fd252b8d7579e50955cc23f66ecbaa10f120ad57d07af16",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "30000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "276",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "78b3a99701e4a2fafa33a3ecdbd0e7c6900f18e3b6b3cda078f78d4a36951106",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "20000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "276",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "20000000",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "20000000",
+                "energy": "0",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "278",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "121fc33683d07f8a9d8784ce72db7ccd27b9771d2e3cedebd8a6207de074ecc2",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "20000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "10000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "2028",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "16373965",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "10000000",
+              "acquiredEnergy": "0",
+              "netUsage": "1250",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "14400000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "10000000",
+                "energy": "0",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "278",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "d28f95a45f4331c98f7a6c2f0105b00deb0039b369b6f4c6c1efe4c90cad75eb",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "30000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "3556",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "16651520",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "14400000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "undelegate partial and full usage BANDWIDTH P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "29e0e7c0b2333a996fd252b8d7579e50955cc23f66ecbaa10f120ad57d07af16",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "30000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "276",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "78b3a99701e4a2fafa33a3ecdbd0e7c6900f18e3b6b3cda078f78d4a36951106",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "20000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "276",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "20000000",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "20000000",
+                "energy": "0",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "278",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "121fc33683d07f8a9d8784ce72db7ccd27b9771d2e3cedebd8a6207de074ecc2",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "20000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "10000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "1778",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "16651519",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "10000000",
+              "acquiredEnergy": "0",
+              "netUsage": "1500",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "14400000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "135",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "10000000",
+                "energy": "0",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        }
+      ],
+      "name": "mixed legacy receiver usage BANDWIDTH P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "65ad96c4cf5c0ffc3a8dab105964d909135fb0c08303791334b4cf36c7ecd21e",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "3000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "103",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "d2d53a9eb7800e5a0bfe6c4931f4e2b44390ca22fe1f18480e0841074685d6ba",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "2000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "1000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "279",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "1000000",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "103",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "1000000",
+                "energy": "0",
+                "expireBandwidthMs": "1800000030000",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": false,
+          "message": "insufficient delegatedFrozenBalance(BANDWIDTH), request=1000000, unlock_balance=0",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "2000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "1000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "279",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "1000000",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "103",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "1000000",
+                "energy": "0",
+                "expireBandwidthMs": "1800000030000",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": false,
+          "message": "insufficient delegatedFrozenBalance(BANDWIDTH), request=1000000, unlock_balance=0",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "2000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "1000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "279",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "1000000",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "103",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "1000000",
+                "energy": "0",
+                "expireBandwidthMs": "1800000030000",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "277",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "79cf544dab22a42ff12bc64669063ce78061c84400ad575ea507883767c59b52",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "3000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "555",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28794991",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "103",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "locked boundary BANDWIDTH P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "ffa6e49f340e88b9770030e7b654f626d05259d3edd1de41c1db23efb941e778",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "110",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9e859ade3aeb385e6cd0a81df2cc7868129dc3f1fdccd40626c4b40b8bfff300",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "252",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "6c6063b0d652a659521fbab7fb16c3c1cc7405c86b85128b44287fcd3579c417",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "6999999",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "504",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                },
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "1000001",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "106",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "250",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "2bbf777523f871f4a8aed8b845988ea7e9b36e876456043e13909c67b626bd55",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "754",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "110",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "cancel pending unfreeze BANDWIDTH P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "ffa6e49f340e88b9770030e7b654f626d05259d3edd1de41c1db23efb941e778",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "110",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9e859ade3aeb385e6cd0a81df2cc7868129dc3f1fdccd40626c4b40b8bfff300",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "252",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": false,
+          "message": "no unFreeze balance to withdraw ",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "252",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "2000000",
+          "txID": "37a3589ca6ba352298af6cc34663d74065e708546158b03609d0d652964639f4",
+          "state": {
+            "owner": {
+              "balance": "992000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "253",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "withdraw matured unfreeze BANDWIDTH P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "ffa6e49f340e88b9770030e7b654f626d05259d3edd1de41c1db23efb941e778",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "110",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9e859ade3aeb385e6cd0a81df2cc7868129dc3f1fdccd40626c4b40b8bfff300",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "252",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "a3c1bf628e76a2194395a7fa13807c420babb1bf6f4c8f1965333f884afe6539",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "5000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "253",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                },
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "3000000",
+                  "expireMs": "1801814400000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "105",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "250",
+          "netFee": "0",
+          "withdrawn": "2000000",
+          "txID": "367ead07c3e9f177ad91a214c1c88ee87f1c73c1fa0713bc0e0585df8cfa98a0",
+          "state": {
+            "owner": {
+              "balance": "992000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "250",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "cancel mixed matured and pending BANDWIDTH P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "dcb369f4dc55f4b677573fe66b296f13c856ce03b9619d6a1d54b456699b1cac",
+          "state": {
+            "owner": {
+              "balance": "998999999",
+              "frozenNet": "0",
+              "frozenEnergy": "1000001",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "252",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "101",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "5a8dbd4add016525d93041ad1b2131427c60d712b964a2d6d5bb91e3b4947008",
+          "state": {
+            "owner": {
+              "balance": "997999998",
+              "frozenNet": "0",
+              "frozenEnergy": "2000002",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "504",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "102",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": false,
+          "message": "frozenBalance must be greater than or equal to 1 TRX",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997999998",
+              "frozenNet": "0",
+              "frozenEnergy": "2000002",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "504",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "102",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "fractional freeze weights ENERGY P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9dc45eb92d9d2f26c138e1027434e9e9b969e8f3c3ef435a7de9e1d0f94fb457",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "30000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "278",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "56ca75a8dacabc446198c3781cfd2dee0fa403f0df671e0d8806a303aa213206",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "20000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "531",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "20000000",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "0",
+                "energy": "20000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "280",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "30bcbfdf92b3e5be0ba17fdbfc96be914ac01a219af4a21cedb444c14cc08937",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "20000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "10000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "1750",
+              "freeNetUsage": "545",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "10000000",
+              "netUsage": "0",
+              "energyUsage": "1250",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "0",
+                "energy": "10000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "280000",
+          "netUsage": "0",
+          "netFee": "280000",
+          "withdrawn": "0",
+          "txID": "b4c4a2634c9c50dccf837b3932237389c414cac549b57fb67ab1578dd08e9be5",
+          "state": {
+            "owner": {
+              "balance": "969720000",
+              "frozenNet": "0",
+              "frozenEnergy": "30000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "3000",
+              "freeNetUsage": "545",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "undelegate partial and full usage ENERGY P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9dc45eb92d9d2f26c138e1027434e9e9b969e8f3c3ef435a7de9e1d0f94fb457",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "30000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "278",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "56ca75a8dacabc446198c3781cfd2dee0fa403f0df671e0d8806a303aa213206",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "20000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "531",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "20000000",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "0",
+                "energy": "20000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "280",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "30bcbfdf92b3e5be0ba17fdbfc96be914ac01a219af4a21cedb444c14cc08937",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "20000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "10000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "1500",
+              "freeNetUsage": "545",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "10000000",
+              "netUsage": "0",
+              "energyUsage": "1500",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "135",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "0",
+                "energy": "10000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        }
+      ],
+      "name": "mixed legacy receiver usage ENERGY P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "0444041a6a02b91ad994bc026fb13e4df53e00b9ee7c85dfddcc391a10485af6",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "0",
+              "frozenEnergy": "3000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "103",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "281",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "7b217d40c194ff04fb562874a8359d1e87ff530ac7b62a8653afd629907cdabf",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "0",
+              "frozenEnergy": "2000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "1000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "534",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "1000000",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "103",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "0",
+                "energy": "1000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "1800000030000"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": false,
+          "message": "insufficient delegateFrozenBalance(Energy), request=1000000, unlock_balance=0",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "0",
+              "frozenEnergy": "2000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "1000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "534",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "1000000",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "103",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "0",
+                "energy": "1000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "1800000030000"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": false,
+          "message": "insufficient delegateFrozenBalance(Energy), request=1000000, unlock_balance=0",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "0",
+              "frozenEnergy": "2000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "1000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "534",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "1000000",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "103",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "0",
+                "energy": "1000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "1800000030000"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "279000",
+          "netUsage": "0",
+          "netFee": "279000",
+          "withdrawn": "0",
+          "txID": "e20d168e34feed26b25f6136d37edb74658f53ce6f4d0cde04bd67a840736150",
+          "state": {
+            "owner": {
+              "balance": "996721000",
+              "frozenNet": "0",
+              "frozenEnergy": "3000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "534",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "103",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "locked boundary ENERGY P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9d5d5572bbc4e02c6c05e8fc7056c0d60c0063a797dc290ce03135ea97bba946",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "110",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "254",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "c9d629a7836aed65cf24a95f9c81846f4c1d3c7c76ce91bc7886649227860331",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "254000",
+          "netUsage": "0",
+          "netFee": "254000",
+          "withdrawn": "0",
+          "txID": "864c3aafe389079052df213994e91f91c732a92edee3bf1fb6ee08097135ea85",
+          "state": {
+            "owner": {
+              "balance": "989746000",
+              "frozenNet": "0",
+              "frozenEnergy": "6999999",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                },
+                {
+                  "resource": "ENERGY",
+                  "amount": "1000001",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "106",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "250000",
+          "netUsage": "0",
+          "netFee": "250000",
+          "withdrawn": "0",
+          "txID": "2bbf777523f871f4a8aed8b845988ea7e9b36e876456043e13909c67b626bd55",
+          "state": {
+            "owner": {
+              "balance": "989496000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "110",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "cancel pending unfreeze ENERGY P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9d5d5572bbc4e02c6c05e8fc7056c0d60c0063a797dc290ce03135ea97bba946",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "110",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "254",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "c9d629a7836aed65cf24a95f9c81846f4c1d3c7c76ce91bc7886649227860331",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": false,
+          "message": "no unFreeze balance to withdraw ",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "2000000",
+          "txID": "37a3589ca6ba352298af6cc34663d74065e708546158b03609d0d652964639f4",
+          "state": {
+            "owner": {
+              "balance": "992000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "withdraw matured unfreeze ENERGY P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9d5d5572bbc4e02c6c05e8fc7056c0d60c0063a797dc290ce03135ea97bba946",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "110",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "254",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "c9d629a7836aed65cf24a95f9c81846f4c1d3c7c76ce91bc7886649227860331",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "255",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "b67e97b74d5848d947ca392ff28e69b5c1499145c174defcf18aa6ebae5e42f1",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "5000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "255",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                },
+                {
+                  "resource": "ENERGY",
+                  "amount": "3000000",
+                  "expireMs": "1801814400000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "105",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "250",
+          "netFee": "0",
+          "withdrawn": "2000000",
+          "txID": "367ead07c3e9f177ad91a214c1c88ee87f1c73c1fa0713bc0e0585df8cfa98a0",
+          "state": {
+            "owner": {
+              "balance": "992000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "250",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "cancel mixed matured and pending ENERGY P97=0"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "250",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "ba60735a8dc28974e218915fa80aa456164242243910602c529be12410a62038",
+          "state": {
+            "owner": {
+              "balance": "998999999",
+              "frozenNet": "1000001",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "250",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "101",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "250",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "dd5242284956a364ee502d0105d454709bac44224a3c18711813911e64ac63a6",
+          "state": {
+            "owner": {
+              "balance": "997999998",
+              "frozenNet": "2000002",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "250",
+              "energyUsage": "0",
+              "freeNetUsage": "250",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "102",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": false,
+          "message": "frozenBalance must be greater than or equal to 1 TRX",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997999998",
+              "frozenNet": "2000002",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "250",
+              "energyUsage": "0",
+              "freeNetUsage": "250",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "102",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "fractional freeze weights BANDWIDTH P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "29e0e7c0b2333a996fd252b8d7579e50955cc23f66ecbaa10f120ad57d07af16",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "30000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "276",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "78b3a99701e4a2fafa33a3ecdbd0e7c6900f18e3b6b3cda078f78d4a36951106",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "20000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "276",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "20000000",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "20000000",
+                "energy": "0",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "278",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "121fc33683d07f8a9d8784ce72db7ccd27b9771d2e3cedebd8a6207de074ecc2",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "20000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "10000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "2028",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "16373965",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "10000000",
+              "acquiredEnergy": "0",
+              "netUsage": "1250",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "14400000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "10000000",
+                "energy": "0",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "278",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "d28f95a45f4331c98f7a6c2f0105b00deb0039b369b6f4c6c1efe4c90cad75eb",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "30000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "3556",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "16651520",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "14400000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "undelegate partial and full usage BANDWIDTH P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "29e0e7c0b2333a996fd252b8d7579e50955cc23f66ecbaa10f120ad57d07af16",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "30000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "276",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "78b3a99701e4a2fafa33a3ecdbd0e7c6900f18e3b6b3cda078f78d4a36951106",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "20000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "276",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "20000000",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "130",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "20000000",
+                "energy": "0",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "278",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "121fc33683d07f8a9d8784ce72db7ccd27b9771d2e3cedebd8a6207de074ecc2",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "20000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "10000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "1778",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "16651519",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "10000000",
+              "acquiredEnergy": "0",
+              "netUsage": "1500",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "14400000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "135",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "10000000",
+                "energy": "0",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        }
+      ],
+      "name": "mixed legacy receiver usage BANDWIDTH P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "65ad96c4cf5c0ffc3a8dab105964d909135fb0c08303791334b4cf36c7ecd21e",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "3000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "103",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "279",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "d2d53a9eb7800e5a0bfe6c4931f4e2b44390ca22fe1f18480e0841074685d6ba",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "2000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "1000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "279",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "1000000",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "103",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "1000000",
+                "energy": "0",
+                "expireBandwidthMs": "1800000030000",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": false,
+          "message": "insufficient delegatedFrozenBalance(BANDWIDTH), request=1000000, unlock_balance=0",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "2000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "1000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "279",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "1000000",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "103",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "1000000",
+                "energy": "0",
+                "expireBandwidthMs": "1800000030000",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": false,
+          "message": "insufficient delegatedFrozenBalance(BANDWIDTH), request=1000000, unlock_balance=0",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "2000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "1000000",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "279",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "1000000",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "103",
+            "energyWeight": "100",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "1000000",
+                "energy": "0",
+                "expireBandwidthMs": "1800000030000",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "277",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "79cf544dab22a42ff12bc64669063ce78061c84400ad575ea507883767c59b52",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "3000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "555",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28794991",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "103",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "locked boundary BANDWIDTH P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "ffa6e49f340e88b9770030e7b654f626d05259d3edd1de41c1db23efb941e778",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "110",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9e859ade3aeb385e6cd0a81df2cc7868129dc3f1fdccd40626c4b40b8bfff300",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "252",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "6c6063b0d652a659521fbab7fb16c3c1cc7405c86b85128b44287fcd3579c417",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "6999999",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "504",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                },
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "1000001",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "106",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "250",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "2bbf777523f871f4a8aed8b845988ea7e9b36e876456043e13909c67b626bd55",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "754",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "110",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "cancel pending unfreeze BANDWIDTH P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "ffa6e49f340e88b9770030e7b654f626d05259d3edd1de41c1db23efb941e778",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "110",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9e859ade3aeb385e6cd0a81df2cc7868129dc3f1fdccd40626c4b40b8bfff300",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "252",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": false,
+          "message": "no unFreeze balance to withdraw ",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "252",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "2000000",
+          "txID": "37a3589ca6ba352298af6cc34663d74065e708546158b03609d0d652964639f4",
+          "state": {
+            "owner": {
+              "balance": "992000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "253",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "withdraw matured unfreeze BANDWIDTH P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "251",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "ffa6e49f340e88b9770030e7b654f626d05259d3edd1de41c1db23efb941e778",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "10000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "110",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9e859ade3aeb385e6cd0a81df2cc7868129dc3f1fdccd40626c4b40b8bfff300",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "252",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "a3c1bf628e76a2194395a7fa13807c420babb1bf6f4c8f1965333f884afe6539",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "5000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "253",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                },
+                {
+                  "resource": "BANDWIDTH",
+                  "amount": "3000000",
+                  "expireMs": "1801814400000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "105",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "250",
+          "netFee": "0",
+          "withdrawn": "2000000",
+          "txID": "367ead07c3e9f177ad91a214c1c88ee87f1c73c1fa0713bc0e0585df8cfa98a0",
+          "state": {
+            "owner": {
+              "balance": "992000000",
+              "frozenNet": "8000000",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "250",
+              "energyUsage": "0",
+              "freeNetUsage": "251",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "108",
+            "energyWeight": "100",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "cancel mixed matured and pending BANDWIDTH P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "dcb369f4dc55f4b677573fe66b296f13c856ce03b9619d6a1d54b456699b1cac",
+          "state": {
+            "owner": {
+              "balance": "998999999",
+              "frozenNet": "0",
+              "frozenEnergy": "1000001",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "252",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "101",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "252",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "5a8dbd4add016525d93041ad1b2131427c60d712b964a2d6d5bb91e3b4947008",
+          "state": {
+            "owner": {
+              "balance": "997999998",
+              "frozenNet": "0",
+              "frozenEnergy": "2000002",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "504",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "102",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": false,
+          "message": "frozenBalance must be greater than or equal to 1 TRX",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997999998",
+              "frozenNet": "0",
+              "frozenEnergy": "2000002",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "504",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "102",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "fractional freeze weights ENERGY P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9dc45eb92d9d2f26c138e1027434e9e9b969e8f3c3ef435a7de9e1d0f94fb457",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "30000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "278",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "56ca75a8dacabc446198c3781cfd2dee0fa403f0df671e0d8806a303aa213206",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "20000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "531",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "20000000",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "0",
+                "energy": "20000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "280",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "30bcbfdf92b3e5be0ba17fdbfc96be914ac01a219af4a21cedb444c14cc08937",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "20000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "10000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "1750",
+              "freeNetUsage": "545",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "10000000",
+              "netUsage": "0",
+              "energyUsage": "1250",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "0",
+                "energy": "10000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "280000",
+          "netUsage": "0",
+          "netFee": "280000",
+          "withdrawn": "0",
+          "txID": "b4c4a2634c9c50dccf837b3932237389c414cac549b57fb67ab1578dd08e9be5",
+          "state": {
+            "owner": {
+              "balance": "969720000",
+              "frozenNet": "0",
+              "frozenEnergy": "30000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "3000",
+              "freeNetUsage": "545",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "undelegate partial and full usage ENERGY P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9dc45eb92d9d2f26c138e1027434e9e9b969e8f3c3ef435a7de9e1d0f94fb457",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "30000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "278",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "56ca75a8dacabc446198c3781cfd2dee0fa403f0df671e0d8806a303aa213206",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "20000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "531",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "20000000",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "130",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "0",
+                "energy": "20000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "280",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "30bcbfdf92b3e5be0ba17fdbfc96be914ac01a219af4a21cedb444c14cc08937",
+          "state": {
+            "owner": {
+              "balance": "970000000",
+              "frozenNet": "0",
+              "frozenEnergy": "20000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "10000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "1500",
+              "freeNetUsage": "545",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "10000000",
+              "netUsage": "0",
+              "energyUsage": "1500",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "14400000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "135",
+            "delegations": [
+              {
+                "locked": false,
+                "bandwidth": "0",
+                "energy": "10000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "0"
+              }
+            ]
+          }
+        }
+      ],
+      "name": "mixed legacy receiver usage ENERGY P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "0444041a6a02b91ad994bc026fb13e4df53e00b9ee7c85dfddcc391a10485af6",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "0",
+              "frozenEnergy": "3000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "103",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "281",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "7b217d40c194ff04fb562874a8359d1e87ff530ac7b62a8653afd629907cdabf",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "0",
+              "frozenEnergy": "2000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "1000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "534",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "1000000",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "103",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "0",
+                "energy": "1000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "1800000030000"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": false,
+          "message": "insufficient delegateFrozenBalance(Energy), request=1000000, unlock_balance=0",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "0",
+              "frozenEnergy": "2000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "1000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "534",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "1000000",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "103",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "0",
+                "energy": "1000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "1800000030000"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": false,
+          "message": "insufficient delegateFrozenBalance(Energy), request=1000000, unlock_balance=0",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "997000000",
+              "frozenNet": "0",
+              "frozenEnergy": "2000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "1000000",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "534",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "1000000",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "103",
+            "delegations": [
+              {
+                "locked": true,
+                "bandwidth": "0",
+                "energy": "1000000",
+                "expireBandwidthMs": "0",
+                "expireEnergyMs": "1800000030000"
+              }
+            ]
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "279000",
+          "netUsage": "0",
+          "netFee": "279000",
+          "withdrawn": "0",
+          "txID": "e20d168e34feed26b25f6136d37edb74658f53ce6f4d0cde04bd67a840736150",
+          "state": {
+            "owner": {
+              "balance": "996721000",
+              "frozenNet": "0",
+              "frozenEnergy": "3000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "534",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "103",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "locked boundary ENERGY P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9d5d5572bbc4e02c6c05e8fc7056c0d60c0063a797dc290ce03135ea97bba946",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "110",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "254",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "c9d629a7836aed65cf24a95f9c81846f4c1d3c7c76ce91bc7886649227860331",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "254000",
+          "netUsage": "0",
+          "netFee": "254000",
+          "withdrawn": "0",
+          "txID": "864c3aafe389079052df213994e91f91c732a92edee3bf1fb6ee08097135ea85",
+          "state": {
+            "owner": {
+              "balance": "989746000",
+              "frozenNet": "0",
+              "frozenEnergy": "6999999",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                },
+                {
+                  "resource": "ENERGY",
+                  "amount": "1000001",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "106",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "250000",
+          "netUsage": "0",
+          "netFee": "250000",
+          "withdrawn": "0",
+          "txID": "2bbf777523f871f4a8aed8b845988ea7e9b36e876456043e13909c67b626bd55",
+          "state": {
+            "owner": {
+              "balance": "989496000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "110",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "cancel pending unfreeze ENERGY P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9d5d5572bbc4e02c6c05e8fc7056c0d60c0063a797dc290ce03135ea97bba946",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "110",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "254",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "c9d629a7836aed65cf24a95f9c81846f4c1d3c7c76ce91bc7886649227860331",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": false,
+          "message": "no unFreeze balance to withdraw ",
+          "errorClass": "ContractValidateException",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "2000000",
+          "txID": "37a3589ca6ba352298af6cc34663d74065e708546158b03609d0d652964639f4",
+          "state": {
+            "owner": {
+              "balance": "992000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "withdraw matured unfreeze ENERGY P97=1"
+    },
+    {
+      "transactions": [
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "253",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "9d5d5572bbc4e02c6c05e8fc7056c0d60c0063a797dc290ce03135ea97bba946",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "10000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "253",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "110",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "254",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "c9d629a7836aed65cf24a95f9c81846f4c1d3c7c76ce91bc7886649227860331",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "507",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "255",
+          "netFee": "0",
+          "withdrawn": "0",
+          "txID": "b67e97b74d5848d947ca392ff28e69b5c1499145c174defcf18aa6ebae5e42f1",
+          "state": {
+            "owner": {
+              "balance": "990000000",
+              "frozenNet": "0",
+              "frozenEnergy": "5000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "255",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": [
+                {
+                  "resource": "ENERGY",
+                  "amount": "2000000",
+                  "expireMs": "1801209600000"
+                },
+                {
+                  "resource": "ENERGY",
+                  "amount": "3000000",
+                  "expireMs": "1801814400000"
+                }
+              ]
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "105",
+            "delegations": []
+          }
+        },
+        {
+          "accepted": true,
+          "fee": "0",
+          "netUsage": "250",
+          "netFee": "0",
+          "withdrawn": "2000000",
+          "txID": "367ead07c3e9f177ad91a214c1c88ee87f1c73c1fa0713bc0e0585df8cfa98a0",
+          "state": {
+            "owner": {
+              "balance": "992000000",
+              "frozenNet": "0",
+              "frozenEnergy": "8000000",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "250",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "receiver": {
+              "balance": "1000000000",
+              "frozenNet": "0",
+              "frozenEnergy": "0",
+              "delegatedNet": "0",
+              "delegatedEnergy": "0",
+              "acquiredNet": "0",
+              "acquiredEnergy": "0",
+              "netUsage": "0",
+              "energyUsage": "0",
+              "freeNetUsage": "0",
+              "netWindow": "28800000",
+              "energyWindow": "28800000",
+              "pending": []
+            },
+            "netWeight": "100",
+            "energyWeight": "108",
+            "delegations": []
+          }
+        }
+      ],
+      "name": "cancel mixed matured and pending ENERGY P97=1"
+    }
+  ]
+}

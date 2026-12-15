@@ -1,5 +1,3 @@
-import type { Types } from 'tronweb'
-
 import type { SignedTronTx } from './dialect/tron/wallet/types.ts'
 import type {
   AbiEntry,
@@ -40,9 +38,16 @@ export type TronContract<C extends ContractName = ContractName> = {
 }[C]
 
 /** Narrow a contract by its type before reading contract-specific payload fields. */
-export interface TronTransaction<C extends ContractName = ContractName>
-  extends Omit<SignedTronTx, 'raw_data'> {
-  raw_data: Omit<SignedTronTx['raw_data'], 'fee_limit' | 'contract'> & {
+export interface TronTransaction<
+  C extends ContractName = ContractName,
+  TTime extends number | bigint = number,
+> extends Omit<SignedTronTx, 'raw_data'> {
+  raw_data: Omit<
+    SignedTronTx['raw_data'],
+    'fee_limit' | 'contract' | 'timestamp' | 'expiration'
+  > & {
+    timestamp: TTime
+    expiration: TTime
     fee_limit?: number | bigint
     contract: TronContract<C>[]
   }
@@ -50,10 +55,33 @@ export interface TronTransaction<C extends ContractName = ContractName>
   contract_address?: string
 }
 
+/** Binary transactions may carry exact int64 envelope values beyond the JSON builders' range. */
+export type StoredTronTransaction = TronTransaction<ContractName, number | bigint>
+
+// Match the SDK's string enum declaration so transfer results remain assignable to
+// TronWeb signing APIs without loading its unrelated declaration dependencies.
+export declare enum ContractType {
+  TransferContract = 'TransferContract',
+}
+
+/** JSON builders keep transfer amounts and fee limits within the safe number range. */
+export interface TransferTransaction extends Omit<TronTransaction<'TransferContract'>, 'raw_data'> {
+  visible: boolean
+  raw_data: Omit<TronTransaction<'TransferContract'>['raw_data'], 'contract' | 'fee_limit'> & {
+    contract: {
+      type: ContractType.TransferContract
+      parameter: {
+        type_url: string
+        value: { owner_address: string; to_address: string; amount: number }
+      }
+      Permission_id?: number
+    }[]
+    fee_limit?: number
+  }
+}
+
 export type TransactionBuildResult<C extends ContractName = ContractName> =
-  | (C extends 'TransferContract'
-      ? Types.Transaction<Types.TransferContract>
-      : TronTransaction<C> & { visible: boolean })
+  | (C extends 'TransferContract' ? TransferTransaction : TronTransaction<C> & { visible: boolean })
   | RPCError
 
 export interface PermissionKey {
@@ -79,12 +107,12 @@ export interface FrozenBalance {
 }
 
 export interface AccountResource {
-  energy_usage?: number
+  energy_usage?: number | bigint
   frozen_balance_for_energy?: FrozenBalance
   latest_consume_time_for_energy?: number
   acquired_delegated_frozen_balance_for_energy?: bigint
   delegated_frozen_balance_for_energy?: bigint
-  energy_window_size?: number
+  energy_window_size?: number | bigint
   delegated_frozenV2_balance_for_energy?: bigint
   acquired_delegated_frozenV2_balance_for_energy?: bigint
   energy_window_optimized?: boolean
@@ -105,7 +133,7 @@ export interface TronAccount {
   account_name?: string
   account_id?: string
   frozen?: FrozenBalance[]
-  net_usage?: number
+  net_usage?: number | bigint
   create_time?: number
   latest_opration_time?: number
   allowance?: bigint
@@ -114,10 +142,10 @@ export interface TronAccount {
   frozen_supply?: { frozen_balance: bigint; expire_time: bigint }[]
   asset_issued_name?: string
   asset_issued_ID?: string
-  free_net_usage?: number
+  free_net_usage?: number | bigint
   latest_consume_time?: number
   latest_consume_free_time?: number
-  net_window_size?: number
+  net_window_size?: number | bigint
   net_window_optimized?: boolean
   account_resource?: AccountResource
   owner_permission?: AccountPermission
@@ -136,18 +164,18 @@ export interface TronAccount {
   asset?: KeyValue<bigint>[]
   latest_asset_operation_timeV2?: KeyValue<number>[]
   latest_asset_operation_time?: KeyValue<number>[]
-  free_asset_net_usageV2?: KeyValue<number>[]
-  free_asset_net_usage?: KeyValue<number>[]
+  free_asset_net_usageV2?: KeyValue<number | bigint>[]
+  free_asset_net_usage?: KeyValue<number | bigint>[]
   asset_optimized?: boolean
 }
 
 /** Missing accounts return {}; limits and weights use the units in their field comments. */
 export interface AccountNet {
-  freeNetUsed?: number
+  freeNetUsed?: number | bigint
   freeNetLimit?: number
-  NetUsed?: number
+  NetUsed?: number | bigint
   NetLimit?: bigint
-  assetNetUsed?: KeyValue<number>[]
+  assetNetUsed?: KeyValue<number | bigint>[]
   assetNetLimit?: KeyValue<number>[]
   TotalNetLimit?: number
   /** Staked TRX, rather than sun. */
@@ -155,9 +183,9 @@ export interface AccountNet {
 }
 
 export interface AccountResources extends AccountNet {
-  EnergyUsed?: number
+  EnergyUsed?: number | bigint
   EnergyLimit?: bigint
-  TotalEnergyLimit?: number
+  TotalEnergyLimit?: number | bigint
   TotalEnergyWeight?: bigint
   tronPowerLimit?: bigint
   TotalTronPowerWeight?: bigint
@@ -182,14 +210,14 @@ export interface TronBlockHeader {
 export interface TronBlock {
   blockID: string
   block_header: TronBlockHeader
-  transactions: TronTransaction[]
+  transactions: StoredTronTransaction[]
 }
 
 /** A missing block is {}; getblock also omits transactions unless detail:true. */
 export interface BlockResult {
   blockID?: string
   block_header?: TronBlockHeader
-  transactions?: TronTransaction[]
+  transactions?: StoredTronTransaction[]
 }
 
 /** Range endpoints proto-print each block, omitting empty transactions and zero header fields. */
@@ -197,7 +225,7 @@ export interface BlockList {
   block?: {
     blockID?: string
     block_header?: { raw_data?: Partial<TronBlockHeader['raw_data']>; witness_signature?: string }
-    transactions?: TronTransaction[]
+    transactions?: StoredTronTransaction[]
   }[]
 }
 
@@ -207,7 +235,7 @@ export interface ResourceReceipt {
   origin_energy_usage?: bigint
   energy_usage_total?: bigint
   net_fee?: bigint
-  net_usage?: number
+  net_usage?: number | bigint
   result?: string
 }
 
@@ -236,6 +264,8 @@ export interface TransactionInfo {
   blockNumber?: number
   blockTimeStamp?: number
   fee?: bigint
+  /** Eligible bandwidth/Energy fees when the transaction fee pool is enabled. */
+  packingFee?: bigint
   result?: string
   contractResult?: string[]
   contract_address?: string
@@ -378,7 +408,7 @@ export interface AssetIssue {
   url?: string
   free_asset_net_limit?: number
   public_free_asset_net_limit?: number
-  public_free_asset_net_usage?: number
+  public_free_asset_net_usage?: number | bigint
   public_latest_free_net_time?: number
   id?: string
 }

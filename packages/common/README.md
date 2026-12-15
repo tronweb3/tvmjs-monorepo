@@ -50,7 +50,9 @@ The exported `tronExecutionProfile` lists the shared implementation groups expli
 - Baseline execution includes the existing TRON opcode set, transient storage, PUSH0, MCOPY and SELFDESTRUCT behavior.
 - `eips: [7939]` explicitly enables CLZ. `common.eips()` returns explicit selections; `common.isActivatedEIP(id)` includes baseline selections.
 - Unsupported capabilities, including Blob transactions, beacon roots, withdrawals and Ethereum consensus transitions, cannot be activated through `setEIPs()` or a custom hardfork.
-- Mainnet, Nile and Shasta default Proposal 65 on so direct TVM use matches their current memory-opcode Energy. Pass `activatedProposals: []` for execution before that proposal. Proposal 95 and 96 remain independent governance flags and do not automatically activate CLZ or the complete Prague/Osaka feature sets.
+- Proposal 89 (`ALLOW_TVM_BLOB`) selects TVM's zero-valued BLOBHASH/BLOBBASEFEE instructions independently of Proposal 96. Enable it explicitly with `activatedProposals`; default selections are unchanged. This does not activate EIPs 4844/7516 or Ethereum Blob execution context.
+- Proposal 99 (`ALLOW_OPTIMIZE_TVM_STORAGE`) explicitly declares full-slot storage compatibility for new state. TVM/client validate `forkVersion >= '4.8.2.3'` when it is selected; Common itself records the selection without enforcing that execution check. Defaults remain unchanged. Omitting P99 still uses TVMJS full-slot storage and does not select Java's legacy alias behavior. Java storage-row formats, state roots and old-row migration are outside this profile; see [P99 storage scope](../tvm/README.md#proposal-99-full-slot-storage).
+- Mainnet, Nile and Shasta default Proposal 65 on so direct TVM use matches their current memory-opcode Energy. Pass `activatedProposals: []` for execution before that proposal. Proposal flags do not mutate `isActivatedEIP()` or the selected EIP list. TVM uses Proposal 96 directly for CLZ, the Osaka MODEXP rules, P256VERIFY and signature input validation. VOTEWITNESS/resource operations remain unsupported, so this is a supported Osaka subset. The client consumes Proposal 95 to install and maintain the TIP-2935 BlockHashHistory contract; creating Common, TVM or VM alone does not install it. Proposal 95 does not activate EIP-2935/7709 or change BLOCKHASH. The client consumes opt-in Proposal 97 for its supported wallet resource calculations and, when separately enabled, adaptive global Energy-limit processing; VM resource/voting instructions remain unsupported.
 
 For the current mainnet rules used by `@tvmjs/client` in v1.2.0, use
 `createCurrentTronMainnetCommon()`. It selects proposals 65 and 96 and enables
@@ -77,6 +79,15 @@ console.log(common.isActivatedEIP(7939)) // true
 ```
 
 EIP-2929 cold/warm pricing, EIP-3529 refund rules and EIP-3651 coinbase warming are disabled and cannot be enabled explicitly. EIP-2930 remains available for transaction encoding; access lists do not change TRON Energy costs. See [TVM Energy accounting](../tvm/README.md#tron-energy-accounting) for the reference schedule and its boundaries.
+
+### Fork version
+
+Some java-tron rules are gated by node fork versions rather than proposals (java-tron's `ForkController`). `forkVersion` selects which of these apply; it defaults to `'4.8.2.3'`, the reference release. `common.isForkVersionPassed('4.8.2.2')` is true when the configured version is at or above the argument; versions compare numerically per segment.
+
+```ts
+const historical = new Common({ chain: TronMainnet, forkVersion: '4.7.0' })
+historical.isForkVersionPassed('4.7.1') // false
+```
 
 ## Contract size configuration in v1.2.0
 
@@ -120,6 +131,10 @@ console.log(common.hasConsensus()) // false
 ## Blob removal in v1.2.0
 
 Blob support has been physically removed from this development branch. EIPs 4844, 7516, 7594, 7691, 7892 and 7918 cannot be activated. This is a breaking API change across the following packages:
+
+v1.3.0 restores only TRON's two zero-valued compatibility instructions under
+Proposal 89. BLOBHASH costs 3 Energy and BLOBBASEFEE costs 2 Energy. The removed
+Ethereum transaction, block and message APIs below remain unavailable.
 
 | Package | Removed APIs and behavior |
 | --- | --- |
@@ -236,7 +251,7 @@ Parameter defaults are checked again after initialization. `isCompatibleWith()` 
 
 ## Builds and development
 
-ES modules, CommonJS and browser builds are supported. The repository validation environment is Node `20.20.0` and npm `10.8.2`.
+ES modules, CommonJS and browser builds are supported. The repository validation environment uses Node `24.24.0`.
 
 ```sh
 npm run test:node --workspace @tvmjs/common

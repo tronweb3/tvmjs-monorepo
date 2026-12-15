@@ -148,7 +148,7 @@ describe('TRON signature array extraction hardening', () => {
     assert.strictEqual(result.executionGasUsed, common.param('validatemultisignGas') * 1n)
   })
 
-  it('rejects a truncated 0x09 address array with the existing UNKNOWN semantics', async () => {
+  it('returns logical false for a truncated 0x09 address array like Java', async () => {
     const common = new Common({ chain: TronMainnet })
     const gasLimit = 100000n
     const result = precompile09({
@@ -169,8 +169,9 @@ describe('TRON signature array extraction hardening', () => {
       _TVM: await createTVM({ common }),
     })
 
-    assert.strictEqual(result.executionGasUsed, gasLimit)
-    assert.strictEqual(result.exceptionError?.error, TVMError.errorMessages.UNKNOWN)
+    assert.strictEqual(result.executionGasUsed, 0n)
+    assert.isUndefined(result.exceptionError)
+    assert.deepEqual(result.returnValue, new Uint8Array(DataWord.WORD_SIZE))
   })
 
   it('rejects a truncated 0x0a signature array with the existing UNKNOWN semantics', async () => {

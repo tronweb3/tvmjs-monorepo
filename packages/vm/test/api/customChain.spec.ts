@@ -68,6 +68,28 @@ const block = createBlock(
 )
 
 describe('VM initialized with custom state', () => {
+  it.each([
+    { name: 'explicit zero', values: ['0x00'] },
+    { name: 'full-width zero', values: [`0x${'00'.repeat(32)}`] },
+    { name: 'nonzero followed by zero', values: ['0x01', '0x00'] },
+  ] as const)('matches genesis roots for a slot containing $name', async ({ values }) => {
+    const slot = '0x0000000000000000000000000000000000000000000000000000000000000001'
+    const slots = [...storage]
+    for (const value of values) slots.push([slot, value])
+    const state: GenesisState = {
+      ...genesisState,
+      [contractAddress]: [accountState[0], accountState[1], slots, accountState[3]],
+    }
+    const baseline = await createBlockchain({ common, genesisState })
+    const blockchain = await createBlockchain({ common, genesisState: state })
+    const vm = await createVM({ common, blockchain })
+    await vm.stateManager.generateCanonicalGenesis!(state)
+
+    const root = blockchain.genesisBlock.header.stateRoot
+    assert.deepEqual(root, await vm.stateManager.getStateRoot())
+    assert.deepEqual(root, baseline.genesisBlock.header.stateRoot)
+  })
+
   it('should transfer TRX from a preallocated account', async () => {
     const blockchain = await createBlockchain({ common, genesisState })
     const vm = await createVM({ blockchain, common })

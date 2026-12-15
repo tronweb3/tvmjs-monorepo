@@ -112,6 +112,49 @@ describe('[Transaction]', () => {
     }
   })
 
+  it('validates both EIP-155 parities exactly for large custom chain IDs', () => {
+    const chainId = (1n << 54n) + 1n
+    const common = createCustomCommon({ chainId: chainId.toString() }, TronMainnet)
+    for (const v of [2n * chainId + 35n, 2n * chainId + 36n]) {
+      const tx = createLegacyTx({ v, r: 1n, s: 1n }, { common })
+      const decoded = createLegacyTxFromRLP(tx.serialize(), { common })
+      assert.strictEqual(decoded.v, v)
+      assert.isTrue(decoded.supports(Capability.EIP155ReplayProtection))
+      const other = createCustomCommon({ chainId: (chainId + 1n).toString() }, TronMainnet)
+      assert.throws(
+        () => createLegacyTxFromRLP(tx.serialize(), { common: other }),
+        /Incompatible EIP155-based V/,
+      )
+    }
+    const signed = createLegacyTx({ gasLimit: 53000n }, { common }).sign(
+      hexToBytes(`0x${txsData[0].privateKey}`),
+    )
+    assert.isTrue(createLegacyTxFromRLP(signed.serialize(), { common }).verifySignature())
+    assert.throws(() => createLegacyTx({ v: 1n << 1024n }), /Incompatible EIP155-based V/)
+  })
+
+  it('distinguishes unsigned legacy transactions from incomplete signatures after RLP decoding', () => {
+    const unsigned = createLegacyTx({ gasLimit: 53000n })
+    assert.isTrue(createLegacyTxFromRLP(unsigned.serialize()).isValid())
+    for (const signature of [
+      { v: 27n },
+      { r: 1n },
+      { s: 1n },
+      { v: 27n, r: 1n },
+      { v: 27n, s: 1n },
+      { r: 1n, s: 1n },
+    ]) {
+      const tx = createLegacyTx({ ...signature, gasLimit: 53000n })
+      for (const candidate of [tx, createLegacyTxFromRLP(tx.serialize())]) {
+        assert.isFalse(candidate.isValid())
+        assert.include(
+          candidate.getValidationErrors(),
+          'Incomplete legacy signature: v, r and s must all be present',
+        )
+      }
+    }
+  })
+
   it('Initialization -> should accept lesser r values', () => {
     const tx = createLegacyTx({ r: bytesToBigInt(hexToBytes('0x0005')) })
     assert.strictEqual(tx.r!.toString(16), '5')
@@ -268,6 +311,27 @@ describe('[Transaction]', () => {
     const s2 = tx2.serialize()
 
     assert.isTrue(equalsBytes(s1, s2))
+  })
+
+  it.each([8, 11])('requires canonical token integers in the %i-field format', (length) => {
+    for (const amount of [0n, 256n]) {
+      const fields = createLegacyTx({ tokenId: amount, tokenValue: amount }).raw().slice(0, length)
+      const decoded = createLegacyTxFromRLP(RLP.encode(fields))
+      assert.strictEqual(decoded.tokenId, amount)
+      assert.strictEqual(decoded.tokenValue, amount)
+      assert.deepEqual(decoded.raw().slice(0, length), fields)
+
+      for (const [index, field] of [
+        [5, 'tokenId'],
+        [6, 'tokenValue'],
+      ] as const) {
+        const padded = fields.slice()
+        padded[index] = Uint8Array.of(0, ...fields[index])
+        const error = `${field} cannot have leading zeroes`
+        assert.throws(() => createLegacyTxFromBytesArray(padded), error)
+        assert.throws(() => createLegacyTxFromRLP(RLP.encode(padded)), error)
+      }
+    }
   })
 
   it('hash() / getHashedMessageToSign() / getMessageToSign()', () => {

@@ -29,6 +29,16 @@ describe('SecureTrie', () => {
     assert.isUndefined(t['_opts']['keyPrefix'])
   })
 
+  it('keeps binary database values when writing through a copy of an in-memory trie', async () => {
+    const source = new MerklePatriciaTrie()
+    const copy = source.shallowCopy()
+    await copy.put(k, v)
+    const stored = await source.database().db.get(bytesToHex(copy.root()).slice(2))
+    assert.instanceOf(stored, Uint8Array)
+    source.root(copy.root())
+    assert.deepEqual(await source.get(k), v)
+  })
+
   it('copy trie (new key prefix / default 0 size cache)', async () => {
     const keyPrefix = hexToBytes('0x1234')
     const t = trie.shallowCopy(true, { keyPrefix })

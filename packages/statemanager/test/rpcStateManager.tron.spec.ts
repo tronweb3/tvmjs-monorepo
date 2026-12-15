@@ -213,6 +213,7 @@ describe.each([TronMainnet, TronNile, TronShasta])('RPC state on $name', (chain)
 
   it('reverts accounts, code and storage together after an inner commit', async () => {
     const state = new RPCStateManager({ common: new Common({ chain }), provider, blockTag })
+    await state.putAccount(contract, new Account())
     const write = async (value: number) => {
       await state.putAccount(recipient, new Account(0n, BigInt(value)))
       await state.putCode(contract, Uint8Array.of(value))
@@ -238,6 +239,16 @@ describe.each([TronMainnet, TronNile, TronShasta])('RPC state on $name', (chain)
     assert.strictEqual((await state.getAccount(recipient))!.balance, 4n)
     assert.deepEqual(await state.getCode(contract), Uint8Array.of(4))
     assert.deepEqual(await state.getStorage(contract, slot), Uint8Array.of(4))
+  })
+
+  it('does not reset checkpoint stacks while a checkpoint is open', async () => {
+    const state = new RPCStateManager({ common: new Common({ chain }), provider, blockTag })
+    await state.checkpoint()
+    assert.throws(() => state.clearCaches(), /checkpoints are open/)
+    assert.throws(() => state.setBlockTag(2n), /checkpoints are open/)
+    assert.strictEqual(state.checkpointDepth, 1)
+    await state.revert()
+    assert.strictEqual(state.checkpointDepth, 0)
   })
 
   it.each(['setBlockTag', 'clearCaches'] as const)(

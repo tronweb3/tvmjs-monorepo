@@ -20,6 +20,7 @@
       "**/benchmarks/fixture/**",
       "**/soljson.js",
       "**/test/**/output/*TEST.json",
+      "**/packages/client/test/stability/results/**",
       "**/docs/**"
     ]
   },

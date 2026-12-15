@@ -1,5 +1,4 @@
 import { readFileSync } from 'node:fs'
-import process from 'node:process'
 import { parseArgs } from 'node:util'
 import { CLIENT_VERSION, parseInitialConfig } from './config.ts'
 import { TronNode } from './node.ts'

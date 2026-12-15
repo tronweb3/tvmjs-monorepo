@@ -1,4 +1,4 @@
-# @tvmjs/mpt `1.0.2`
+# @tvmjs/mpt `1.0.3`
 
 | Implementation of the [Modified Merkle Patricia Trie](https://ethereum.org/en/developers/docs/data-structures-and-encoding/patricia-merkle-trie/) as specified in the [Ethereum Yellow Paper](http://gavwood.com/Paper.pdf). Part of the [TVMJS](https://github.com/tronweb3/tvmjs-monorepo) project, forked from [EthereumJS](https://github.com/ethereumjs/ethereumjs-monorepo). |
 | --- |
@@ -204,6 +204,8 @@ async function main() {
 By default, the deletion of trie nodes from the underlying database does not occur in order to avoid corrupting older trie states (as of `v4.2.0`). Should you only wish to work with the latest state of a trie, you can switch to a delete behavior (for example, if you wish to save disk space) by using the `useNodePruning` constructor option (see related release notes in the changelog for further details).
 
 ### Root Persistence
+
+When root persistence and node pruning are both enabled, writes publish the new root before deleting obsolete nodes, including deletion of the final leaf. If publishing the root fails, pruning does not run and the previous persisted root remains readable. If pruning fails after publication, the operation rejects but the new root is already persisted and remains readable; obsolete nodes may remain in the database. A rejected write therefore does not imply that the persisted root is unchanged. Checkpointed writes remain staged until commit.
 
 You can enable persistence by setting the `useRootPersistence` option to `true` when constructing a trie through the `createMPT` function. As such, this value is preserved when creating copies of the trie and is incapable of being modified once a trie is instantiated.
 

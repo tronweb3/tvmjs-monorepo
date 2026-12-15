@@ -23,6 +23,7 @@ import {
 
 import type { AccountConfig } from '../../config.ts'
 import type { NodeCore } from '../../core/node.ts'
+import type { TraceOptions } from '../../development/debug.ts'
 import type { TreApi } from '../../development/tre.ts'
 import type { HandlerParams, Registry } from '../registry.ts'
 import type { AccountRow, RosterWallet } from './accountListing.ts'
@@ -133,13 +134,17 @@ export function registerTreDialect(registry: Registry): void {
     ),
   )
 
-  registry.register('debug_traceTransaction', (node, params) =>
-    developmentApi(node).debug.traceTransaction(bytesToHex(decodeHash(args(params, 1)[0]))),
-  )
+  registry.register('debug_traceTransaction', (node, params) => {
+    const list = args(params, 1, 2)
+    const txid = bytesToHex(decodeHash(list[0]))
+    // The shared API validates raw options before looking up or replaying a
+    // transaction. This assertion only bridges the typed facade to wire input.
+    return developmentApi(node).debug.traceTransaction(txid, list[1] as TraceOptions | undefined)
+  })
 
   registry.register('debug_storageRangeAt', (node, params) => {
     const [ref, txIndex, account, startKey, limit] = args(params, 5)
-    if (decodeBoundInt(txIndex) > 0)
+    if (decodeBoundInt(txIndex) !== 0)
       throw new InvalidParamsError('only the latest/current state is supported, txIndex must be 0')
     if (!isCurrentRef(node, ref))
       throw new InvalidParamsError('only the latest/current state is supported')

@@ -1,4 +1,4 @@
-# @tvmjs/statemanager `1.2.0`
+# @tvmjs/statemanager `1.3.0`
 
 | Library to provide high level access to TRON-compatible state. Part of the [TVMJS](https://github.com/tronweb3/tvmjs-monorepo) project, forked from [EthereumJS](https://github.com/ethereumjs/ethereumjs-monorepo). |
 | --- |
@@ -65,9 +65,23 @@ This library by default uses JavaScript implementations for the basic standard c
 
 ### Local TRC-10 registry
 
-`putAccount()` seeds an in-memory Token registry from `Account.asset` keys. `tokenIdExists()` queries these locally supplied IDs, not the network's asset issuance database. Checkpoints roll back new registrations along with account state; only the outermost commit makes registrations permanent. Loading a trie root or an account proof alone does not reconstruct this registry. When initializing a separate instance from external state, supply the required Token account data through `putAccount()` before executing Token transactions.
+`putAccount()` seeds a local Token registry from `Account.asset` keys. `tokenIdExists()` queries these locally supplied IDs, not the network's asset issuance database. Known IDs remain registered after their holders are deleted. Checkpoints roll back new registrations along with account state; only the outermost commit makes registrations permanent. `flush()` persists the registry, including when the account trie becomes empty. Cold instances load this metadata before writes; databases without registry metadata are scanned when possible. A partial account proof cannot reconstruct the full issuance history; supply the required account data before executing Token transactions.
 
-`shallowCopy()` independently copies the registry at the state before the outermost open checkpoint, matching its copied trie root. Pending registrations from that checkpoint or any nested commit are excluded. Account caches are not copied; flush initialization writes before copying, or finish the outermost commit. Registrations and balances subsequently changed in one instance do not mutate the other instance's snapshot.
+`MerkleStateManager.clearCaches()` discards IDs known only from pending account writes. It keeps historical registrations and IDs already written to the trie, including writes flushed within a checkpoint. Reverting the checkpoint restores the corresponding accounts and registrations together.
+
+Registry contents are encoded once per change and stored by their hash. Account roots store small references to those contents. Repeated flushes of unchanged state skip registry writes. Legacy root records containing full ID lists remain readable.
+
+`shallowCopy()` copies the registry and account root from before the outermost open checkpoint. Pending registrations from that checkpoint or any nested commit are excluded. Account caches are not copied. Flush initialization writes before copying, or finish the outermost commit.
+
+Copies share the underlying database and can add trie nodes. They never prune shared nodes or overwrite the persisted world root. By default, `flush()` and `commit()` on a copy also skip registry writes. Use `shallowCopy(true, { persistTokenRegistry: true })` to persist the copy's registry in a separate namespace.
+
+Use `adoptState(copy)` to publish the copy's account root and complete registry without scanning the account tree. Both instances must have no open checkpoints and the receiver must be able to read the copied trie root from their shared database. With `useRootPersistence` enabled, the receiver writes the world root and any registry updates in its own namespace in one database batch. The live state changes only after persistence succeeds. Use a backend with atomic batch writes to preserve both records on disk if a write fails.
+
+`MerkleStateManager` serializes asynchronous state operations per instance. `adoptState(copy)` captures the copy's root and registry together after flushing its pending writes. Later writes to the copy are excluded. A `checkpoint()` queued during adoption or a root or snapshot restore starts after the operation finishes, on the new state on success or the previous state on failure. An already open checkpoint prevents the transition.
+
+Await pending operations before calling synchronous methods such as `shallowCopy()` and `clearCaches()`. The queue does not coordinate direct trie or database access, independent managers sharing a database, or a sequence of calls that must run as one transaction.
+
+Account roots do not commit to token history: two histories can have identical accounts after a token's last holder is deleted. `setStateRoot(root)` restores the latest registry stored for that root in the current branch (falling back to ancestor namespaces). Use `getStateSnapshot()` and `setStateSnapshot(snapshot)` to explicitly save and restore an exact account root plus an immutable token-registry hash, even when several histories share the empty root. These methods require no open checkpoints; requesting a snapshot explicitly persists its registry blob, including on a temporary copy. To reopen a persisted branch, supply its snapshot's `tokenRegistryNamespace` in `MerkleStateManagerOpts`; the database retains its ancestor namespaces, and restoring a snapshot never changes the receiving instance's write namespace. Registry database read and write failures propagate to callers, and a failed root switch preserves the previous state.
 
 ### Usage example
 
@@ -291,7 +305,11 @@ The offline tests in [rpcStateManager.spec.ts](./test/rpcStateManager.spec.ts) c
 
 ## Binary Tree (experimental)
 
+`putCode()` writes the code chunks, hash and size to the tree together. Passing empty code clears the code of an existing account and leaves a missing account absent. Pending balance and nonce changes stay in the account cache until flushed.
+
 `StatefulBinaryTreeStateManager` and its public types remain available as experimental standalone data APIs. A supplied TRON `Common` is rejected because EIP-7864 is unavailable; EIP-6800 and EIP-7864 cannot be enabled in the TRON profile. The retained implementation is not evidence of TRON Binary Tree execution support.
+
+`setStateRoot(root)` rejects open checkpoints, flushes pending writes to the current tree, then switches to the requested root and clears cached data. If the flush fails, the switch stops and the pending writes can be retried. Passing `false` as the second argument keeps account, code and storage caches only when the root after flushing matches the requested root. A successful call always clears `originalStorageCache`.
 
 Old Verkle StateManager implementation files are not exported. The legacy `StatelessVerkleStateManagerOpts` type remains exported for compatibility; it does not imply a corresponding implementation.
 

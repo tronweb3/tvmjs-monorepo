@@ -36,11 +36,11 @@ export interface SignedTronTx {
     ref_block_bytes: string
     ref_block_num?: number | bigint
     ref_block_hash: string
-    expiration: number
+    expiration: number | bigint
     auths?: TransactionAuthority[]
     scripts?: string
-    timestamp: number
-    fee_limit?: number
+    timestamp: number | bigint
+    fee_limit?: number | bigint
     /** memo, hex-encoded; charged a flat fee when present */
     data?: string
   }
@@ -93,7 +93,9 @@ export class PlainError extends Error {}
  * A wider one is hashed as a neighbour of itself, so the id a signature covers
  * and the figure the contract carries would name different transfers.
  */
-export function widestInt(held: unknown): bigint | undefined {
+export function widestInt(held: unknown): bigint | number | undefined {
+  // A bundled protobuf getter may already have rounded the signed int64.
+  if (typeof held === 'number' && !Number.isSafeInteger(held)) return held
   if (typeof held === 'bigint') {
     return held > MAX_EXACT_INT || held < -MAX_EXACT_INT ? held : undefined
   }
@@ -154,12 +156,12 @@ export class HexDecodeError extends JavaExceptionError {
 
 /** protobuf refusing to parse the bytes it was handed */
 export class ProtobufParseError extends JavaExceptionError {
-  constructor() {
-    super(
-      'While parsing a protocol message, the input ended unexpectedly in the middle of a field.' +
-        '  This could mean either that the input has been truncated or that an embedded message' +
-        ' misreported its own length.',
-    )
+  constructor(
+    message = 'While parsing a protocol message, the input ended unexpectedly in the middle of a field.' +
+      '  This could mean either that the input has been truncated or that an embedded message' +
+      ' misreported its own length.',
+  ) {
+    super(message)
   }
 }
 

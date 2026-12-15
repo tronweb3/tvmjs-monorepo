@@ -2,9 +2,9 @@ import { rejects } from 'node:assert/strict'
 import { nodeCore } from '../../src/core/nodeAccess.ts'
 
 import { TronWeb, utils } from 'tronweb'
-import { assert, describe, it } from 'vitest'
+import { assert, describe, expect, it } from 'vitest'
 
-import { DEFAULT_BALANCE_SUN, MAX_ACCOUNT_COUNT } from '../../src/config.ts'
+import { DEFAULT_BALANCE_SUN, MAX_ACCOUNT_COUNT, parseInitialConfig } from '../../src/config.ts'
 import { parseTronAddress } from '../../src/dialect/tron/address.ts'
 import { TronNode } from '../../src/node.ts'
 import { TronProvider } from '../../src/provider.ts'
@@ -15,6 +15,30 @@ const phrase = utils.accounts.generateRandom().mnemonic!.phrase
 const privateKey = utils.accounts.generateAccount().privateKey.toLowerCase()
 
 describe('startup configuration validation', () => {
+  it('rejects adaptive-energy configurations that can overflow the P97 expansion step', () => {
+    expect(() =>
+      parseInitialConfig({
+        chainParameters: {
+          allowAdaptiveEnergy: 1,
+          totalEnergyLimit: Number.MAX_SAFE_INTEGER,
+          adaptiveResourceLimitMultiplier: 10_000,
+        },
+      }),
+    ).toThrow(/safe int64 expansion range/)
+  })
+
+  it('validates the derived energy base when only the current limit is configured', () => {
+    expect(() =>
+      parseInitialConfig({
+        chainParameters: {
+          allowAdaptiveEnergy: 1,
+          totalEnergyCurrentLimit: Number.MAX_SAFE_INTEGER,
+          adaptiveResourceLimitMultiplier: 1025,
+        },
+      }),
+    ).toThrow(/safe int64 expansion range/)
+  })
+
   it('starts the same default chain from omitted or empty settings', async () => {
     const omitted = await TronNode.create()
     const empty = await TronNode.create({})
@@ -58,6 +82,8 @@ describe('startup configuration validation', () => {
     'maxFeeLimit',
     'totalEnergyCurrentLimit',
     'totalSignNum',
+    'createNewAccountBandwidthRate',
+    'publicNetLimit',
   ] as const)('rejects unsafe chain parameter %s in programmatic configuration', async (name) => {
     await rejects(TronNode.create({ chainParameters: { [name]: Number.MAX_SAFE_INTEGER + 1 } }), {
       name: 'RangeError',
@@ -65,16 +91,18 @@ describe('startup configuration validation', () => {
     })
   })
 
-  it.each(['transactionFee', 'energyFee'] as const)(
-    'preserves the maximum safe integer for chain parameter %s',
-    async (name) => {
-      const node = await TronNode.create({
-        chainParameters: { [name]: Number.MAX_SAFE_INTEGER },
-      })
-      assert.strictEqual(node.config.chainParameters[name], Number.MAX_SAFE_INTEGER)
-      assert.strictEqual(BigInt(node.config.chainParameters[name]), 9_007_199_254_740_991n)
-    },
-  )
+  it.each([
+    'transactionFee',
+    'energyFee',
+    'createNewAccountBandwidthRate',
+    'publicNetLimit',
+  ] as const)('preserves the maximum safe integer for chain parameter %s', async (name) => {
+    const node = await TronNode.create({
+      chainParameters: { [name]: Number.MAX_SAFE_INTEGER },
+    })
+    assert.strictEqual(node.config.chainParameters[name], Number.MAX_SAFE_INTEGER)
+    assert.strictEqual(BigInt(node.config.chainParameters[name]), 9_007_199_254_740_991n)
+  })
 
   it('accepts optional variables together while retaining configured values', async () => {
     const node = await TronNode.create({
@@ -97,6 +125,7 @@ describe('startup configuration validation', () => {
       eips: [7939],
       activatedProposals: [96],
       params: {},
+      forkVersion: '4.8.2.3',
     })
     const snapshot = node.runtime.common
     snapshot.eips.length = 0
@@ -147,6 +176,7 @@ describe('startup configuration validation', () => {
       eips: [7939],
       activatedProposals: [65, 96],
       params: {},
+      forkVersion: '4.8.2.3',
     })
     for (const node of [stock, empty, omitted, undefinedCommon]) {
       assert.deepEqual(node.config, stock.config)
@@ -160,11 +190,35 @@ describe('startup configuration validation', () => {
     }
   })
 
+  it('passes the java-tron fork version to execution and rejects malformed values', async () => {
+    const node = await TronNode.create({ runtime: { common: { forkVersion: '4.8.2' } } })
+    assert.strictEqual(node.runtime.common.forkVersion, '4.8.2')
+    const core = nodeCore(node)
+    for (const configured of [core.common, core.vm.common]) {
+      assert.isTrue(configured.isForkVersionPassed('4.8.2'))
+      assert.isFalse(configured.isForkVersionPassed('4.8.2.2'))
+    }
+    for (const forkVersion of ['latest', '4.8.', 4.8]) {
+      await rejects(
+        TronNode.create({ runtime: { common: { forkVersion: forkVersion as string } } }),
+        {
+          name: 'TypeError',
+          message: /runtime\.common\.forkVersion/,
+        },
+      )
+    }
+  })
+
   it('replaces default selections with supplied lists and isolates nodes', async () => {
     const node = await TronNode.create({
       runtime: { common: { eips: [], activatedProposals: [] } },
     })
-    assert.deepEqual(node.runtime.common, { eips: [], activatedProposals: [], params: {} })
+    assert.deepEqual(node.runtime.common, {
+      eips: [],
+      activatedProposals: [],
+      params: {},
+      forkVersion: '4.8.2.3',
+    })
     assert.isFalse(nodeCore(node).common.isActivatedEIP(7939))
     assert.isFalse(nodeCore(node).common.isActivatedEIP(7951))
     assert.isFalse(nodeCore(node).common.isActivatedProposal(96))
@@ -296,6 +350,24 @@ describe('startup configuration validation', () => {
     })
     assert.deepEqual(node.runtime.common.params, { 7939: { clzGas: 17 } })
     assert.isFalse(nodeCore(node).common.isActivatedEIP(7939))
+  })
+
+  it.each([
+    { forkVersion: '4.1.1', enabled: 0 },
+    { forkVersion: '4.1.1', enabled: 1 },
+    { forkVersion: '4.1.2', enabled: 1 },
+  ])('gates the fee pool at $forkVersion with value $enabled', async ({ forkVersion, enabled }) => {
+    const create = () =>
+      TronNode.create({
+        chainParameters: { allowTransactionFeePool: enabled },
+        runtime: { common: { eips: [], activatedProposals: [], forkVersion } },
+      })
+    if (enabled === 1 && forkVersion === '4.1.1') {
+      await rejects(create(), {
+        message: 'Transaction fee pool requires java-tron forkVersion 4.1.2 or later',
+      })
+    } else
+      assert.strictEqual((await create()).config.chainParameters.allowTransactionFeePool, enabled)
   })
 
   it('rejects malformed Common parameters with the configuration path', async () => {
@@ -483,6 +555,22 @@ describe('startup configuration validation', () => {
       initial: { chainParameters: { energyFee: 0 } },
       message: 'chainParameters.energyFee must be an integer of at least 1, got 0',
     },
+    {
+      name: 'invalid fee-pool flag',
+      initial: { chainParameters: { allowTransactionFeePool: 2 } },
+      message: 'chainParameters.allowTransactionFeePool must be an integer between 0 and 1, got 2',
+    },
+    {
+      name: 'negative public bandwidth quota',
+      initial: { chainParameters: { publicNetLimit: -1 } },
+      message: 'chainParameters.publicNetLimit must be an integer of at least 0, got -1',
+    },
+    {
+      name: 'negative new-account bandwidth rate',
+      initial: { chainParameters: { createNewAccountBandwidthRate: -1 } },
+      message:
+        'chainParameters.createNewAccountBandwidthRate must be an integer between 0 and 100000000000000000, got -1',
+    },
     { name: 'unknown top-level field', initial: { account: [] }, message: 'Unknown key "account"' },
     {
       name: 'undefined unknown field',
@@ -560,6 +648,38 @@ describe('startup configuration validation', () => {
     for (const runtime of [null, { maxEnergyLimitForConstnat: 1 }]) {
       // Invalid JavaScript inputs intentionally bypass the static type checker.
       await rejects(Reflect.apply(TronNode.create, TronNode, [{ runtime }]), /runtime/)
+    }
+  })
+
+  it('validates and isolates the node-owned trace allocation budget', async () => {
+    assert.strictEqual((await TronNode.create()).runtime.maxTraceBytes, 32 * 1024 * 1024)
+    const runtime = { maxTraceBytes: 65536 }
+    const node = await TronNode.create({ runtime })
+    runtime.maxTraceBytes = 1
+    node.runtime.maxTraceBytes = Number.MAX_SAFE_INTEGER
+    assert.strictEqual(node.runtime.maxTraceBytes, 65536)
+    for (const value of [
+      0,
+      1,
+      511,
+      512,
+      65535,
+      -1,
+      1.5,
+      NaN,
+      Infinity,
+      Number.MAX_SAFE_INTEGER + 1,
+      '8192',
+      8192n,
+      null,
+      false,
+      {},
+      [],
+    ]) {
+      await rejects(
+        TronNode.create({ runtime: { maxTraceBytes: value as number } }),
+        /runtime\.maxTraceBytes/,
+      )
     }
   })
 

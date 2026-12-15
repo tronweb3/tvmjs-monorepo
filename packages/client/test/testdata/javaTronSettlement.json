@@ -1,0 +1,1501 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "timestampMs": 1800000000000,
+    "energyFee": 100,
+    "transactionFee": 1000,
+    "memoFee": 1000000,
+    "totalNetLimit": 100000,
+    "totalNetWeight": "100",
+    "totalEnergyLimit": 100000,
+    "totalEnergyWeight": "100",
+    "unfreezeDelayDays": 14,
+    "allowCancelAllUnfreezeV2": 1,
+    "allowAdaptiveEnergy": 0,
+    "allowMultiSign": 1,
+    "allowBlackHoleOptimization": 1,
+    "allowTransactionFeePool": 0,
+    "forkVersion": "4.8.2.3",
+    "allowOptimizeTvmStorage": true,
+    "allowHardenResourceCalculation": "per case",
+    "scope": "Signed native TriggerSmartContract through real Manager.processTransaction, signature/TAPOS checks, BandwidthProcessor, VMActuator and TransactionTrace.finalization on seeded stores. Synthetic block/header fixture, no consensus/governance or physical roots."
+  },
+  "context": {
+    "caller": "417e5f4552091a69125d5dfcb7b8c2659029395bdf",
+    "origin": "412b5ad5c4795c026514f8317c7a215e218dccd6cf",
+    "contract": "410000000000000000000000000000000000000200"
+  },
+  "provenance": {
+    "reference": {
+      "repository": "https://github.com/tronprotocol/java-tron",
+      "tag": "GreatVoyage-v4.8.2.3",
+      "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+    },
+    "platform": "linux/arm64",
+    "image": "eclipse-temurin@sha256:76751c16a2a07ec0960e659a2603491f8c79d95592173f6c0df8bf8ebab257cc",
+    "javaVersion": "17.0.21+9",
+    "gradleVersion": "7.6.4",
+    "sourceArchiveSha256": "e54f66da7331c0af521941a7627f9898d1111cb66f534df09355d973f48078c1",
+    "sourceFileCount": 1566,
+    "sourceDigestAlgorithm": "sha256 of sorted archive-relative UTF-8 paths, NUL, raw sha256(file), over java/gradle/properties/proto files",
+    "sourceSha256": "d92a1ae2bf9aff978ab6cb90e564ad130bed836d96b5a041d4474261e886d61c",
+    "collectorSha256": "3a4e603649b6e28b0aae95d87c364224372d8a6d9d993bc9b9c6dd54090082c3",
+    "runnerSha256": "2c7c022c349cc6a4472e2a00b99433c845fa78bf36940c288a0bc7fca321748c",
+    "inputGeneratorSha256": "d2c1170d23c197187f00248eb8116d192cc6df713c303afb776e5aa745fdadc3",
+    "gradleInitSha256": "99418e53765eb4dd297f36fc99aeaad76b83749c8f31cbff112eb12c2fe71f91",
+    "gradleDistributionSha256": "bed1da33cca0f557ab13691c77f38bb67388119e4794d113e051039b80af9bb1",
+    "gradleVerificationSha256": "65ebe544c1c8140b756b5ebc9f19032a08d1e72db34d52ae36a465e5e2ffb965",
+    "inputSha256": "6196c04d6a600ce87cce8819490743c54feb81a51edfa77392351b6a02e495f5",
+    "capturedOutputSha256": "0f958744aee3ae8bb6baf4c4c82d60e996d164c6b5bcf96c1a4a9f40454c732d",
+    "reports": {
+      "TEST-org.tron.core.db.TvmjsSettlementCaptureTest.xml": "41c5e5104a4e8fafd7fb521d5abf291c3097f425e84bb118c8d1d6b2a0c7aadc"
+    },
+    "scope": "Signed native TriggerSmartContract through real Manager.processTransaction, signature/TAPOS checks, BandwidthProcessor, VMActuator and TransactionTrace.finalization on seeded stores. Synthetic block/header fixture, no consensus/governance or physical roots."
+  },
+  "cases": [
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2038700",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "2038700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "997961293",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "balance-funded success P97=0"
+    },
+    {
+      "result": "REVERT",
+      "energy": "20012",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2001200",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "2001200",
+      "returnValue": "",
+      "message": "REVERT opcode executed",
+      "logs": 0,
+      "caller": {
+        "balance": "997998800",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "0",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "balance-funded revert P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "10000",
+      "originEnergyUsage": "0",
+      "energyFee": "1038700",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "1038700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "998961293",
+        "energyUsage": "10000",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "caller partially staked P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "20387",
+      "originEnergyUsage": "0",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "20387",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "caller fully staked P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "10193",
+      "energyFee": "1019400",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "1019400",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "998980593",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "10193",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "origin half share P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "7000",
+      "energyFee": "1338700",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "1338700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "998661293",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "7000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "origin cap P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2038700",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "2038700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "997961293",
+        "energyUsage": "0",
+        "netUsage": "275",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "staked bandwidth P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2038700",
+      "netUsage": "0",
+      "netFee": "275000",
+      "fee": "2313700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "997686293",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "burned bandwidth P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2038700",
+      "netUsage": "0",
+      "netFee": "279000",
+      "fee": "3317700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "996682293",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "0a8cd06956ee3643df157355b1b6011a2e93d54a802d08cbba87e0eee6fc2440",
+      "name": "memo and bandwidth fee P97=0"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "10000",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "1000000",
+      "netUsage": "274",
+      "netFee": "0",
+      "fee": "1000000",
+      "returnValue": "",
+      "message": "Not enough energy for 'SSTORE' operation executing: curInvokeEnergyLimit[10000], curOpEnergy[20000], usedEnergy[6]",
+      "logs": 0,
+      "caller": {
+        "balance": "999000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "274",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "0",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "0698bb672c28ceadb72947c11ba420c4c2ab2a3e72e5d0da132b18051a8dc6d1",
+      "name": "energy limit failure P97=0"
+    },
+    {
+      "result": "REVERT",
+      "energy": "20012",
+      "energyFromStake": "10000",
+      "originEnergyUsage": "0",
+      "energyFee": "1001200",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "1001200",
+      "returnValue": "",
+      "message": "REVERT opcode executed",
+      "logs": 0,
+      "caller": {
+        "balance": "998998800",
+        "energyUsage": "10000",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "0",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "partial stake revert P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "5097",
+      "originEnergyUsage": "15290",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "5097",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "15290",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "origin and caller stake P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "0",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 0,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "zero energy P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "0",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 0,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "50000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "zero energy origin P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "20387",
+      "originEnergyUsage": "0",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "30387",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "24061132",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "usage decay P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "20387",
+      "originEnergyUsage": "0",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "30387",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "24061132",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "interval usage decay P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2038700",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "2038700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "997961293",
+        "energyUsage": "0",
+        "netUsage": "2775",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "15827028"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "interval bandwidth decay P97=0"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "4999",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "499900",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "499900",
+      "returnValue": "",
+      "message": "Not enough energy for 'SSTORE' operation executing: curInvokeEnergyLimit[4999], curOpEnergy[20000], usedEnergy[6]",
+      "logs": 0,
+      "caller": {
+        "balance": "100",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "0",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "budget limited by balance P97=0"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2038700",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "2038700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "997961293",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "balance-funded success P97=1"
+    },
+    {
+      "result": "REVERT",
+      "energy": "20012",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2001200",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "2001200",
+      "returnValue": "",
+      "message": "REVERT opcode executed",
+      "logs": 0,
+      "caller": {
+        "balance": "997998800",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "0",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "balance-funded revert P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "10000",
+      "originEnergyUsage": "0",
+      "energyFee": "1038700",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "1038700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "998961293",
+        "energyUsage": "10000",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "caller partially staked P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "20387",
+      "originEnergyUsage": "0",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "20387",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "caller fully staked P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "10193",
+      "energyFee": "1019400",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "1019400",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "998980593",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "10193",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "origin half share P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "7000",
+      "energyFee": "1338700",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "1338700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "998661293",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "7000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "origin cap P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2038700",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "2038700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "997961293",
+        "energyUsage": "0",
+        "netUsage": "275",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "staked bandwidth P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2038700",
+      "netUsage": "0",
+      "netFee": "275000",
+      "fee": "2313700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "997686293",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "burned bandwidth P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2038700",
+      "netUsage": "0",
+      "netFee": "279000",
+      "fee": "3317700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "996682293",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "0a8cd06956ee3643df157355b1b6011a2e93d54a802d08cbba87e0eee6fc2440",
+      "name": "memo and bandwidth fee P97=1"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "10000",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "1000000",
+      "netUsage": "274",
+      "netFee": "0",
+      "fee": "1000000",
+      "returnValue": "",
+      "message": "Not enough energy for 'SSTORE' operation executing: curInvokeEnergyLimit[10000], curOpEnergy[20000], usedEnergy[6]",
+      "logs": 0,
+      "caller": {
+        "balance": "999000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "274",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "0",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "0698bb672c28ceadb72947c11ba420c4c2ab2a3e72e5d0da132b18051a8dc6d1",
+      "name": "energy limit failure P97=1"
+    },
+    {
+      "result": "REVERT",
+      "energy": "20012",
+      "energyFromStake": "10000",
+      "originEnergyUsage": "0",
+      "energyFee": "1001200",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "1001200",
+      "returnValue": "",
+      "message": "REVERT opcode executed",
+      "logs": 0,
+      "caller": {
+        "balance": "998998800",
+        "energyUsage": "10000",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "0",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "partial stake revert P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "5097",
+      "originEnergyUsage": "15290",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "5097",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "15290",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "origin and caller stake P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "0",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 0,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "zero energy P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "0",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 0,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "50000",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "zero energy origin P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "20387",
+      "originEnergyUsage": "0",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "30387",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "24061132",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "usage decay P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "20387",
+      "originEnergyUsage": "0",
+      "energyFee": "0",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "0",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "999999993",
+        "energyUsage": "30387",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "24061132",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "interval usage decay P97=1"
+    },
+    {
+      "result": "SUCCESS",
+      "energy": "20387",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "2038700",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "2038700",
+      "returnValue": "",
+      "message": "",
+      "logs": 1,
+      "caller": {
+        "balance": "997961293",
+        "energyUsage": "0",
+        "netUsage": "2775",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "15827028"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "7",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "1",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "interval bandwidth decay P97=1"
+    },
+    {
+      "result": "OUT_OF_ENERGY",
+      "energy": "4999",
+      "energyFromStake": "0",
+      "originEnergyUsage": "0",
+      "energyFee": "499900",
+      "netUsage": "275",
+      "netFee": "0",
+      "fee": "499900",
+      "returnValue": "",
+      "message": "Not enough energy for 'SSTORE' operation executing: curInvokeEnergyLimit[4999], curOpEnergy[20000], usedEnergy[6]",
+      "logs": 0,
+      "caller": {
+        "balance": "100",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "275",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "origin": {
+        "balance": "1000000000",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "contract": {
+        "balance": "0",
+        "energyUsage": "0",
+        "netUsage": "0",
+        "freeNetUsage": "0",
+        "energyWindow": "28800000",
+        "netWindow": "28800000"
+      },
+      "storage": "0",
+      "txID": "cd6a6e3e86e7a6cc978c23b1660930af7a1ab45df3bb9d5338fd41ef559e5db0",
+      "name": "budget limited by balance P97=1"
+    }
+  ]
+}

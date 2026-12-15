@@ -40,16 +40,18 @@ export class Journal {
   private touched!: Set<AddressString>
   private journalDiff!: [JournalHeight, JournalDiffItem][]
 
-  private journalHeight: JournalHeight
+  private journalHeight: JournalHeight = 0
+
+  get checkpointDepth(): number {
+    return this.journalHeight
+  }
   private storageWrites = new Set<string>()
 
   public accessList?: Map<AddressString, Set<SlotString>>
   public preimages?: Map<PrefixedHexString, Uint8Array>
 
   constructor(stateManager: StateManagerInterface, _common: Common) {
-    // TODO maybe call into this.clearJournal
     this.cleanJournal()
-    this.journalHeight = 0
 
     this.stateManager = stateManager
   }
@@ -105,9 +107,22 @@ export class Journal {
     }
   }
   async commit() {
-    await this.stateManager.commit()
-    this.journalHeight--
-    this.journalDiff.push([this.journalHeight, [new Set(), new Map(), new Set(), new Set()]])
+    const depth = this.stateManager.checkpointDepth
+    let committed = false
+    try {
+      await this.stateManager.commit()
+      committed = true
+    } finally {
+      if (
+        committed ||
+        (depth !== undefined &&
+          this.stateManager.checkpointDepth !== undefined &&
+          this.stateManager.checkpointDepth < depth)
+      ) {
+        this.journalHeight--
+        this.journalDiff.push([this.journalHeight, [new Set(), new Map(), new Set(), new Set()]])
+      }
+    }
   }
 
   async checkpoint() {
@@ -126,10 +141,24 @@ export class Journal {
   }
 
   async revert() {
-    // Do not mutate Journal bookkeeping until the StateManager has successfully reverted. This
-    // keeps both layers aligned and allows callers to retry a rejected revert.
-    await this.stateManager.revert()
+    const depth = this.stateManager.checkpointDepth
+    let reverted = false
+    try {
+      await this.stateManager.revert()
+      reverted = true
+    } finally {
+      if (
+        reverted ||
+        (depth !== undefined &&
+          this.stateManager.checkpointDepth !== undefined &&
+          this.stateManager.checkpointDepth < depth)
+      ) {
+        this.revertJournal()
+      }
+    }
+  }
 
+  private revertJournal() {
     // Loop backwards over the journal diff and stop if we are at a lower height than current journal height
     // During this process, delete all items.
     // TODO check this logic, if there is this array: height [4,3,4] and we revert height 4, then the final
@@ -181,11 +210,14 @@ export class Journal {
   }
 
   public cleanJournal() {
-    this.journalHeight = 0
     this.journal = new Map()
     this.alwaysWarmJournal = new Map()
     this.touched = new Set()
-    this.journalDiff = [[0, [new Set(), new Map(), new Set(), new Set()]]]
+    // Transaction-local data expires while enclosing block checkpoints stay open.
+    this.journalDiff = Array.from({ length: this.journalHeight + 1 }, (_, height) => [
+      height,
+      [new Set(), new Map(), new Set(), new Set()],
+    ])
     this.storageWrites = new Set()
   }
 

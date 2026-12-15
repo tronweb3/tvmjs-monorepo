@@ -1,0 +1,2052 @@
+{
+  "reference": {
+    "repository": "https://github.com/tronprotocol/java-tron",
+    "tag": "GreatVoyage-v4.8.2.3",
+    "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+  },
+  "configuration": {
+    "allowTvmOsaka": "per case",
+    "forkVersion": "per case",
+    "allowTvmSolidity059": true,
+    "allowTvmSelfdestructRestriction": true,
+    "allowOptimizeTvmStorage": true,
+    "allowHigherLimitForMaxCpuTimeOfOneTx": false,
+    "allowDynamicEnergy": false,
+    "energyLimitHardFork": true,
+    "scope": "Real VM parent-frame signature calls and repository account permissions; no wallet envelope/resource fees or machine-time CPU limits."
+  },
+  "context": {
+    "caller": "410000000000000000000000000000000000000200",
+    "contract": "410000000000000000000000000000000000000300",
+    "subject": "417e5f4552091a69125d5dfcb7b8c2659029395bdf"
+  },
+  "provenance": {
+    "reference": {
+      "repository": "https://github.com/tronprotocol/java-tron",
+      "tag": "GreatVoyage-v4.8.2.3",
+      "commit": "5c449a18a2bb995d3b688d1587e664d909b473c7"
+    },
+    "platform": "linux/arm64",
+    "image": "eclipse-temurin@sha256:76751c16a2a07ec0960e659a2603491f8c79d95592173f6c0df8bf8ebab257cc",
+    "javaVersion": "17.0.21+9",
+    "gradleVersion": "7.6.4",
+    "sourceArchiveSha256": "e54f66da7331c0af521941a7627f9898d1111cb66f534df09355d973f48078c1",
+    "sourceFileCount": 1566,
+    "sourceDigestAlgorithm": "sha256 of sorted archive-relative UTF-8 paths, NUL, raw sha256(file), over java/gradle/properties/proto files",
+    "sourceSha256": "d92a1ae2bf9aff978ab6cb90e564ad130bed836d96b5a041d4474261e886d61c",
+    "collectorSha256": "83945a6b30402b27d48136008d3230721b94910ec221522826413b0d083b8216",
+    "runnerSha256": "f58b6a9d570db478f69be0e29baa7851ae735e5bd04ec532f3a043541dcbde96",
+    "inputGeneratorSha256": "8cd11f9291c3747fe9406c8d88e8c1b2d7033395c75e487aca5d808851518754",
+    "gradleInitSha256": "ee0d8062fc2172f454baf599c38ee1bdc6c3b1649783236621e6254d09075295",
+    "gradleDistributionSha256": "bed1da33cca0f557ab13691c77f38bb67388119e4794d113e051039b80af9bb1",
+    "gradleVerificationSha256": "65ebe544c1c8140b756b5ebc9f19032a08d1e72db34d52ae36a465e5e2ffb965",
+    "inputSha256": "da5a85e8072c41f27f433a7eb4598043341ca5c4c0ee11a83e866542c20e7398",
+    "capturedOutputSha256": "370f28f5c63ba1480d8483fc76dea9fa6a748b4e998d2037e2573540709e5f29",
+    "reports": {
+      "TEST-org.tron.common.runtime.vm.BatchValidateSignContractTest.xml": "91f1948790cdbe05b9280b43e778cad24c795b73c1b5811b3df351204ecafa15",
+      "TEST-org.tron.common.runtime.vm.TvmjsSignatureCaptureTest.xml": "87727af9cf3e824e3bc22d9c40e9dafebf9039becb20aa4cf7fa8433ca82a5f6",
+      "TEST-org.tron.common.runtime.vm.ValidateMultiSignContractTest.xml": "515760bd0923f9c40bcee98a8f01d1c82eeb545886d8b880aa5354574ffdb149"
+    },
+    "scope": "Real fixed-version VM calls to 0x09/0x0a with repository account permissions. P96 and 4.7.1 fork witness stats configured and asserted per case. Includes constant/worker paths; excludes wallet resource envelopes, physical roots and machine-time CPU limits."
+  },
+  "cases": [
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi two signers P96=0"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi insufficient weight P96=0"
+    },
+    {
+      "energy": "53563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi wrong signer P96=0"
+    },
+    {
+      "energy": "53563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi identical signature skipped P96=0"
+    },
+    {
+      "energy": "70093",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi duplicate plus valid P96=0"
+    },
+    {
+      "energy": "50503",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi empty signatures P96=0"
+    },
+    {
+      "energy": "67033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi large exact weight P96=0"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi long exact threshold P96=0"
+    },
+    {
+      "energy": "67033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi owner fallback P96=0"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi active absent on bare P96=0"
+    },
+    {
+      "energy": "67033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi witness permission P96=0"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi witness absent P96=0"
+    },
+    {
+      "energy": "67033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi custom owner permission P96=0"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi unknown permission P96=0"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi permission saturated int32 P96=0"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi permission saturated uint256 P96=0"
+    },
+    {
+      "energy": "73154",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi maximum signatures P96=0"
+    },
+    {
+      "energy": "59685",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi too many signatures P96=0"
+    },
+    {
+      "energy": "53563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi account missing P96=0"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi same signer low-v fork 4.7.0 P96=0"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi same signer high-s fork 4.7.0 P96=0"
+    },
+    {
+      "energy": "53563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi weight overflow fork 4.7.0 P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi same signer low-v fork 4.7.1 P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi same signer high-s fork 4.7.1 P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi weight overflow fork 4.7.1 P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi same signer low-v fork 4.8.2.3 P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi same signer high-s fork 4.8.2.3 P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi weight overflow fork 4.8.2.3 P96=0"
+    },
+    {
+      "energy": "50521",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi short signature P96=0"
+    },
+    {
+      "energy": "50527",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi 64-byte signature P96=0"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi 66-byte signature P96=0"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi invalid recovery P96=0"
+    },
+    {
+      "energy": "68569",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi trailing byte P96=0"
+    },
+    {
+      "energy": "68569",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi trailing word P96=0"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi unaligned outer offset P96=0"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi unaligned inner offset P96=0"
+    },
+    {
+      "energy": "53563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi huge count P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "UNKNOWN",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi offset out of bounds P96=0"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi signature length ignored P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "UNKNOWN",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi zero calldata 0 P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "UNKNOWN",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi zero calldata 1 P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "UNKNOWN",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi zero calldata 31 P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "UNKNOWN",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi zero calldata 32 P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "UNKNOWN",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi zero calldata 64 P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "UNKNOWN",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi zero calldata 96 P96=0"
+    },
+    {
+      "energy": "50497",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 128 P96=0"
+    },
+    {
+      "energy": "50503",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 160 P96=0"
+    },
+    {
+      "energy": "50509",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 192 P96=0"
+    },
+    {
+      "energy": "50527",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 288 P96=0"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 320 P96=0"
+    },
+    {
+      "energy": "52039",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 321 P96=0"
+    },
+    {
+      "energy": "52039",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 351 P96=0"
+    },
+    {
+      "energy": "68562",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "storage": ["0", "721457446580647751014191829380889690493307935711", "1"],
+      "logCount": 1,
+      "name": "multi child Energy 2999 P96=0"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi child Energy 3000 P96=0"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi child Energy 3001 P96=0"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch valid P96=0"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0100000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "452312848583266388373324160190187140051835877600158453279131187530910662656",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch mixed P96=0"
+    },
+    {
+      "energy": "50503",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch empty P96=0"
+    },
+    {
+      "energy": "52039",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch wrong hash P96=0"
+    },
+    {
+      "energy": "52039",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch bad signature P96=0"
+    },
+    {
+      "energy": "52069",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch length mismatch P96=0"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch duplicate P96=0"
+    },
+    {
+      "energy": "50527",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch short signature P96=0"
+    },
+    {
+      "energy": "65533",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0100000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "452312848583266388373324160190187140051835877600158453279131187530910662656",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch 64-byte signature P96=0"
+    },
+    {
+      "energy": "90098",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101010101010101010101010101010100000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454086624460063511464984254936031011187959616857724021866643958433260240896",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch maximum size P96=0"
+    },
+    {
+      "energy": "76637",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch over maximum P96=0"
+    },
+    {
+      "energy": "68581",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch trailing byte P96=0"
+    },
+    {
+      "energy": "68581",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch trailing word P96=0"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch unaligned signature offset P96=0"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch unaligned address offset P96=0"
+    },
+    {
+      "energy": "53575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch huge count P96=0"
+    },
+    {
+      "energy": "53575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch address count over maximum P96=0"
+    },
+    {
+      "energy": "53575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch signature offset out of bounds P96=0"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch signature length ignored P96=0"
+    },
+    {
+      "energy": "50476",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 0 P96=0"
+    },
+    {
+      "energy": "50479",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 1 P96=0"
+    },
+    {
+      "energy": "50479",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 31 P96=0"
+    },
+    {
+      "energy": "50479",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 32 P96=0"
+    },
+    {
+      "energy": "50485",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 64 P96=0"
+    },
+    {
+      "energy": "50491",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 96 P96=0"
+    },
+    {
+      "energy": "50497",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 128 P96=0"
+    },
+    {
+      "energy": "50503",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 160 P96=0"
+    },
+    {
+      "energy": "50509",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 192 P96=0"
+    },
+    {
+      "energy": "50533",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 320 P96=0"
+    },
+    {
+      "energy": "52039",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 352 P96=0"
+    },
+    {
+      "energy": "52045",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 353 P96=0"
+    },
+    {
+      "energy": "52045",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 383 P96=0"
+    },
+    {
+      "energy": "68574",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "bde5ac01f0f00152f48001cde90859a16f64073a0cd040649432c3a93ce38172",
+      "storage": [
+        "0",
+        "85892923512776874459703426937968540603784711175189119592605446392576699761010",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch child Energy 2999 P96=0"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch child Energy 3000 P96=0"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch child Energy 3001 P96=0"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "target 9 constant execution P96=0"
+    },
+    {
+      "energy": "68575",
+      "result": "REVERT",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "target 9 parent revert P96=0"
+    },
+    {
+      "energy": "50508",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "target 9 malformed all forwarded P96=0"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "target 10 constant execution P96=0"
+    },
+    {
+      "energy": "68563",
+      "result": "REVERT",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "target 10 parent revert P96=0"
+    },
+    {
+      "energy": "50508",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "target 10 malformed all forwarded P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi duplicate parent revert P96=0"
+    },
+    {
+      "energy": "165473",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["9", "0", "1"],
+      "forwarderStorage": ["0", "0", "0"],
+      "logCount": 1,
+      "name": "nested multi decoder exception P96=0"
+    },
+    {
+      "energy": "165560",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "storage": ["9", "0", "1"],
+      "forwarderStorage": ["0", "0", "0"],
+      "logCount": 1,
+      "name": "nested multi decoder offset P96=0"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "forwarderStorage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "nested multi protocol timeout P96=0"
+    },
+    {
+      "energy": "129123",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["9", "1", "1"],
+      "forwarderStorage": ["1", "1", "1"],
+      "logCount": 2,
+      "name": "nested multi success P96=0"
+    },
+    {
+      "energy": "110949",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["9", "1", "1"],
+      "forwarderStorage": ["1", "0", "1"],
+      "logCount": 2,
+      "name": "nested batch decoder logical false P96=0"
+    },
+    {
+      "energy": "129147",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["9", "1", "1"],
+      "forwarderStorage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 2,
+      "name": "nested batch success P96=0"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi two signers P96=1"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi insufficient weight P96=1"
+    },
+    {
+      "energy": "53563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi wrong signer P96=1"
+    },
+    {
+      "energy": "53563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi identical signature skipped P96=1"
+    },
+    {
+      "energy": "70093",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi duplicate plus valid P96=1"
+    },
+    {
+      "energy": "125503",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "storage": ["0", "721457446580647751014191829380889690493307935711", "1"],
+      "logCount": 1,
+      "name": "multi empty signatures P96=1"
+    },
+    {
+      "energy": "67033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi large exact weight P96=1"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi long exact threshold P96=1"
+    },
+    {
+      "energy": "67033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi owner fallback P96=1"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi active absent on bare P96=1"
+    },
+    {
+      "energy": "67033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi witness permission P96=1"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi witness absent P96=1"
+    },
+    {
+      "energy": "67033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi custom owner permission P96=1"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi unknown permission P96=1"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi permission saturated int32 P96=1"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi permission saturated uint256 P96=1"
+    },
+    {
+      "energy": "73154",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi maximum signatures P96=1"
+    },
+    {
+      "energy": "59685",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi too many signatures P96=1"
+    },
+    {
+      "energy": "53563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi account missing P96=1"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi same signer low-v fork 4.7.0 P96=1"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi same signer high-s fork 4.7.0 P96=1"
+    },
+    {
+      "energy": "53563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi weight overflow fork 4.7.0 P96=1"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi same signer low-v fork 4.7.1 P96=1"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi same signer high-s fork 4.7.1 P96=1"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi weight overflow fork 4.7.1 P96=1"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi same signer low-v fork 4.8.2.3 P96=1"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi same signer high-s fork 4.8.2.3 P96=1"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi weight overflow fork 4.8.2.3 P96=1"
+    },
+    {
+      "energy": "125521",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "storage": ["0", "721457446580647751014191829380889690493307935711", "1"],
+      "logCount": 1,
+      "name": "multi short signature P96=1"
+    },
+    {
+      "energy": "125527",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "storage": ["0", "721457446580647751014191829380889690493307935711", "1"],
+      "logCount": 1,
+      "name": "multi 64-byte signature P96=1"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi 66-byte signature P96=1"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi invalid recovery P96=1"
+    },
+    {
+      "energy": "125569",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "storage": ["0", "721457446580647751014191829380889690493307935711", "1"],
+      "logCount": 1,
+      "name": "multi trailing byte P96=1"
+    },
+    {
+      "energy": "125569",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "storage": ["0", "721457446580647751014191829380889690493307935711", "1"],
+      "logCount": 1,
+      "name": "multi trailing word P96=1"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi unaligned outer offset P96=1"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi unaligned inner offset P96=1"
+    },
+    {
+      "energy": "53563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi huge count P96=1"
+    },
+    {
+      "energy": "1000000",
+      "result": "UNKNOWN",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi offset out of bounds P96=1"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi signature length ignored P96=1"
+    },
+    {
+      "energy": "110476",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 0 P96=1"
+    },
+    {
+      "energy": "110479",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 1 P96=1"
+    },
+    {
+      "energy": "110479",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 31 P96=1"
+    },
+    {
+      "energy": "110479",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 32 P96=1"
+    },
+    {
+      "energy": "110485",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 64 P96=1"
+    },
+    {
+      "energy": "110491",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 96 P96=1"
+    },
+    {
+      "energy": "110497",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 128 P96=1"
+    },
+    {
+      "energy": "110503",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 160 P96=1"
+    },
+    {
+      "energy": "110509",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 192 P96=1"
+    },
+    {
+      "energy": "110527",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 288 P96=1"
+    },
+    {
+      "energy": "52033",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 320 P96=1"
+    },
+    {
+      "energy": "110539",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 321 P96=1"
+    },
+    {
+      "energy": "110539",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "multi zero calldata 351 P96=1"
+    },
+    {
+      "energy": "68562",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "storage": ["0", "721457446580647751014191829380889690493307935711", "1"],
+      "logCount": 1,
+      "name": "multi child Energy 2999 P96=1"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi child Energy 3000 P96=1"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "multi child Energy 3001 P96=1"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch valid P96=1"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0100000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "452312848583266388373324160190187140051835877600158453279131187530910662656",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch mixed P96=1"
+    },
+    {
+      "energy": "125503",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "bde5ac01f0f00152f48001cde90859a16f64073a0cd040649432c3a93ce38172",
+      "storage": [
+        "0",
+        "85892923512776874459703426937968540603784711175189119592605446392576699761010",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch empty P96=1"
+    },
+    {
+      "energy": "52039",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch wrong hash P96=1"
+    },
+    {
+      "energy": "52039",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch bad signature P96=1"
+    },
+    {
+      "energy": "125569",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "bde5ac01f0f00152f48001cde90859a16f64073a0cd040649432c3a93ce38172",
+      "storage": [
+        "0",
+        "85892923512776874459703426937968540603784711175189119592605446392576699761010",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch length mismatch P96=1"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch duplicate P96=1"
+    },
+    {
+      "energy": "125527",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "bde5ac01f0f00152f48001cde90859a16f64073a0cd040649432c3a93ce38172",
+      "storage": [
+        "0",
+        "85892923512776874459703426937968540603784711175189119592605446392576699761010",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch short signature P96=1"
+    },
+    {
+      "energy": "125533",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "bde5ac01f0f00152f48001cde90859a16f64073a0cd040649432c3a93ce38172",
+      "storage": [
+        "0",
+        "85892923512776874459703426937968540603784711175189119592605446392576699761010",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch 64-byte signature P96=1"
+    },
+    {
+      "energy": "90098",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101010101010101010101010101010100000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454086624460063511464984254936031011187959616857724021866643958433260240896",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch maximum size P96=1"
+    },
+    {
+      "energy": "76637",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch over maximum P96=1"
+    },
+    {
+      "energy": "125581",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "bde5ac01f0f00152f48001cde90859a16f64073a0cd040649432c3a93ce38172",
+      "storage": [
+        "0",
+        "85892923512776874459703426937968540603784711175189119592605446392576699761010",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch trailing byte P96=1"
+    },
+    {
+      "energy": "125581",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "bde5ac01f0f00152f48001cde90859a16f64073a0cd040649432c3a93ce38172",
+      "storage": [
+        "0",
+        "85892923512776874459703426937968540603784711175189119592605446392576699761010",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch trailing word P96=1"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch unaligned signature offset P96=1"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch unaligned address offset P96=1"
+    },
+    {
+      "energy": "53575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch huge count P96=1"
+    },
+    {
+      "energy": "53575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch address count over maximum P96=1"
+    },
+    {
+      "energy": "53575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch signature offset out of bounds P96=1"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch signature length ignored P96=1"
+    },
+    {
+      "energy": "110476",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 0 P96=1"
+    },
+    {
+      "energy": "110479",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 1 P96=1"
+    },
+    {
+      "energy": "110479",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 31 P96=1"
+    },
+    {
+      "energy": "110479",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 32 P96=1"
+    },
+    {
+      "energy": "110485",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 64 P96=1"
+    },
+    {
+      "energy": "110491",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 96 P96=1"
+    },
+    {
+      "energy": "110497",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 128 P96=1"
+    },
+    {
+      "energy": "110503",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 160 P96=1"
+    },
+    {
+      "energy": "110509",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 192 P96=1"
+    },
+    {
+      "energy": "110533",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 320 P96=1"
+    },
+    {
+      "energy": "52039",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["1", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 352 P96=1"
+    },
+    {
+      "energy": "110545",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 353 P96=1"
+    },
+    {
+      "energy": "110545",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["0", "0", "1"],
+      "logCount": 1,
+      "name": "batch zero calldata 383 P96=1"
+    },
+    {
+      "energy": "68574",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "bde5ac01f0f00152f48001cde90859a16f64073a0cd040649432c3a93ce38172",
+      "storage": [
+        "0",
+        "85892923512776874459703426937968540603784711175189119592605446392576699761010",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch child Energy 2999 P96=1"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch child Energy 3000 P96=1"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "batch child Energy 3001 P96=1"
+    },
+    {
+      "energy": "68575",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 1,
+      "name": "target 9 constant execution P96=1"
+    },
+    {
+      "energy": "68575",
+      "result": "REVERT",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "target 9 parent revert P96=1"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_ENERGY",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "target 9 malformed all forwarded P96=1"
+    },
+    {
+      "energy": "68563",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["1", "1", "1"],
+      "logCount": 1,
+      "name": "target 10 constant execution P96=1"
+    },
+    {
+      "energy": "68563",
+      "result": "REVERT",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "target 10 parent revert P96=1"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_ENERGY",
+      "detail": null,
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "target 10 malformed all forwarded P96=1"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "multi duplicate parent revert P96=1"
+    },
+    {
+      "energy": "170949",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["9", "1", "1"],
+      "forwarderStorage": ["0", "0", "1"],
+      "logCount": 2,
+      "name": "nested multi decoder exception P96=1"
+    },
+    {
+      "energy": "165560",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000007e5f4552091a69125d5dfcb7b8c2659029395bdf",
+      "storage": ["9", "0", "1"],
+      "forwarderStorage": ["0", "0", "0"],
+      "logCount": 1,
+      "name": "nested multi decoder offset P96=1"
+    },
+    {
+      "energy": "1000000",
+      "result": "OUT_OF_TIME",
+      "detail": "CPU timeout for 0x0a executing",
+      "returnValue": "",
+      "storage": ["0", "0", "0"],
+      "forwarderStorage": ["0", "0", "0"],
+      "logCount": 0,
+      "name": "nested multi protocol timeout P96=1"
+    },
+    {
+      "energy": "129123",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000001",
+      "storage": ["9", "1", "1"],
+      "forwarderStorage": ["1", "1", "1"],
+      "logCount": 2,
+      "name": "nested multi success P96=1"
+    },
+    {
+      "energy": "170949",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0000000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["9", "1", "1"],
+      "forwarderStorage": ["0", "0", "1"],
+      "logCount": 2,
+      "name": "nested batch decoder logical false P96=1"
+    },
+    {
+      "energy": "129147",
+      "result": "SUCCESS",
+      "detail": null,
+      "returnValue": "0101000000000000000000000000000000000000000000000000000000000000",
+      "storage": ["9", "1", "1"],
+      "forwarderStorage": [
+        "1",
+        "454079695648044772702907457690930058567663361497034072237252793732203282432",
+        "1"
+      ],
+      "logCount": 2,
+      "name": "nested batch success P96=1"
+    }
+  ]
+}

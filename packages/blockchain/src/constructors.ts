@@ -41,8 +41,6 @@ export async function createBlockchain(opts: BlockchainOptions = {}) {
     )
   }
 
-  await blockchain.consensus?.setup({ blockchain })
-
   let stateRoot = opts.genesisBlock?.header.stateRoot ?? opts.genesisStateRoot
   if (stateRoot === undefined) {
     if (blockchain['_customGenesisState'] !== undefined) {
@@ -80,7 +78,6 @@ export async function createBlockchain(opts: BlockchainOptions = {}) {
     DBSetBlockOrHeader(genesisBlock).map((op) => dbOps.push(op))
     DBSaveLookups(genesisHash, BIGINT_0).map((op) => dbOps.push(op))
     await blockchain.dbManager.batch(dbOps)
-    await blockchain.consensus?.genesisInit(genesisBlock)
   }
 
   // At this point, we can safely set the genesis:
@@ -102,8 +99,19 @@ export async function createBlockchain(opts: BlockchainOptions = {}) {
 
   if (blockchain['_hardforkByHeadBlockNumber']) {
     const latestHeader = await blockchain['_getHeader'](blockchain['_headHeaderHash'])
-    await blockchain.checkAndTransitionHardForkByNumber(latestHeader.number, latestHeader.timestamp)
+    blockchain.common.setHardforkBy({
+      blockNumber: latestHeader.number,
+      timestamp: latestHeader.timestamp,
+    })
+    blockchain['_consensusCheck']()
   }
+
+  // Consensus setup requires blockchain heads to be loaded so that
+  // canonical head header and snapshots can be properly initialized/restored.
+  await blockchain['_initializeConsensus'](
+    undefined,
+    !dbGenesisBlock || blockchain['_hardforkByHeadBlockNumber'],
+  )
 
   DEBUG && debug(`genesis block initialized with hash ${bytesToHex(genesisHash!)}`)
 

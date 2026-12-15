@@ -2,6 +2,8 @@ import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
 import { assert, describe, expectTypeOf, it } from 'vitest'
 
+import type { TronWeb, Types } from 'tronweb'
+
 import { defaultRegistry } from '../../src/dialect/index.ts'
 import { CONTRACT_TYPE } from '../../src/dialect/tron/contractTypes.ts'
 import { isAdaptedContractType } from '../../src/dialect/tron/wallet/contractAdapter.ts'
@@ -15,6 +17,7 @@ import type {
   ProviderMethodParams,
   ProviderRequest,
   ProviderResult,
+  RPCError,
   RPCMethods,
   TransactionBuildResult,
   TransactionEcho,
@@ -169,6 +172,16 @@ describe('provider method contracts', () => {
     expectTypeOf<TronTransaction['raw_data']['timestamp']>().toEqualTypeOf<number>()
   })
 
+  it('keeps transfer builder results compatible with TronWeb signing types', () => {
+    type Transfer = Exclude<TransactionBuildResult<'TransferContract'>, RPCError>
+    expectTypeOf<Transfer>().toMatchTypeOf<Types.Transaction<Types.TransferContract>>()
+    expectTypeOf<
+      Transfer['raw_data']['contract'][number]['parameter']['value']['amount']
+    >().toEqualTypeOf<number>()
+    const sign = (web: TronWeb, transfer: Transfer) => web.trx.sign(transfer)
+    assert.isFunction(sign)
+  })
+
   it('infers common-builder results from their contract type', async () => {
     const { TronWeb } = await import('tronweb')
     const provider = new TronProvider(await TronNode.create())
@@ -321,7 +334,7 @@ describe('provider method contracts', () => {
       method: 'wallet/gettransactionreceiptbyid',
       params: { value: transaction.txID },
     })
-    expectTypeOf(receipt.Receipt?.net_usage).toEqualTypeOf<number | undefined>()
+    expectTypeOf(receipt.Receipt?.net_usage).toEqualTypeOf<number | bigint | undefined>()
     assert.isNumber(receipt.Receipt?.net_usage)
     const info = await provider.request({
       method: 'wallet/gettransactioninfobyid',

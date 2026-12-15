@@ -20,6 +20,8 @@ import {
 } from '../permission.ts'
 import { accountIdHolder, hexToUtf8Loose } from './asset.ts'
 import { parseHexField } from './chain.ts'
+import { hasLoneSurrogate } from './contractName.ts'
+import { boundContractName, hasInvalidContractName } from './encode.ts'
 import {
   adaptCancelAllUnfreezeV2,
   adaptDelegateResource,
@@ -399,6 +401,7 @@ function adaptTriggerSmart(ctx: AdaptContext): AdaptResult {
       data: hexToBytes(`0x${String(value.data ?? '')}`),
       value: callValue,
       energyLimit,
+      feeLimitSun: feeLimit,
       tokenId: value.token_id !== undefined ? BigInt(value.token_id as string) : undefined,
       tokenValue:
         value.call_token_value !== undefined ? BigInt(value.call_token_value as string) : undefined,
@@ -469,6 +472,7 @@ function adaptCreateSmart(ctx: AdaptContext): AdaptResult {
   const percent = Number(newContract.consume_user_resource_percent ?? 0)
   const originEnergyLimit = Number(newContract.origin_energy_limit ?? 0)
   const contractName = String(newContract.name ?? '')
+  const rawContractName = boundContractName(tx)
   const deployAddress = genDeployAddress(toTronHex(caller), tx.txID)
   return {
     /**
@@ -477,6 +481,11 @@ function adaptCreateSmart(ctx: AdaptContext): AdaptResult {
      * token pair last.
      */
     validate: async (n) => {
+      // Any.unpack(CreateSmartContract) rejects invalid protobuf string bytes
+      // before origin, length or other deployment fields are examined.
+      if (hasInvalidContractName(tx) || hasLoneSurrogate(contractName)) {
+        return 'Cannot get CreateSmartContract from transaction'
+      }
       // the deployer signs as owner, so it is also the contract's origin
       if (
         newContract.origin_address !== undefined &&
@@ -484,7 +493,10 @@ function adaptCreateSmart(ctx: AdaptContext): AdaptResult {
       ) {
         return 'OwnerAddress is not equals OriginAddress'
       }
-      if (byteLengthUtf8(contractName) > 32) {
+      const nameLength = n.common.isForkVersionPassed('4.8.2.2')
+        ? (rawContractName?.length ?? byteLengthUtf8(contractName))
+        : byteLengthUtf8(contractName)
+      if (nameLength > 32) {
         return "contractName's length cannot be greater than 32"
       }
       if (percent < 0 || percent > 100) {
@@ -519,9 +531,12 @@ function adaptCreateSmart(ctx: AdaptContext): AdaptResult {
       data: hexToBytes(`0x${bytecode}`),
       value: deployValue,
       energyLimit,
+      feeLimitSun: feeLimit,
       tokenId: value.token_id !== undefined ? BigInt(value.token_id as string) : undefined,
       tokenValue:
         value.call_token_value !== undefined ? BigInt(value.call_token_value as string) : undefined,
+      contractHashFields:
+        String(newContract.code_hash ?? '') !== '' || String(newContract.trx_hash ?? '') !== '',
     },
     deployMeta: {
       consumeUserResourcePercent: percent,
